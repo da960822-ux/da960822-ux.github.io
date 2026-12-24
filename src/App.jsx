@@ -137,7 +137,15 @@ function Questions({ lang, href }) {
         ))}
       </div>
       <div className="bio">
-        <Mark />
+        <img
+          className="bio-portrait"
+          src={href('art/brand/yeonseok-portrait.webp')}
+          alt={lang === 'ko' ? '정연석 캐릭터 초상화' : 'Illustrated portrait of Yeonseok Jeong'}
+          width="320"
+          height="320"
+          loading="lazy"
+          decoding="async"
+        />
         <p>
           {profile.bio[lang]} <strong>{profile.roleProof[lang]}</strong>
         </p>
