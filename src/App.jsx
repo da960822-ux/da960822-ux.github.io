@@ -218,6 +218,7 @@ function Index({ lang, root, href, query, update, ready }) {
   const group = query.group || ''
   const count = projects.filter((p) => inGroup(p, group)).length
   const coreCount = projects.filter((p) => p.tier === 'core').length
+  const awardMap = new Map(awards.map(({ projectId, award }) => [projectId, award]))
   const filters = {
     '': ko ? '전체' : 'All',
     core: ko ? '핵심 구현 ' + coreCount : 'Core ' + coreCount,
@@ -300,9 +301,13 @@ function Index({ lang, root, href, query, update, ready }) {
               <span className="serial">{number(i + 1)}</span>
               <Preview id={p.id} root={root} href={href} />
               <div className="entry-name">
-                <span className={`project-tier ${p.tier}`}>
-                  {p.tier === 'core' ? (ko ? '핵심 구현' : 'Core') : (ko ? '기획·분석 아카이브' : 'Archive')}
-                </span>
+                <div className="entry-badges">
+                  <span className={`project-tier ${p.tier}`}>
+                    {p.tier === 'core' ? (ko ? '핵심 구현' : 'Core') : (ko ? '기획·분석 아카이브' : 'Archive')}
+                  </span>
+                  {['review', 'recommendations'].includes(p.id) && <span className="project-tier prod">{ko ? '실무 구축' : 'Production'}</span>}
+                  {awardMap.has(p.id) && <span className="project-tier award">{awardMap.get(p.id)[lang]}</span>}
+                </div>
                 <h3>
                   <a
                     id={'work-' + p.id}

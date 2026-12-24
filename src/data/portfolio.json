@@ -83,12 +83,12 @@
         "en": "Product data review automation"
       },
       "role": {
-        "ko": "검수 기준 설계·AI 대조·저장 검증",
-        "en": "Review rules, AI comparison and write verification"
+        "ko": "기획·구현 · 검수 파이프라인·검증",
+        "en": "Lead · Verification Pipeline"
       },
       "status": {
-        "ko": "검수 도구 개발 · 정정값과 이력 재확인",
-        "en": "Built the tool and verified saved edits"
+        "ko": "실무 운영 · 자동 검수·재검증 파이프라인",
+        "en": "Production · Automated verification & read-back pipeline"
       },
       "question": {
         "ko": "후기 수가 비어 있으면 0건으로 바꿔도 될까요?",
@@ -134,12 +134,12 @@
         "en": "Comparing AI product recommendations"
       },
       "role": {
-        "ko": "조사 설계·수집 도구 개발·추천 분석·검증",
-        "en": "Study design, tooling and validation"
+        "ko": "기획·구현 · GEO 수집·추천 분석",
+        "en": "Lead · GEO Collection & Analytics"
       },
       "status": {
-        "ko": "GEO 분석 도구 개발 · AI 서비스 2곳 비로그인 시운전",
-        "en": "GEO (Generative Engine Optimization) tool · signed-out pilot on two AI services"
+        "ko": "실무 구축 · GEO 분석 도구·시운전 검증",
+        "en": "Production · GEO analysis tool & pilot verification"
       },
       "question": {
         "ko": "같은 브랜드를 추천했다면 제품도 같을까요?",
@@ -172,6 +172,264 @@
       }
     },
     {
+      "id": "facefit",
+      "tier": "core",
+      "method": {
+        "ko": "MediaRecorder · 결과 조회 · RAG 입력 검증",
+        "en": "MediaRecorder · polling · RAG input checks"
+      },
+      "group": "product",
+      "period": "2026.07–08",
+      "title": {
+        "ko": "FaceFit",
+        "en": "FaceFit"
+      },
+      "role": {
+        "ko": "PL · 프론트엔드",
+        "en": "PL · Frontend"
+      },
+      "status": {
+        "ko": "핵심프로젝트 최우수상 · 웹 배포",
+        "en": "Smart Human Resources Development Institute · Core project · Excellence Award · Live Web App"
+      },
+      "summary": {
+        "ko": "녹화한 답변에서 피드백을 받은 구간을 찾아 다시 연습할 수 있도록 React 화면을 만들었습니다.",
+        "en": "I led the frontend work on a practice interview tool. Candidates can review a recorded answer, find the moment behind a coaching note and choose what to rehearse next."
+      },
+      "finding": {
+        "ko": "녹화부터 분석 대기, 재시도까지 화면 상태를 팀의 분석 API와 연결했습니다.",
+        "en": "I connected the recording, waiting and retry states to the team’s analysis API."
+      },
+      "evidenceLinks": [
+        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/features/interview/hooks/useAnswerRecorder.ts#L90-L106",
+        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/shared/api/polling.ts#L23-L49",
+        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/LLM/src/rag-ingest-integrity.ts#L52-L69",
+        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/LLM/src/rag-ingest-integrity-tests.ts#L25-L60"
+      ],
+      "decision": {
+        "ko": "어떤 답변에 대한 조언인지 알 수 있도록 영상 구간과 코칭 근거를 연결했습니다. 분석을 기다리는 동안에는 다시 시도할 수 있는지도 표시했습니다.",
+        "en": "A coaching note is easier to act on when the speaker can revisit the relevant answer. I connected recording, analysis status and retry feedback to that review flow."
+      },
+      "limit": {
+        "ko": "팀 프로젝트에서 화면과 API 연동을 맡았고 이후 검색용 자료를 검증하는 작업까지 범위를 넓혔습니다.",
+        "en": "On the team project I integrated the UI and APIs, then extended my work to validating source data for retrieval."
+      },
+      "teaser": {
+        "ko": "면접 답변과 피드백을 같은 구간에",
+        "en": "Feedback tied to the right moment"
+      },
+      "headline": {
+        "ko": "답변이 바뀌면 이전 녹화 조각을 버리고, 분석 결과를 기다리는 동안에는 일시 오류만 재시도합니다.",
+        "en": "I kept recordings separate and retried transient API errors."
+      }
+    },
+    {
+      "id": "airnote",
+      "tier": "core",
+      "method": {
+        "ko": "JavaScript · 판서 엔진 입력 재생",
+        "en": "JavaScript · stroke engine replay"
+      },
+      "group": "product",
+      "period": "2026.05–06",
+      "title": {
+        "ko": "AirNote",
+        "en": "AirNote"
+      },
+      "role": {
+        "ko": "PM · 엔지니어링",
+        "en": "PM · Engineering"
+      },
+      "status": {
+        "ko": "실전프로젝트 최우수상",
+        "en": "Smart Human Resources Development Institute · Practical project · Excellence Award"
+      },
+      "summary": {
+        "ko": "발표자의 손이 다시 보일 때 쓰던 획을 이을지 새로 그을지 판단하는 기능을 MediaPipe로 구현했습니다.",
+        "en": "As PM, I designed the presentation flow and implemented gesture logic that decides when to continue a stroke after brief tracking loss and when to start a new one."
+      },
+      "finding": {
+        "ko": "두 조건에 따라 획을 잇거나 새로 시작하도록 했습니다. PM으로서 팀의 발표 시연 순서와 기능을 합칠 때의 기준도 정했습니다.",
+        "en": "I used the length of the gap and the hand’s return position to decide whether to resume a stroke."
+      },
+      "evidenceLinks": [
+        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/js/gesture/advancedGestureEngine.js",
+        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/js/gesture/engines/freeWritingEngine.js#L139-L162",
+        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/tests/gesture-engines.test.js#L34-L72"
+      ],
+      "decision": {
+        "ko": "손이 멀리 이동한 뒤에도 이전 획을 이으면 화면에 긴 선이 생깁니다. 손이 보이지 않았던 시간과 다시 나타난 위치를 함께 살폈습니다.",
+        "en": "A brief tracking gap should not break a stroke, but reconnecting a distant hand can draw a stray line. I considered both elapsed time and the hand’s position."
+      },
+      "limit": {
+        "ko": "음성으로 발표 위치를 찾는 기능은 팀원이 구현했습니다. 여기서는 판서 엔진의 분기만 검증했습니다.",
+        "en": "A teammate built the speech matching feature. The replay here checks the pen engine only."
+      },
+      "teaser": {
+        "ko": "손을 놓쳤을 때 획을 잇는 기준",
+        "en": "When to reconnect a pen stroke"
+      },
+      "headline": {
+        "ko": "손 추적이 끊겼을 때 마지막 좌표와 시간으로 획을 이을지 결정했습니다.",
+        "en": "I used time and distance to reconnect interrupted strokes."
+      }
+    },
+    {
+      "id": "batmeori",
+      "tier": "core",
+      "method": {
+        "ko": "통합 시험 9/9 · 합성 음성 12/14",
+        "en": "Integration 9/9 · synthetic speech 12/14"
+      },
+      "group": "service",
+      "period": "2026.09",
+      "title": {
+        "ko": "밭머리 · 프로젝트 농담",
+        "en": "Batmeori"
+      },
+      "role": {
+        "ko": "PL · 기획·AI 엔지니어링·통합",
+        "en": "PL · Planning, AI Engineering & Integration"
+      },
+      "status": {
+        "ko": "AI 솔버톤 최우수상",
+        "en": "AI solverthon · Excellence Award"
+      },
+      "summary": {
+        "ko": "농작업 지시에서 순서와 수량, 장소를 뽑아내고 농장주가 확인한 내용만 베트남어와 네팔어로 전달하도록 AI 처리 기준을 설계했습니다.",
+        "en": "I designed the AI logic that breaks spoken farm instructions into steps, quantities and locations. The farmer confirms the details before workers receive them in Vietnamese or Nepali."
+      },
+      "finding": {
+        "ko": "팀은 합성 음성으로 시작해 실제 AI와 데이터베이스를 연결한 9단계 통합 시험을 마쳤습니다. 별도로 진행한 음성 인식 시험에서는 14회 중 12회 통과했습니다.",
+        "en": "Our team tested a nine-step workflow with synthetic speech, a live AI service and a database. A separate speech recognition test passed 12 of 14 trials."
+      },
+      "evidenceLinks": [
+        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/evals/results/2026-09-04-full-workflow-e2e.md#L19-L28",
+        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/ai/tests/structure-v2-contract.test.mjs#L9-L31",
+        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/README.md",
+        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/evals/results/2026-09-04-dialect-resume-review.md#L40-L45"
+      ],
+      "decision": {
+        "ko": "“양파 스무 망 캐고 다듬어서 크기별로 골라라”는 말에는 여러 작업이 들어 있습니다. 번역 전에 수량과 순서를 분리하고, 농장주가 빠진 정보를 보완해 전달하도록 했습니다.",
+        "en": "“Harvest twenty bags of onions, trim them and sort them by size” contains several tasks. I separated steps and quantities so the farmer could check missing information before translation."
+      },
+      "limit": {
+        "ko": "합성 음성 7건을 두 번씩 시험했습니다. 실제 농가에서의 사용 결과는 확인하지 못했습니다.",
+        "en": "We tested seven synthetic speech samples twice each. Performance on working farms remains unverified."
+      },
+      "teaser": {
+        "ko": "양파 스무 망을 캐라는 말을 다국어 작업 지시로",
+        "en": "From spoken instructions to multilingual task steps"
+      },
+      "headline": {
+        "ko": "번역 전에 농장주가 작업과 수량을 확인하고, 지시가 바뀌면 다시 확인받도록 설계했습니다.",
+        "en": "I required review before translation and a new sign-off after edits."
+      }
+    },
+    {
+      "id": "creator-insights",
+      "tier": "core",
+      "method": {
+        "ko": "KcELECTRA 오일 미스트 부정 Precision 0.4375 → 0.8047 · XGBoost AUROC 0.667 → 0.80–0.87",
+        "en": "KcELECTRA oil mist negative precision 0.4375 → 0.8047 · XGBoost AUROC 0.667 → 0.80–0.87"
+      },
+      "group": "product",
+      "period": "2025.10–12",
+      "title": {
+        "ko": "뷰티 리뷰와 협업 지표 설계",
+        "en": "Beauty reviews and creator partnerships"
+      },
+      "role": {
+        "ko": "PL · 데이터 분석·지표 설계",
+        "en": "PL · Data Analytics & Metric Design"
+      },
+      "status": {
+        "ko": "기업 의뢰 팀 프로젝트 · Render 배포",
+        "en": "Commissioned team project · Deployed on Render"
+      },
+      "question": {
+        "ko": "제품 리뷰로 협업할 크리에이터를 고를 수 있을까요?",
+        "en": "Can product reviews tell a brand which creator to work with?"
+      },
+      "summary": {
+        "ko": "리뷰 12만 건 기반 K-뷰티 크리에이터 매칭 플랫폼에서 리뷰 감성 분석과 제품·크리에이터 평가 지표를 설계하고, 풀스택 서비스를 Render에 배포했습니다.",
+        "en": "I designed review sentiment analysis and product and creator metrics for a K-beauty creator matching platform based on 120,000 reviews, and deployed the full-stack service on Render."
+      },
+      "finding": {
+        "ko": "리뷰 감성, 제품, 크리에이터 지표의 의미와 해석 범위를 분석 정의서에 정리했습니다.",
+        "en": "I documented what the sentiment, product and creator metrics could each tell a brand."
+      },
+      "evidenceLinks": [],
+      "decision": {
+        "ko": "점수를 하나로 합치면 좋은 평가가 제품 때문인지 크리에이터와의 조합 때문인지 알기 어렵습니다. 지표마다 무엇을 판단할 수 있는지 구분했습니다.",
+        "en": "A combined score can obscure why a creator might be relevant. I separated sentiment, product and creator measures and defined how to interpret each."
+      },
+      "limit": {
+        "ko": "제품에 대한 반응과 콘텐츠에 대한 반응을 구분했습니다. 실제 매출 효과는 따로 검증해야 합니다.",
+        "en": "Reactions to a product and reactions to its coverage are different signals. Sales impact requires a separate study."
+      },
+      "teaser": {
+        "ko": "제품 반응과 협업 후보를 평가하는 기준",
+        "en": "Product sentiment and creator fit"
+      },
+      "headline": {
+        "ko": "제품 평가와 콘텐츠 평가를 나눠 협업 후보를 비교하는 지표를 설계했습니다.",
+        "en": "I separated product reactions from feedback on the content when designing partner evaluation metrics."
+      }
+    },
+    {
+      "id": "goat",
+      "tier": "core",
+      "method": {
+        "ko": "OpenAPI 명세 · 요청 스키마 검증",
+        "en": "OpenAPI · request schema checks"
+      },
+      "group": "product",
+      "period": "2026",
+      "title": {
+        "ko": "GOAT · 강원 감성 여행",
+        "en": "GOAT · Exploring Gangwon"
+      },
+      "role": {
+        "ko": "PM · 초기 백엔드·API 설계",
+        "en": "PM · Early Backend & OpenAPI"
+      },
+      "status": {
+        "ko": "팀 출시 · 원스토어 · 여행지 61곳",
+        "en": "Team release · ONE store · 61 destinations"
+      },
+      "summary": {
+        "ko": "PM으로서 서비스를 기획하고 초기 서버를 개발했으며, 강원 여행지 61곳을 다루는 OpenAPI 명세와 요청 스키마 검증을 작성했습니다. 팀은 여행지 비교 앱을 원스토어에 출시했습니다.",
+        "en": "As PM, I planned the service, built the initial server, and worked on the OpenAPI specification and request schema checks for 61 Gangwon destinations. The team shipped the travel comparison app on ONE store."
+      },
+      "finding": {
+        "ko": "초기 서버와 OpenAPI 명세를 맡았습니다. 공개 저장소의 장소 목록에서 서로 다른 장소 ID 61개를 확인할 수 있습니다.",
+        "en": "I worked on the initial server and OpenAPI specification. The published catalog contains 61 distinct place IDs."
+      },
+      "evidenceLinks": [
+        "https://onesto.re/0001009206",
+        "https://github.com/da960822-ux/GOAT/blob/d4002413c296ec670032adee101adafbdec7a6ad/lib/api-spec/openapi.yaml#L106-L126",
+        "https://github.com/da960822-ux/GOAT/blob/d4002413c296ec670032adee101adafbdec7a6ad/artifacts/api-server/scripts/verify-recommendation-contract.ts#L65-L81",
+        "https://github.com/da960822-ux/GOAT/blob/d4002413c296ec670032adee101adafbdec7a6ad/lib/travel-domain/src/data/places.json"
+      ],
+      "decision": {
+        "ko": "여행지 이름을 입력하지 않아도 사진에서 출발해 세 곳을 비교할 수 있게 했습니다. 화면과 서버가 주고받을 정보는 OpenAPI 명세로 정리했습니다.",
+        "en": "People often know the kind of place they want to visit before they know its name. I designed a comparison of three destinations and defined the data exchanged between the app and server."
+      },
+      "limit": {
+        "ko": "이후 기능 개발과 원스토어 출시는 팀이 함께 진행했습니다. 요청 스키마 테스트는 입력 형식만 검증하며 실제 사용 성과를 입증하지는 않습니다.",
+        "en": "The team delivered later features and the ONE store release. The request schema tests validate input format only; they do not establish usage outcomes."
+      },
+      "teaser": {
+        "ko": "사진 한 장에서 여행지 세 곳으로",
+        "en": "From one image to three destinations"
+      },
+      "headline": {
+        "ko": "분위기나 사진 카드 하나를 고르면 여행지 세 곳을 돌려주는 API를 설계했습니다.",
+        "en": "I designed an API that takes a mood or a reference card and returns three destinations."
+      }
+    },
+    {
       "id": "ai-office",
       "tier": "core",
       "method": {
@@ -185,8 +443,8 @@
         "en": "AI Office"
       },
       "role": {
-        "ko": "개인 개발 · Python·FastAPI·React",
-        "en": "Solo project · Python, FastAPI and React"
+        "ko": "개인 개발 · 풀스택",
+        "en": "Solo · Full-Stack"
       },
       "status": {
         "ko": "로컬 실행 도구와 승인 테스트",
@@ -235,8 +493,8 @@
         "en": "DTO Dessert"
       },
       "role": {
-        "ko": "PM·요구사항·LangGraph 흐름 구현",
-        "en": "PM, requirements and LangGraph workflow"
+        "ko": "PM · AI 엔지니어링",
+        "en": "PM · AI Engineering"
       },
       "status": {
         "ko": "온라인 해커톤 최우수상",
@@ -266,264 +524,6 @@
       "headline": {
         "ko": "같은 메뉴 후보라도 매장 유형에 따라 추천 이유가 달라지도록 네 단계를 연결했습니다.",
         "en": "I passed the café type through four stages so each suggestion carried a reason specific to the shop."
-      }
-    },
-    {
-      "id": "goat",
-      "tier": "core",
-      "method": {
-        "ko": "OpenAPI 명세 · 요청 스키마 검증",
-        "en": "OpenAPI · request schema checks"
-      },
-      "group": "product",
-      "period": "2026",
-      "title": {
-        "ko": "GOAT · 강원 감성 여행",
-        "en": "GOAT · Exploring Gangwon"
-      },
-      "role": {
-        "ko": "PM·서비스 기획·초기 서버 개발·OpenAPI 명세",
-        "en": "PM, early backend and OpenAPI design"
-      },
-      "status": {
-        "ko": "팀 출시 · 원스토어 · 여행지 61곳",
-        "en": "Team release · ONE store · 61 destinations"
-      },
-      "summary": {
-        "ko": "PM으로서 서비스를 기획하고 초기 서버를 개발했으며, 강원 여행지 61곳을 다루는 OpenAPI 명세와 요청 스키마 검증을 작성했습니다. 팀은 여행지 비교 앱을 원스토어에 출시했습니다.",
-        "en": "As PM, I planned the service, built the initial server, and worked on the OpenAPI specification and request schema checks for 61 Gangwon destinations. The team shipped the travel comparison app on ONE store."
-      },
-      "finding": {
-        "ko": "초기 서버와 OpenAPI 명세를 맡았습니다. 공개 저장소의 장소 목록에서 서로 다른 장소 ID 61개를 확인할 수 있습니다.",
-        "en": "I worked on the initial server and OpenAPI specification. The published catalog contains 61 distinct place IDs."
-      },
-      "evidenceLinks": [
-        "https://onesto.re/0001009206",
-        "https://github.com/da960822-ux/GOAT/blob/d4002413c296ec670032adee101adafbdec7a6ad/lib/api-spec/openapi.yaml#L106-L126",
-        "https://github.com/da960822-ux/GOAT/blob/d4002413c296ec670032adee101adafbdec7a6ad/artifacts/api-server/scripts/verify-recommendation-contract.ts#L65-L81",
-        "https://github.com/da960822-ux/GOAT/blob/d4002413c296ec670032adee101adafbdec7a6ad/lib/travel-domain/src/data/places.json"
-      ],
-      "decision": {
-        "ko": "여행지 이름을 입력하지 않아도 사진에서 출발해 세 곳을 비교할 수 있게 했습니다. 화면과 서버가 주고받을 정보는 OpenAPI 명세로 정리했습니다.",
-        "en": "People often know the kind of place they want to visit before they know its name. I designed a comparison of three destinations and defined the data exchanged between the app and server."
-      },
-      "limit": {
-        "ko": "이후 기능 개발과 원스토어 출시는 팀이 함께 진행했습니다. 요청 스키마 테스트는 입력 형식만 검증하며 실제 사용 성과를 입증하지는 않습니다.",
-        "en": "The team delivered later features and the ONE store release. The request schema tests validate input format only; they do not establish usage outcomes."
-      },
-      "teaser": {
-        "ko": "사진 한 장에서 여행지 세 곳으로",
-        "en": "From one image to three destinations"
-      },
-      "headline": {
-        "ko": "분위기나 사진 카드 하나를 고르면 여행지 세 곳을 돌려주는 API를 설계했습니다.",
-        "en": "I designed an API that takes a mood or a reference card and returns three destinations."
-      }
-    },
-    {
-      "id": "airnote",
-      "tier": "core",
-      "method": {
-        "ko": "JavaScript · 판서 엔진 입력 재생",
-        "en": "JavaScript · stroke engine replay"
-      },
-      "group": "product",
-      "period": "2026.05–06",
-      "title": {
-        "ko": "AirNote",
-        "en": "AirNote"
-      },
-      "role": {
-        "ko": "PM·MediaPipe 제스처 로직 구현",
-        "en": "PM and MediaPipe gesture logic"
-      },
-      "status": {
-        "ko": "실전프로젝트 최우수상",
-        "en": "Smart Human Resources Development Institute · Practical project · Excellence Award"
-      },
-      "summary": {
-        "ko": "발표자의 손이 다시 보일 때 쓰던 획을 이을지 새로 그을지 판단하는 기능을 MediaPipe로 구현했습니다.",
-        "en": "As PM, I designed the presentation flow and implemented gesture logic that decides when to continue a stroke after brief tracking loss and when to start a new one."
-      },
-      "finding": {
-        "ko": "두 조건에 따라 획을 잇거나 새로 시작하도록 했습니다. PM으로서 팀의 발표 시연 순서와 기능을 합칠 때의 기준도 정했습니다.",
-        "en": "I used the length of the gap and the hand’s return position to decide whether to resume a stroke."
-      },
-      "evidenceLinks": [
-        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/js/gesture/advancedGestureEngine.js",
-        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/js/gesture/engines/freeWritingEngine.js#L139-L162",
-        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/tests/gesture-engines.test.js#L34-L72"
-      ],
-      "decision": {
-        "ko": "손이 멀리 이동한 뒤에도 이전 획을 이으면 화면에 긴 선이 생깁니다. 손이 보이지 않았던 시간과 다시 나타난 위치를 함께 살폈습니다.",
-        "en": "A brief tracking gap should not break a stroke, but reconnecting a distant hand can draw a stray line. I considered both elapsed time and the hand’s position."
-      },
-      "limit": {
-        "ko": "음성으로 발표 위치를 찾는 기능은 팀원이 구현했습니다. 여기서는 판서 엔진의 분기만 검증했습니다.",
-        "en": "A teammate built the speech matching feature. The replay here checks the pen engine only."
-      },
-      "teaser": {
-        "ko": "손을 놓쳤을 때 획을 잇는 기준",
-        "en": "When to reconnect a pen stroke"
-      },
-      "headline": {
-        "ko": "손 추적이 끊겼을 때 마지막 좌표와 시간으로 획을 이을지 결정했습니다.",
-        "en": "I used time and distance to reconnect interrupted strokes."
-      }
-    },
-    {
-      "id": "facefit",
-      "tier": "core",
-      "method": {
-        "ko": "MediaRecorder · 결과 조회 · RAG 입력 검증",
-        "en": "MediaRecorder · polling · RAG input checks"
-      },
-      "group": "product",
-      "period": "2026.07–08",
-      "title": {
-        "ko": "FaceFit",
-        "en": "FaceFit"
-      },
-      "role": {
-        "ko": "PL · React·TypeScript 녹화 및 API 연동",
-        "en": "Project lead · React, TypeScript, recording and APIs"
-      },
-      "status": {
-        "ko": "핵심프로젝트 최우수상",
-        "en": "Smart Human Resources Development Institute · Core project · Excellence Award"
-      },
-      "summary": {
-        "ko": "녹화한 답변에서 피드백을 받은 구간을 찾아 다시 연습할 수 있도록 React 화면을 만들었습니다.",
-        "en": "I led the frontend work on a practice interview tool. Candidates can review a recorded answer, find the moment behind a coaching note and choose what to rehearse next."
-      },
-      "finding": {
-        "ko": "녹화부터 분석 대기, 재시도까지 화면 상태를 팀의 분석 API와 연결했습니다.",
-        "en": "I connected the recording, waiting and retry states to the team’s analysis API."
-      },
-      "evidenceLinks": [
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/features/interview/hooks/useAnswerRecorder.ts#L90-L106",
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/shared/api/polling.ts#L23-L49",
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/LLM/src/rag-ingest-integrity.ts#L52-L69",
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/LLM/src/rag-ingest-integrity-tests.ts#L25-L60"
-      ],
-      "decision": {
-        "ko": "어떤 답변에 대한 조언인지 알 수 있도록 영상 구간과 코칭 근거를 연결했습니다. 분석을 기다리는 동안에는 다시 시도할 수 있는지도 표시했습니다.",
-        "en": "A coaching note is easier to act on when the speaker can revisit the relevant answer. I connected recording, analysis status and retry feedback to that review flow."
-      },
-      "limit": {
-        "ko": "팀 프로젝트에서 화면과 API 연동을 맡았고 이후 검색용 자료를 검증하는 작업까지 범위를 넓혔습니다.",
-        "en": "On the team project I integrated the UI and APIs, then extended my work to validating source data for retrieval."
-      },
-      "teaser": {
-        "ko": "면접 답변과 피드백을 같은 구간에",
-        "en": "Feedback tied to the right moment"
-      },
-      "headline": {
-        "ko": "답변이 바뀌면 이전 녹화 조각을 버리고, 분석 결과를 기다리는 동안에는 일시 오류만 재시도합니다.",
-        "en": "I kept recordings separate and retried transient API errors."
-      }
-    },
-    {
-      "id": "creator-insights",
-      "tier": "core",
-      "method": {
-        "ko": "KcELECTRA 오일 미스트 부정 Precision 0.4375 → 0.8047 · XGBoost AUROC 0.667 → 0.80–0.87",
-        "en": "KcELECTRA oil mist negative precision 0.4375 → 0.8047 · XGBoost AUROC 0.667 → 0.80–0.87"
-      },
-      "group": "product",
-      "period": "2025.10–12",
-      "title": {
-        "ko": "뷰티 리뷰와 협업 지표 설계",
-        "en": "Beauty reviews and creator partnerships"
-      },
-      "role": {
-        "ko": "리뷰 분석·평가 지표 설계",
-        "en": "Review analysis and metric design"
-      },
-      "status": {
-        "ko": "기업 의뢰 팀 과제 · 분석 정의서",
-        "en": "Commissioned team project · metric definitions"
-      },
-      "question": {
-        "ko": "제품 리뷰로 협업할 크리에이터를 고를 수 있을까요?",
-        "en": "Can product reviews tell a brand which creator to work with?"
-      },
-      "summary": {
-        "ko": "리뷰 12만 건 기반 K-뷰티 크리에이터 매칭 플랫폼에서 리뷰 감성 분석과 제품·크리에이터 평가 지표를 설계하고, 풀스택 서비스를 Render에 배포했습니다.",
-        "en": "I designed review sentiment analysis and product and creator metrics for a K-beauty creator matching platform based on 120,000 reviews, and deployed the full-stack service on Render."
-      },
-      "finding": {
-        "ko": "리뷰 감성, 제품, 크리에이터 지표의 의미와 해석 범위를 분석 정의서에 정리했습니다.",
-        "en": "I documented what the sentiment, product and creator metrics could each tell a brand."
-      },
-      "evidenceLinks": [],
-      "decision": {
-        "ko": "점수를 하나로 합치면 좋은 평가가 제품 때문인지 크리에이터와의 조합 때문인지 알기 어렵습니다. 지표마다 무엇을 판단할 수 있는지 구분했습니다.",
-        "en": "A combined score can obscure why a creator might be relevant. I separated sentiment, product and creator measures and defined how to interpret each."
-      },
-      "limit": {
-        "ko": "제품에 대한 반응과 콘텐츠에 대한 반응을 구분했습니다. 실제 매출 효과는 따로 검증해야 합니다.",
-        "en": "Reactions to a product and reactions to its coverage are different signals. Sales impact requires a separate study."
-      },
-      "teaser": {
-        "ko": "제품 반응과 협업 후보를 평가하는 기준",
-        "en": "Product sentiment and creator fit"
-      },
-      "headline": {
-        "ko": "제품 평가와 콘텐츠 평가를 나눠 협업 후보를 비교하는 지표를 설계했습니다.",
-        "en": "I separated product reactions from feedback on the content when designing partner evaluation metrics."
-      }
-    },
-    {
-      "id": "batmeori",
-      "tier": "core",
-      "method": {
-        "ko": "통합 시험 9/9 · 합성 음성 12/14",
-        "en": "Integration 9/9 · synthetic speech 12/14"
-      },
-      "group": "service",
-      "period": "2026.09",
-      "title": {
-        "ko": "밭머리 · 프로젝트 농담",
-        "en": "Batmeori"
-      },
-      "role": {
-        "ko": "3인 팀 · 작업 분류 및 번역·음성 평가 설계",
-        "en": "3-person team · Task taxonomy, speech and translation evaluation"
-      },
-      "status": {
-        "ko": "AI 솔버톤 최우수상",
-        "en": "AI solverthon · Excellence Award"
-      },
-      "summary": {
-        "ko": "농작업 지시에서 순서와 수량, 장소를 뽑아내고 농장주가 확인한 내용만 베트남어와 네팔어로 전달하도록 AI 처리 기준을 설계했습니다.",
-        "en": "I designed the AI logic that breaks spoken farm instructions into steps, quantities and locations. The farmer confirms the details before workers receive them in Vietnamese or Nepali."
-      },
-      "finding": {
-        "ko": "팀은 합성 음성으로 시작해 실제 AI와 데이터베이스를 연결한 9단계 통합 시험을 마쳤습니다. 별도로 진행한 음성 인식 시험에서는 14회 중 12회 통과했습니다.",
-        "en": "Our team tested a nine-step workflow with synthetic speech, a live AI service and a database. A separate speech recognition test passed 12 of 14 trials."
-      },
-      "evidenceLinks": [
-        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/evals/results/2026-09-04-full-workflow-e2e.md#L19-L28",
-        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/ai/tests/structure-v2-contract.test.mjs#L9-L31",
-        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/README.md",
-        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/evals/results/2026-09-04-dialect-resume-review.md#L40-L45"
-      ],
-      "decision": {
-        "ko": "“양파 스무 망 캐고 다듬어서 크기별로 골라라”는 말에는 여러 작업이 들어 있습니다. 번역 전에 수량과 순서를 분리하고, 농장주가 빠진 정보를 보완해 전달하도록 했습니다.",
-        "en": "“Harvest twenty bags of onions, trim them and sort them by size” contains several tasks. I separated steps and quantities so the farmer could check missing information before translation."
-      },
-      "limit": {
-        "ko": "합성 음성 7건을 두 번씩 시험했습니다. 실제 농가에서의 사용 결과는 확인하지 못했습니다.",
-        "en": "We tested seven synthetic speech samples twice each. Performance on working farms remains unverified."
-      },
-      "teaser": {
-        "ko": "양파 스무 망을 캐라는 말을 다국어 작업 지시로",
-        "en": "From spoken instructions to multilingual task steps"
-      },
-      "headline": {
-        "ko": "번역 전에 농장주가 작업과 수량을 확인하고, 지시가 바뀌면 다시 확인받도록 설계했습니다.",
-        "en": "I required review before translation and a new sign-off after edits."
       }
     },
     {
@@ -571,6 +571,53 @@
       "headline": {
         "ko": "성향 질문과 인물의 행동을 같은 12개 특성으로 비교하고, 매칭 이유를 기록에 연결하도록 기획했습니다.",
         "en": "I matched answers to documented actions on 12 traits and linked each match to its source."
+      }
+    },
+    {
+      "id": "souldog",
+      "tier": "archive",
+      "method": {
+        "ko": "KMeans · 실루엣 점수 비교",
+        "en": "KMeans · silhouette scores"
+      },
+      "group": "data",
+      "period": "2026.05",
+      "title": {
+        "ko": "소울독",
+        "en": "SoulDog"
+      },
+      "role": {
+        "ko": "팀장·전처리·군집 분석·캐릭터 프롬프트",
+        "en": "Team lead, preprocessing, clustering and prompts"
+      },
+      "status": {
+        "ko": "데이터 해커톤 반 1등",
+        "en": "Class winner"
+      },
+      "summary": {
+        "ko": "약 101만 건의 원본 성격 검사 응답을 전처리하고 문항의 일관성을 확인했습니다. 다섯 요인 점수로 KMeans 군집 수를 비교했습니다.",
+        "en": "I cleaned a source dataset of roughly 1.01 million personality responses, checked item consistency and compared KMeans cluster counts using five traits."
+      },
+      "finding": {
+        "ko": "군집 수에 따른 점수와 각 유형의 특성을 설명할 수 있는지를 함께 검토해 8개 유형으로 정했습니다.",
+        "en": "I selected eight profiles after comparing silhouette scores and how clearly I could explain the traits in each group."
+      },
+      "evidenceLinks": [],
+      "decision": {
+        "ko": "유형 이름만으로는 왜 닮았는지 설명하기 어렵습니다. 성격을 구성하는 다섯 요인별로 사용자 점수와 유형별 평균을 나란히 놓았습니다.",
+        "en": "A label alone tells someone little about a match. I compared five factors with the cluster averages to show where the profiles were similar."
+      },
+      "limit": {
+        "ko": "약 101만 건은 원본 규모입니다. 전처리 후 행 수와 실루엣 점수 산출에 쓴 표본 수는 확인되지 않았습니다.",
+        "en": "The 1.01 million refers to the input dataset. The retained row count and the silhouette sample size are unconfirmed."
+      },
+      "teaser": {
+        "ko": "실루엣 점수와 설명 가능성 사이에서 고른 8가지 유형",
+        "en": "Why we used eight profiles despite a lower silhouette score"
+      },
+      "headline": {
+        "ko": "분리 점수가 가장 높은 2개 군집과 성격 차이를 더 세밀하게 설명하는 8개 유형을 비교했습니다.",
+        "en": "I compared the best-separated two clusters with eight more specific personality profiles."
       }
     },
     {
@@ -665,53 +712,6 @@
       "headline": {
         "ko": "품목명이 같아도 기준일과 판매 단위, 결제 혜택을 확인한 뒤 가격을 비교하도록 설계했습니다.",
         "en": "I designed checks for date, quantity and payment discounts before comparing two prices."
-      }
-    },
-    {
-      "id": "souldog",
-      "tier": "archive",
-      "method": {
-        "ko": "KMeans · 실루엣 점수 비교",
-        "en": "KMeans · silhouette scores"
-      },
-      "group": "data",
-      "period": "2026.05",
-      "title": {
-        "ko": "소울독",
-        "en": "SoulDog"
-      },
-      "role": {
-        "ko": "팀장·전처리·군집 분석·캐릭터 프롬프트",
-        "en": "Team lead, preprocessing, clustering and prompts"
-      },
-      "status": {
-        "ko": "데이터 해커톤 반 1등",
-        "en": "Class winner"
-      },
-      "summary": {
-        "ko": "약 101만 건의 원본 성격 검사 응답을 전처리하고 문항의 일관성을 확인했습니다. 다섯 요인 점수로 KMeans 군집 수를 비교했습니다.",
-        "en": "I cleaned a source dataset of roughly 1.01 million personality responses, checked item consistency and compared KMeans cluster counts using five traits."
-      },
-      "finding": {
-        "ko": "군집 수에 따른 점수와 각 유형의 특성을 설명할 수 있는지를 함께 검토해 8개 유형으로 정했습니다.",
-        "en": "I selected eight profiles after comparing silhouette scores and how clearly I could explain the traits in each group."
-      },
-      "evidenceLinks": [],
-      "decision": {
-        "ko": "유형 이름만으로는 왜 닮았는지 설명하기 어렵습니다. 성격을 구성하는 다섯 요인별로 사용자 점수와 유형별 평균을 나란히 놓았습니다.",
-        "en": "A label alone tells someone little about a match. I compared five factors with the cluster averages to show where the profiles were similar."
-      },
-      "limit": {
-        "ko": "약 101만 건은 원본 규모입니다. 전처리 후 행 수와 실루엣 점수 산출에 쓴 표본 수는 확인되지 않았습니다.",
-        "en": "The 1.01 million refers to the input dataset. The retained row count and the silhouette sample size are unconfirmed."
-      },
-      "teaser": {
-        "ko": "실루엣 점수와 설명 가능성 사이에서 고른 8가지 유형",
-        "en": "Why we used eight profiles despite a lower silhouette score"
-      },
-      "headline": {
-        "ko": "분리 점수가 가장 높은 2개 군집과 성격 차이를 더 세밀하게 설명하는 8개 유형을 비교했습니다.",
-        "en": "I compared the best-separated two clusters with eight more specific personality profiles."
       }
     },
     {
@@ -861,12 +861,12 @@
       "period": "2026.11–",
       "kind": "work",
       "title": {
-        "ko": "신트릭스 (Syntrix Corp.) · 개발자",
-        "en": "Syntrix Corp. · Developer"
+        "ko": "신트릭스 (Syntrix Corp.) · AI·자동화 개발자",
+        "en": "Syntrix Corp. · AI & Automation Developer"
       },
       "copy": {
-        "ko": "상품 데이터 검수 프로그램과 AI 추천 비교 도구를 기획하고 개발했습니다. 검수 결과가 제대로 저장됐는지 확인하고, AI가 추천한 모델은 당시 판매 목록과 대조했습니다.",
-        "en": "I planned and built a product data review tool and an AI recommendation comparison tool. I checked saved corrections and compared recommended models with listings from the same period."
+        "ko": "글로벌 이커머스 상품 데이터 검수 자동화, 페이지 구조 변경 감지·텔레그램 알림, GEO(AI 추천) 비교 분석 도구를 기획부터 구현·검증까지 맡아 운영 파이프라인으로 구축했습니다. 수작업 검수와 반복 분석을 자동화하고, 오류 시 데이터 손상을 막는 보류·재검증 기준을 코드로 정착시켰습니다.",
+        "en": "Designed, built, and validated production workflows for global e-commerce data verification, DOM-change Telegram alerts, and GEO AI-recommendation analytics—automating manual audits with explicit hold and read-back checks."
       },
       "projectIds": [
         "review",

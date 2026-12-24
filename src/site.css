@@ -1012,3 +1012,7 @@ a:is(:hover, :focus-visible) .arrow {
 .project-tier { display: inline-block; margin-bottom: 5px; padding: 3px 9px; border: 1px solid #29330b; border-radius: 3px; font-size: .75rem; font-weight: 700; line-height: 1.3; }
 .project-tier.core { background: #29330b; color: #fff; }
 .project-tier.archive { color: #29330b; }
+.entry-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.entry-badges .project-tier { margin-bottom: 0; }
+.project-tier.award { background: #f5dfcf; color: #8c2e0c; border: 1px solid #d9a88c; }
+.project-tier.prod { background: #e1ead6; color: #243b12; border: 1px solid #9ab47e; }
