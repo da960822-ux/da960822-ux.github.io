@@ -56,11 +56,13 @@
 
 .ws-control-deck {
   position: relative;
+  isolation: isolate;
   margin-top: 16px;
   container-type: inline-size;
 }
 .ws-stage {
   position: relative;
+  pointer-events: none;
 }
 .ws-vfx-canvas {
   position: absolute;
@@ -326,6 +328,8 @@
 .ws-console[data-starting='fade'] { --ws-start-delay: 75ms; }
 .ws-tg-toast {
   position: absolute;
+  z-index: 5;
+  pointer-events: none;
   left: 75.5%;
   top: 3.7%;
   width: 17.8%;
@@ -453,55 +457,147 @@
   --ws-reel-x: 20.61%;
   --ws-source-x: 23.78%;
 }
-.ws-socket {
+.ws-hardware {
   position: absolute;
-  top: var(--ws-slot-top);
-  left: var(--ws-slot-x);
-  width: 6.25%;
-  height: var(--ws-slot-height);
+  z-index: 2;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws-hardware:focus-visible {
+  outline: 2px solid #fff7d2;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--olive);
+}
+.ws-hardware::before,
+.ws-slot,
+.ws-slot::before,
+.ws-part {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
-.ws-socket::before {
-  position: absolute;
-  content: '';
-  inset: 27% 3% 0;
-  background: linear-gradient(90deg, #16110c, #36261c 55%, #100d0a);
-}
-.ws-slot {
-  position: absolute;
-  inset: 0;
-}
+.ws-hardware::before,
 .ws-slot::before {
-  position: absolute;
-  inset: 0;
   content: '';
-  background: var(--ws-art) var(--ws-slot-source) no-repeat;
-  /* Cut around the handle and its opening so the bay stays put during lift. */
-  clip-path: polygon(evenodd, 0 100%, 0 var(--neck), 10% var(--neck),
-    10% 6%, 16% 1%, 83% 1%, 90% 6%, 90% var(--neck), 100% var(--neck),
-    100% 100%, 0 100%, 21% var(--neck), 79% var(--neck), 79% 7%, 21% 7%,
-    21% var(--neck));
+}
+/* The stationary pocket masks the original print when the cutout moves. */
+.ws-hardware::before {
+  clip-path: var(--shape);
+  background: linear-gradient(90deg, #140f09, #36291d 55%, #100d0a);
+  box-shadow: inset 0 .4cqw .5cqw #100900dc;
+}
+.ws-part,
+.ws-slot::before {
+  background: var(--ws-art) var(--ws-slice) no-repeat;
+  clip-path: var(--shape);
+}
+.ws-socket {
+  --shape: polygon(evenodd, 0 100%, 0 calc(var(--neck) + 6%), 4% var(--neck),
+    10% var(--neck), 10% 5%, 16% 0, 83% 0, 90% 4%, 90% var(--neck),
+    95% var(--neck), 100% calc(var(--neck) + 6%), 100% 100%, 0 100%,
+    21% var(--neck), 79% var(--neck), 79% var(--hole), 21% var(--hole), 21% var(--neck));
+}
+.ws-socket[aria-pressed='true'] { z-index: 3; }
+.ws-socket:hover, .ws-socket:focus-visible { z-index: 4; }
+.ws-slot::before {
+  transform: translateY(var(--peek, 0%));
+  transition: transform 130ms var(--ws-ease);
 }
 .ws-socket[data-slot='writing'] {
-  --neck: 16%;
-  --ws-slot-x: 74.85%;
-  --ws-slot-top: 21.5%;
-  --ws-slot-height: 29.8%;
-  --ws-slot-source: 79.84% 70.43% / 1600% 652.72%;
+  --neck: 14%;
+  --hole: 6%;
 }
 .ws-socket[data-slot='development'] {
-  --neck: 14%;
-  --ws-slot-x: 80.9%;
-  --ws-slot-top: 15.8%;
-  --ws-slot-height: 35.5%;
-  --ws-slot-source: 86.29% 69.37% / 1600% 547.91%;
+  --neck: 11.7%;
+  --hole: 5%;
 }
 .ws-socket[data-slot='report'] {
-  --neck: 12%;
-  --ws-slot-x: 86.75%;
-  --ws-slot-top: 10.45%;
-  --ws-slot-height: 40.8%;
-  --ws-slot-source: 92.53% 68.28% / 1600% 476.74%;
+  --neck: 10.25%;
+  --hole: 4.4%;
+}
+
+.ws-actuator[data-device='retry'] {
+  --shape: polygon(7% 90%, 16% 23%, 24% 0, 78% 0, 94% 21%, 88% 90%, 84% 94%, 10% 94%);
+}
+.ws-actuator[data-device='skills'] {
+  --shape: polygon(9% 27%, 24% 0, 78% 0, 86% 6%, 95% 87%, 92% 92%, 12% 92%);
+}
+.ws-actuator {
+  --latched: translateY(7%) scaleY(.96);
+  --strike: translateY(12%) scaleY(.91);
+}
+.ws-actuator[data-device='structure'] {
+  --shape: polygon(37% 49%, 65% 4%, 73% 0, 84% 1%, 92% 10%, 91% 18%,
+    60% 62%, 49% 65%, 39% 60%);
+  --latched: rotate(-54deg);
+  --strike: rotate(-66deg);
+}
+/* Reflect the unobstructed half of the metal collar behind the lever. */
+.ws-actuator[data-device='structure']::before {
+  background: var(--ws-art) var(--ws-slice) no-repeat;
+  transform: scaleX(-1);
+  clip-path: polygon(0 0, 50% 0, 50% 26%, 38% 47%, 37% 58%, 50% 66%, 0 66%);
+  box-shadow: none;
+}
+.ws-actuator[data-device='structure'] .ws-part {
+  transform-origin: 49% 56%;
+}
+.ws-actuator[data-device='structure'][aria-pressed='true'] .ws-part {
+  filter: brightness(1.17) contrast(1.1);
+}
+.ws-actuator[data-device='telegram'] {
+  --shape: inset(18% 12% 20% 11% round 6%);
+}
+.ws-actuator[data-device='telegram']:is(:active, [aria-pressed='true']) {
+  filter: drop-shadow(0 0 .54cqw #ff7800c9);
+}
+.ws-actuator[data-device='telegram'][aria-pressed='true'] .ws-part {
+  filter: brightness(1.22);
+  box-shadow: inset 0 0 .7cqw .65cqw #ffc343;
+}
+.ws-piano-key {
+  --shape: polygon(0 100%, 2% 48%, 17% 5%, 22% 0, 81% 0, 85% 5%, 100% 50%, 100% 100%);
+  --latched: translateY(8%);
+  --strike: translateY(15%);
+  overflow: hidden;
+}
+.ws-piano-key[aria-pressed='true'] .ws-part {
+  box-shadow: inset 0 .15cqw #ffbc59, inset 0 .35cqw .28cqw #7335094a;
+}
+.ws-part {
+  transition: transform 140ms var(--ws-ease), filter 120ms;
+}
+.ws-piano-key:not([aria-pressed]) .ws-part {
+  transition-property: filter;
+}
+.ws-hardware[aria-pressed='true'] .ws-part {
+  transform: var(--latched);
+}
+.ws-console[data-interacted] .ws-hardware[aria-pressed='true'] .ws-part {
+  animation: ws-snap 240ms var(--ws-ease);
+}
+.ws-hardware[aria-pressed]:active .ws-part {
+  transform: var(--strike);
+  transition-duration: 45ms;
+}
+.ws-hardware:active { filter: brightness(.91); }
+@keyframes ws-snap {
+  0% { transform: none; }
+  36% { transform: var(--strike); filter: brightness(1.4); }
+  100% { transform: var(--latched); }
+}
+@media (hover: hover) {
+  .ws-socket:hover .ws-slot { filter: drop-shadow(0 .4cqw .22cqw #140c08a6); }
+  .ws-hardware:hover:not([aria-pressed='true']) .ws-part { filter: brightness(1.06); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ws-socket:hover { --peek: -6%; }
+  .ws-piano-key[aria-pressed='false']:hover:not(:active) .ws-part { transform: translateY(-4%); }
 }
 
 .ws-devices,
@@ -532,15 +628,16 @@
 .ws-device::before,
 .ws-device::after {
   position: absolute;
+  z-index: -1;
   content: '';
   pointer-events: auto;
 }
 .ws-device::before {
-  inset: 0 0 23%;
+  inset: 0 0 26%;
 }
 .ws-device::after {
-  top: 80%;
-  bottom: 0;
+  top: 76%;
+  bottom: 2%;
   left: var(--ws-key-x);
   width: var(--ws-key-width);
 }
@@ -549,32 +646,32 @@
   --ws-hit-width: 28%;
   --ws-engrave-left: 45.8%;
   --ws-engrave-width: 30%;
-  --ws-key-x: 23%;
-  --ws-key-width: 22%;
+  --ws-key-x: 21.5%;
+  --ws-key-width: 26%;
 }
 .ws-device--structure {
   --ws-hit-x: 34.3%;
   --ws-hit-width: 26.4%;
   --ws-engrave-left: 9%;
   --ws-engrave-width: 42.6%;
-  --ws-key-x: 9%;
-  --ws-key-width: 19%;
+  --ws-key-x: -15%;
+  --ws-key-width: 23.5%;
 }
 .ws-device--telegram {
   --ws-hit-x: 61%;
   --ws-hit-width: 12.8%;
   --ws-engrave-left: -8%;
   --ws-engrave-width: 64%;
-  --ws-key-x: 5%;
-  --ws-key-width: 53%;
+  --ws-key-x: -75%;
+  --ws-key-width: 69%;
 }
 .ws-device--skills {
   --ws-hit-x: 74.3%;
   --ws-hit-width: 19.5%;
   --ws-engrave-left: 39%;
   --ws-engrave-width: 47%;
-  --ws-key-x: 1%;
-  --ws-key-width: 37%;
+  --ws-key-x: 0%;
+  --ws-key-width: 39%;
 }
 .ws-engraved,
 .ws-console::before {
@@ -1070,11 +1167,11 @@
     transition: none !important;
   }
   .ws-vfx-canvas,
-  .ws-socket,
   .ws-reels {
     display: none;
   }
-  .ws-device:active .ws-engraved {
+  .ws-device:active .ws-engraved,
+  .ws-hardware[aria-pressed]:active .ws-part {
     transform: none;
   }
 }

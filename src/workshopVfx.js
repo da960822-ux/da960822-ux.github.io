@@ -49,7 +49,7 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
     const card = panel.querySelector('.ws-tg-toast')
     if (card) toast = [(card.offsetLeft + card.offsetWidth * .22) * scale,
       (card.offsetTop + card.offsetHeight) * scale]
-    const socket = panel.querySelector('.ws-socket')
+    const socket = panel.querySelector('.ws-socket[aria-pressed="true"]')
     if (socket) dock = (socket.offsetLeft + socket.offsetWidth / 2) * scale
   }
 
@@ -405,7 +405,7 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
   observer.observe(panel)
   resize()
   return {
-    trigger, visible,
+    trigger, visible, measure,
     destroy() {
       visible(false)
       observer.disconnect()

@@ -14,6 +14,29 @@ const broadcasts = {
   same: { badge: 'MUTED', ko: '같은 문제 지속', en: 'Issue unchanged' },
 }
 const cartridges = { writing: 'WRITING', development: 'DEV', report: 'REPORT' }
+// Bounds in the visible crop, excluding the fixed lip at the bottom of each tray.
+const slots = {
+  writing: [1187, 113, 98, 150],
+  development: [1281, 84, 99, 179],
+  report: [1374, 58, 102, 205],
+}
+const actuators = {
+  retry: [202, 322, 90, 66],
+  structure: [501, 314, 61, 74],
+  telegram: [833, 327, 100, 55],
+  skills: [1190, 320, 102, 68],
+}
+const piano = [[652, 75], [730, 74], [806, 75], [883, 75], [960, 79]]
+
+function slice([x, y, w, h]) {
+  // CSS background positions are fractions of the space left after sizing the image.
+  return {
+    left: `${100 * x / 1586}%`, top: `${100 * y / 510}%`,
+    width: `${100 * w / 1586}%`, height: `${100 * h / 510}%`,
+    '--ws-slice': `${100 * x / (1586 - w)}% ${100 * (482 + y) / (992 - h)}% / ${100 * 1586 / w}% ${100 * 992 / h}%`,
+  }
+}
+
 const waves = {
   retry: {
     pass: ['M0 21H32L42 16 47 25 54 9 61 27 70 17 76 21H120', '#ffc383'],
@@ -115,13 +138,26 @@ function CrtSignal({ active, choice }) {
   </div>
 }
 
-function Console({ url, active, choice, pulse, effect, lang }) {
+function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
+  chooseModule, chooseScenario, chooseSkillDirect }) {
   const chassis = useRef(null)
   const canvas = useRef(null)
   const vfx = useRef(null)
   const spin = useRef(null)
   const burst = useRef(null)
+  const tap = useRef(null)
   const [wave, tint, dash] = waves[active][choice]
+
+  function tapSpare(event) {
+    if (!spin.current) return
+    tap.current?.revert()
+    tap.current = gsap.timeline()
+      .fromTo(event.currentTarget.firstElementChild, { yPercent: 9 },
+        { yPercent: 0, duration: .22, ease: 'back.out(2.5)', clearProps: 'transform' }, 0)
+      .fromTo(chassis.current.parentElement, { y: 1.5 },
+        { y: 0, duration: .16, ease: 'power3.out', clearProps: 'transform' }, 0)
+  }
+
   useGSAP(() => {
     const panel = chassis.current
     // Resolve the overlay against the page, just like the chassis image.
@@ -146,6 +182,8 @@ function Console({ url, active, choice, pulse, effect, lang }) {
         vfx.current = null
         burst.current?.revert()
         burst.current = null
+        tap.current?.revert()
+        tap.current = null
         panel.removeAttribute('data-paused')
         spin.current = null
       }
@@ -157,7 +195,13 @@ function Console({ url, active, choice, pulse, effect, lang }) {
     if (!reels) return
     const panel = chassis.current
     reels.timeScale(reelRates[active])
-    if (!pulse) return
+    tap.current?.revert()
+    tap.current = null
+    if (!pulse) {
+      // A deep link can select a dock after hydration without a click or resize.
+      if (active === 'skills') vfx.current.measure()
+      return
+    }
     const muted = broadcasts[choice]?.badge === 'MUTED'
     vfx.current.trigger(active, choice, muted)
     const change = gsap.timeline({ paused: reels.paused() })
@@ -181,12 +225,13 @@ function Console({ url, active, choice, pulse, effect, lang }) {
         opacity: 0, scale: .42, duration: .53, ease: 'elastic.out(1.1, .52)',
       }, muted ? .22 : transmission)
     } else if (active === 'skills') {
-      change.set('.ws-slot', { filter: 'drop-shadow(0 1.15cqw .6cqw #160b07ba)' }, 0)
-        .to('.ws-slot', { yPercent: -38, scale: 1.06, duration: .14, ease: 'power3.out' }, 0)
-        .to('.ws-slot', { yPercent: 0, scale: 1, duration: .09, ease: 'power3.in' }, impact - .09)
-        .set('.ws-slot', { clearProps: 'filter' }, impact)
-        .to('.ws-slot', { yPercent: -4, duration: .045, ease: 'power2.out' }, impact)
-        .to('.ws-slot', { yPercent: 0, duration: .1, ease: 'bounce.out' }, impact + .045)
+      const slot = panel.querySelector('.ws-socket[aria-pressed="true"] .ws-slot')
+      change.set(slot, { '--peek': '0%', filter: 'drop-shadow(0 1.15cqw .6cqw #160b07ba)' }, 0)
+        .to(slot, { yPercent: -38, scale: 1.06, duration: .14, ease: 'power3.out' }, 0)
+        .to(slot, { yPercent: 0, scale: 1, duration: .09, ease: 'power3.in' }, impact - .09)
+        .set(slot, { clearProps: 'filter' }, impact)
+        .to(slot, { yPercent: -4, duration: .045, ease: 'power2.out' }, impact)
+        .to(slot, { yPercent: 0, duration: .1, ease: 'bounce.out', clearProps: 'transform,--peek' }, impact + .045)
         .from('.ws-checklist b', { opacity: 0, duration: .1 }, boot)
         .from('.ws-checklist span', { opacity: 0, yPercent: -28, stagger: .11, duration: .14 }, boot + .09)
     }
@@ -205,7 +250,6 @@ function Console({ url, active, choice, pulse, effect, lang }) {
         data-console-stage=""
         data-module={active}
         data-interacted={pulse > 0 ? '' : undefined}
-        aria-hidden="true"
       >
         <div className="ws-housing">
           <img
@@ -220,7 +264,7 @@ function Console({ url, active, choice, pulse, effect, lang }) {
         </div>
         <span className="ws-anchor ws-anchor--reel" data-console-anchor="reel" />
         <span className="ws-anchor ws-anchor--monitor" data-console-anchor="monitor" />
-        <div className="ws-crt" key={`crt-${pulse}-${choice}`} data-state={choice}>
+        <div className="ws-crt" aria-hidden="true" key={`crt-${pulse}-${choice}`} data-state={choice}>
           <div className="ws-crt-reflection" />
           <svg className="ws-scope" viewBox="0 0 240 42" preserveAspectRatio="none" fill="none"
             stroke="currentColor" style={{ '--ws-phosphor': tint }}>
@@ -244,7 +288,7 @@ function Console({ url, active, choice, pulse, effect, lang }) {
           </span>
         </div>
         {active === 'telegram' && (
-          <div className="ws-tg-toast" key={`tx-${pulse}-${choice}`} data-badge={broadcasts[choice].badge}>
+          <div className="ws-tg-toast" aria-hidden="true" key={`tx-${pulse}-${choice}`} data-badge={broadcasts[choice].badge}>
             <b>✈️ Telegram Bot</b><strong>{broadcasts[choice].badge}</strong>
             <span>{broadcasts[choice][lang]}</span>
           </div>
@@ -253,11 +297,33 @@ function Console({ url, active, choice, pulse, effect, lang }) {
           <i className="ws-reel ws-reel--left" />
           <i className="ws-reel ws-reel--right" />
         </div>
-        {active === 'skills' && (
-          <span className="ws-socket" data-slot={choice} key={`dock-${pulse}-${choice}`}>
+        {enhanced && skills.map(({ id, title }) => (
+          <button key={id} type="button" className="ws-hardware ws-socket" data-slot={id}
+            style={slice(slots[id])} title={title[lang]} aria-label={title[lang]}
+            aria-pressed={active === 'skills' && choice === id} onClick={() => chooseSkillDirect(id)}>
             <span className="ws-slot" />
-          </span>
-        )}
+          </button>
+        ))}
+        {enhanced && modules.map(({ id, title }) => (
+          <button key={id} type="button" className="ws-hardware ws-actuator" data-device={id}
+            style={slice(actuators[id])} title={title[lang]} aria-label={title[lang]}
+            aria-pressed={active === id} onClick={() => chooseModule(id)}>
+            <span className="ws-part" key={active === id ? pulse : 0} />
+          </button>
+        ))}
+        {enhanced && piano.map(([x, width], i) => {
+          const entry = choices[i]
+          const label = entry ? (entry.label ?? entry.title)[lang]
+            : lang === 'ko' ? `예비 키 ${i + 1}` : `Spare key ${i + 1}`
+          return (
+            <button key={x} type="button" className="ws-hardware ws-piano-key" data-key={i}
+              style={slice([x, 409, width, 44])} title={label} aria-label={label}
+              aria-pressed={entry && choice === entry.id}
+              onClick={entry ? () => chooseScenario(entry) : tapSpare}>
+              <span className="ws-part" key={choice === entry?.id ? pulse : 0} />
+            </button>
+          )
+        })}
       </div>
       <canvas className="ws-vfx-canvas" ref={canvas} aria-hidden="true" />
     </div>
@@ -352,6 +418,14 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
     setFeedback(({ count }) => ({ count: count + 1, text: `${label}. ${nextResult}`, effect: 'switch' }))
   }
 
+  function chooseSkillDirect(skillId) {
+    const entry = skills.find(({ id }) => id === skillId)
+    update({ module: 'skills', scenario: null, skill: skillId })
+    setFeedback(({ count }) => ({
+      count: count + 1, text: `${entry.title[lang]}. ${entry.sample[lang]}`, effect: 'switch',
+    }))
+  }
+
   return (
     <div className={`ws wrap${enhanced ? ' ws-enhanced' : ''}`}>
       <div className="ws-heading">
@@ -365,6 +439,11 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
       <div className="ws-control-deck">
         <Console
           lang={lang}
+          enhanced={enhanced}
+          choices={choices}
+          chooseModule={chooseModule}
+          chooseScenario={chooseScenario}
+          chooseSkillDirect={chooseSkillDirect}
           url={href('art/console.webp')}
           active={module.id}
           choice={choice.id}
