@@ -111,10 +111,10 @@ export default function DecisionLab({ id, lang, query, update, ready }) {
       evidence: checked(0) ? 0 : null, current: checked(1) ? 8 : null, logAvailable: checked(2),
     })
     result = <>
-      <dl className="lab-trace">
-        <div><dt>{ko ? '첫 판정' : 'First pass'}</dt><dd>{text(decisions[first])}</dd></div>
-        <div><dt>{ko ? '재조회' : 'Read back'}</dt><dd>{saved ?? (ko ? '빈칸' : 'Blank')} · {writes ? history ? (ko ? '이력 확인' : 'Logged') : (ko ? '이력 미확인' : 'Log missing') : (ko ? '변경 없음' : 'Unchanged')}</dd></div>
-        <div><dt>{ko ? '같은 입력 재처리' : 'Second pass'}</dt><dd>{text(decisions[replay])}</dd></div>
+      <dl className="lab-trace" key={selected}>
+        <div><dt>{ko ? '첫 판정' : 'First pass'}</dt><dd className="signal" data-pass={first === 'write'}>{text(decisions[first])}</dd></div>
+        <div><dt>{ko ? '재조회' : 'Read back'}</dt><dd className="signal" data-pass={history}>{saved ?? (ko ? '빈칸' : 'Blank')} · {writes ? history ? (ko ? '이력 확인' : 'Logged') : (ko ? '이력 미확인' : 'Log missing') : (ko ? '변경 없음' : 'Unchanged')}</dd></div>
+        <div><dt>{ko ? '같은 입력 재처리' : 'Second pass'}</dt><dd className="signal" data-pass={replay === 'keep'}>{text(decisions[replay])}</dd></div>
       </dl>
       <p>{ko ? '가상 레코드 쓰기 횟수 · 두 번의 순차 처리 합계' : 'Simulated writes across both passes'} <strong>{writes}</strong></p>
     </>
@@ -153,8 +153,8 @@ export default function DecisionLab({ id, lang, query, update, ready }) {
           </span>
         </label>)}
       </fieldset>
-      <div className="lab-monitor">
-        <div className="lab-top"><b>{ko ? '실행 결과' : 'Output'}</b>
+      <div className="lab-monitor instrument">
+        <div className="lab-top"><b className="signal">{ko ? '실행 결과' : 'Output'}</b>
           {ready && <button type="button" onClick={()=>update({lab:null})}>{ko ? '초기 입력 복원' : 'Reset inputs'}</button>}
         </div>
         <div className="lab-output" role="status" aria-atomic="true">{result}</div>

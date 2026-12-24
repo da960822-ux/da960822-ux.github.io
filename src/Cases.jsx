@@ -297,9 +297,9 @@ function Review({ lang, query, update, ready }) {
               <strong>{row.source === null ? '?' : row.source}</strong>
               {row.source === null && <span>{t('unavailable', lang)}</span>}
             </div>
-            <div className="review-outcome" data-condition={condition}>
+            <div key={condition} className="review-outcome" data-condition={condition}>
               <small>{t('result', lang)}</small>
-              <strong>{t(resultFor[condition][0], lang)}</strong>
+              <strong className="signal">{t(resultFor[condition][0], lang)}</strong>
               <span>{t(resultFor[condition][1], lang)}</span>
             </div>
             <div className="review-trace">
@@ -383,10 +383,10 @@ function Monitoring({ lang, query, update, ready }) {
                   <th scope="col">{bilingual(lang, '항목', 'Item')}</th>
                   <th scope="col">{t('response', lang)}</th>
                 </tr></thead>
-                <tbody>{rows.map((r, i) => (
+                <tbody key={panel}>{rows.map((r, i) => (
                   <tr key={i}>
                     <th scope="row">{String.fromCharCode(65 + i)}</th>
-                    <td><i className={'monitor-mark mark-' + r} aria-hidden="true" /> {t(r, lang)}</td>
+                    <td><span className="signal" data-state={r}>{t(r, lang)}</span></td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -448,6 +448,17 @@ function Recommendations({ lang, query, update, ready }) {
   const empty = query.sample === 'empty'
   const values = countRecommendations(unit, rounds, empty)
   const [previous, setPrevious] = useState(null)
+  const ledger = useRef(null)
+  useGSAP(() => {
+    if (!ready) return
+    const media = gsap.matchMedia()
+    media.add(motionQuery, () => {
+      gsap.from('.recommend-tokens li', {
+        y: 6, opacity: .45, duration: .34, stagger: .035, ease: 'power2.out',
+      })
+    })
+    return () => media.revert()
+  }, { scope: ledger, dependencies: [ready, unit, rounds, empty], revertOnUpdate: true })
   const reason = t(empty || values.some(({ rate }) => !rate) ? 'noResponses' : comparisonReason[rounds][unit], lang)
 
   function choose(key, value) {
@@ -479,7 +490,7 @@ function Recommendations({ lang, query, update, ready }) {
               lang={lang}
             />
             <p className="case-help">{t('firstChoice', lang)}</p>
-            <div className="recommend-ledger">
+            <div className="recommend-ledger" ref={ledger}>
               <div className="recommend-header">
                 <span>
                   {t('unit', lang)} / {t(unit, lang)}
@@ -495,7 +506,7 @@ function Recommendations({ lang, query, update, ready }) {
                         const prior = previous?.[row].answers[i]
                         const changed = previous && (!prior || prior.counted !== counted)
                         return (
-                          <li className={changed ? 'case-changed' : ''} data-counted={counted} key={`${i}-${counted}`}>
+                          <li className={changed ? 'case-changed' : ''} data-counted={counted} key={i}>
                             <small>{bilingual(lang, `${i + 1}회`, `Run ${i + 1}`)}</small>
                             <b>{model ?? '—'}</b>
                             <span>{t(model ? (counted ? 'included' : 'excluded') : 'noAnswer', lang)}</span>
@@ -549,9 +560,9 @@ function Recommendations({ lang, query, update, ready }) {
         <p>{bilingual(lang,
           'M1과 M2는 모두 브랜드 M입니다. 그래서 브랜드로 바꾸면 두 모델이 한 집계에 들어갑니다.',
           'Both M1 and M2 belong to brand M, so switching to brand counts puts them in the same group.')}</p>
-        <p><a href="#lab">{bilingual(lang,
+        <p><a className="ink-link lab-jump" href="#lab">{bilingual(lang,
           '언급·첫 추천·규격별 집계 실험으로 이동',
-          'Trace mentions, first choices, and variants in the lab')}</a></p>
+          'Trace mentions, first choices, and variants in the lab')} <span aria-hidden="true">↓</span></a></p>
       </div>
     </section>
   )
@@ -634,6 +645,18 @@ function Partnerships({ lang, query, update, ready }) {
             <blockquote className="case-source">
               {creator ? product : <mark>{product}</mark>} {creator ? <mark>{content}</mark> : content}
             </blockquote>
+            <div className="instrument lens-panel" data-lens={creator ? 'creator' : 'product'}>
+              <div className="lens-map" aria-hidden="true">
+                <span>Creator Fit ↑</span><span>Product Feedback →</span><i />
+              </div>
+              <div className="lens-metrics">
+                <b>{t(creator ? 'creator' : 'product', lang)}</b>
+                <span>KcELECTRA · {tr('부정 정밀도', 'Negative precision')}<strong>0.44 → 0.80</strong></span>
+                <span>XGBoost · AUROC<strong>0.80–0.87</strong></span>
+              </div>
+              <small>{tr('점은 선택한 관점을 나타냅니다. 수치는 프로젝트의 모델 평가 결과입니다.',
+                'The dot marks the selected lens. Metrics describe the project models.')}</small>
+            </div>
             <dl aria-live="polite" aria-atomic="true">
               {lenses[creator ? 'creator' : 'product'].map(([label, value]) => (
                 <div key={label}>
@@ -671,17 +694,36 @@ function Partnerships({ lang, query, update, ready }) {
   )
 }
 
-export function Farm({ lang }) {
+export function Farm({ lang, ready }) {
   const tr = (ko, en) => bilingual(lang, ko, en)
+  const [revision, setRevision] = useState('10')
+  const confirmed = revision === '15'
+  const latest = revision === '10'
+  const state = confirmed ? tr('확인 완료', 'Confirmed') : latest ? tr('재확인 필요', 'Reconfirm') : tr('확인 전', 'Draft')
   return (
     <section className="case-evidence-layout case-farm" id="farm-history" tabIndex={-1}>
       <div className="case-figure farm-sheet">
         <CaseHeading lang={lang} label={tr('양파 수확 작업 지시서', 'Onion harvest instruction')}
           title={tr('작업량이 바뀌면 어떤 지시를 볼까요?', 'Which instruction do workers see after a revision?')} />
-        <div className="farm-latest">
-          <p>{tr('최신 지시', 'Current instruction')}</p>
-          <strong>{tr('양파', 'Onions')} <mark>10</mark>{tr('망', ' sacks')}</strong>
-          <p>{tr('바뀐 지시를 다시 확인해야 합니다.', 'The revised instruction needs a new confirmation.')}</p>
+        {ready && <div className="case-interaction">
+          <Choices label={tr('지시 이력', 'Revision')} name="farm-revision" lang={lang}
+            value={revision} onChange={setRevision} options={[
+              ['20', tr('1차 · 20망 (이전)', 'First · 20 sacks (draft)')],
+              ['15', tr('2차 · 15망 (확인 완료)', 'Second · 15 sacks (confirmed)')],
+              ['10', tr('최신 · 10망 (재확인 필요)', 'Latest · 10 sacks (reconfirm)')],
+            ]} />
+        </div>}
+        <div className="farm-latest" role="status" aria-atomic="true">
+          <p>{latest ? tr('최신 지시', 'Current instruction') : tr('이전 지시', 'Earlier instruction')}</p>
+          <strong>{tr('양파', 'Onions')} <mark>{revision}</mark>{tr('망', ' sacks')}</strong>
+          <p>{latest ? tr('바뀐 지시를 다시 확인해야 합니다.', 'The revised instruction needs a new confirmation.')
+            : confirmed ? tr('농장주가 확인한 수량으로 두 언어의 안내를 전달합니다.', 'Both translations use the quantity confirmed by the farmer.')
+            : tr('농장주가 수량을 확인할 때까지 번역과 전달을 보류합니다.', 'Translation and delivery wait for the farmer to confirm the quantity.')}</p>
+          <div className="farm-badges instrument" key={revision}>
+            {['KO', 'VI', 'NE'].map(code => <span key={code} className="signal" data-pass={confirmed}>
+              {code} · {code === 'KO' ? state : confirmed ? tr('전달 완료', 'Sent') : latest ? state : tr('전달 대기', 'On hold')}
+            </span>)}
+          </div>
         </div>
         <details className="farm-history">
           <summary>{tr('변경 이력 보기', 'View instruction history')}</summary>
@@ -696,7 +738,7 @@ export function Farm({ lang }) {
             </li>
           </ol>
         </details>
-        <p className="farm-print">{tr('이전 지시 15망(농장주 확인) · 최초 기록 20망(확인 전)', 'Previous revision 15 sacks (confirmed) · First draft 20 sacks (unconfirmed)')}</p>
+        <p className="farm-print">{tr('최신 지시 10망(재확인 필요) · 이전 지시 15망(농장주 확인) · 최초 기록 20망(확인 전)', 'Latest 10 sacks (reconfirm) · Previous revision 15 sacks (confirmed) · First draft 20 sacks (unconfirmed)')}</p>
       </div>
       <div className="case-reading">
         <h3>{tr('확인은 지시마다 따로 받습니다', 'Each revision has its own confirmation')}</h3>

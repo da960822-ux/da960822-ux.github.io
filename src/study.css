@@ -12,7 +12,7 @@
 .study-text {grid-area:text}
 .study-text p {max-width:68ch;font-size:clamp(1.06rem,1.29vw,1.18rem);line-height:1.75}
 .study-text p+p {margin-top:1.15em}
-.study-figure {grid-area:figure;min-width:0;padding:clamp(20px,2.5vw,42px);background:#faf9f4;border-block:2px solid var(--olive)}
+.study-figure {grid-area:figure;min-width:0;padding:clamp(20px,2.5vw,42px);background:var(--card);border-block:2px solid var(--olive)}
 .study-figure figcaption {font-weight:720;font-size:1.07rem;line-height:1.45;color:var(--olive);margin-bottom:1.45rem}
 .study-figure small {display:block;font-size:max(.96rem,15px);line-height:1.55;color:var(--muted);margin-top:1rem}
 .study-figure :is(p,dt,dd,li) {font-size:1.04rem;line-height:1.55}
@@ -37,27 +37,70 @@
 .study-table :is(th,td):first-child {padding-left:0}
 .study-table :is(th,td):last-child {padding-right:0}
 .study-test {display:grid;grid-template-columns:1fr 1fr 1fr;gap:1em;list-style:none;padding:0 0 1.2em}
-.study-test b {display:block;margin-bottom:.3em;color:#cbe6bb}
+.study-test b {display:block;margin-bottom:.3em;color:var(--sage)}
 .study-test code,.study-figure small code {overflow-wrap:anywhere}
 .study-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9em;margin-top:1.4em}
-.contract label {display:flex;align-items:center;gap:.8em;min-height:52px;padding-block:.4em;border-top:1px solid var(--rule);font-weight:550}
-.contract legend {font-size:1rem;margin-bottom:.8em}
-.contract input {width:1.3em;height:1.3em;margin:0;accent-color:var(--olive);flex:none;cursor:pointer}
-.contract-answer {padding:1.05em;background:#ffe4d1;color:#822b08;font-weight:730;line-height:1.45;margin-top:1em}
-.contract-answer p {display:none}
-.approvals:not(:has(input:not(:checked))) .contract-answer,
-.request:has(:checked):has(input:not(:checked)) .contract-answer {background:#e4ebcf;color:var(--olive)}
+.contract legend,.pipeline>b {font:400 .94rem/1.5 var(--mono);color:var(--sage);margin-bottom:.85rem}
+.contract label {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:4px 12px;min-height:55px;padding-block:10px;border-top:1px solid var(--rim);
+}
+.contract label span {font-size:.9rem;color:var(--muted)}
+.contract label code {color:var(--keyword)}
+.contract label:has(:checked) code {color:var(--sage)}
+.contract code,.pipeline code {font:400 .91rem/1.65 var(--mono)}
+.contract input,.pipeline input {width:18px;height:18px;margin:0;accent-color:var(--sage);flex:none}
+.contract-answer {margin-top:14px}
+.study-figure pre {
+  padding:14px;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;
+  background:var(--code-paper);border:1px solid var(--rim);border-radius:6px;color:var(--olive);
+}
+.request pre :is(.mood-field,.card-field),.approvals .if-good code {color:var(--sage)}
+.approvals .if-invalid code {color:var(--fault)}
+.request pre {min-height:calc(6.1rem + 30px)}
+.contract-answer>div,.mood-field,.card-field {display:none}
+.request:has(label:first-of-type :checked) .mood-field,
+.request:has(label:last-of-type :checked) .card-field {display:inline}
+.approvals .contract-answer>div {grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.approvals .contract-answer :is(code,span) {align-self:center;justify-self:center}
+.approvals .contract-answer code {
+  padding:10px 12px;background:var(--code-paper);border:1px solid var(--rim);border-radius:6px;
+  font-size:.83rem;text-align:center;
+}
 .approvals:not(:has(input:not(:checked))) .if-good,
-.approvals:has(label:first-of-type input:not(:checked)) .if-missing,
-.approvals:has(label:first-of-type input:checked):has(input:not(:checked)) .if-pending,
+.approvals:has(input:not(:checked)) .if-invalid,
 .request:has(:checked):has(input:not(:checked)) .if-good,
-.request:not(:has(:checked)) .if-empty,
-.request:not(:has(input:not(:checked))) .if-both {display:block;animation:study-change .18s var(--ease)}
-@keyframes study-change {from {opacity:.55;transform:translateY(2px)}}
-@media(prefers-reduced-motion:reduce){.study .contract .contract-answer p {animation:none}}
-.study-route {display:flex;justify-content:center;gap:clamp(10px,2vw,36px);align-items:center;margin-bottom:18px}
-.study-route img {width:min(39%,144px);height:auto;box-shadow:0 2px 9px #1e251620}
-.study-route span {font-size:1.6rem;color:#ad3d10}
+.request:not(:has(:checked)) .if-invalid,
+.request:not(:has(input:not(:checked))) .if-invalid {display:grid}
+.pipeline {padding:clamp(14px,2vw,26px)}
+.pipeline ol {list-style:none;padding:0;margin:14px 0}
+.pipeline li {
+  position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  padding:10px 0 10px 20px;font:400 .9rem/1.45 var(--mono);
+}
+.pipeline li::before,.pipeline li:not(:last-child)::after {
+  content:'';position:absolute;left:4px;top:20px;width:1px;height:100%;background:var(--pass-edge);
+}
+.pipeline li::before {
+  left:0;width:9px;height:9px;border-radius:50%;z-index:1;background:var(--sage);box-shadow:0 0 0 3px var(--pass-paper);
+}
+.pipeline li>span {color:var(--muted)}
+.pipeline fieldset {display:flex;flex-wrap:wrap;gap:7px;width:100%}
+.pipeline label {
+  display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 135px;min-height:44px;
+  padding:8px;border:1px solid var(--rim);border-radius:6px;color:var(--olive);background:var(--neutral);
+}
+.pipeline label:has(:checked) {border-color:var(--pass-edge);background:var(--pass-paper);color:var(--sage);box-shadow:inset 0 -2px var(--sage)}
+.pipeline-report b {font-size:.94rem}
+.pipeline-report p {font-size:.93rem;margin-top:5px;color:var(--fault)}
+.pipeline-report p+p {color:var(--sage)}
+@media screen {
+  .pipeline+.study-table {display:none}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .contract-answer>div {animation:register .32s var(--ease)}
+  .pipeline label {transition:color .25s,background-color .25s,border-color .25s}
+}
 .study-voice p {font-size:clamp(1.25rem,1.8vw,1.62rem);max-width:82%;line-height:1.45;letter-spacing:-.025em}
 .study-voice b {display:block;color:var(--muted);font-size:1rem;margin-bottom:6px}
 .study-voice p:nth-child(2) {text-align:right;margin:1.3em 0 1.3em auto;color:#97300e}
@@ -73,15 +116,12 @@
 .study-chart svg {display:block;width:100%;margin-bottom:.5em;color:var(--olive)}
 .study-axis {display:grid;grid-template-columns:repeat(4,1fr);font:400 .96em var(--mono)}
 .study-axis b {color:#9c3409}
-[data-subject='ai-office'] .study-figure {background:#1b271f;color:#f2f1e8}
-[data-subject='ai-office'] .study-figure :is(figcaption,small,legend) {color:#cbe6bb}
-[data-subject='ai-office'] .contract input {accent-color:#caed91}
-[data-subject='ai-office'] .contract label {border-color:#586250}
-[data-subject='ai-office'] .contract input:focus-visible {outline-color:#fff}
 @media(max-width:880px){
   .study {grid-template-columns:minmax(0,1fr);grid-template-areas:'title' 'figure' 'text';gap:24px}
 }
 @media(max-width:540px){
+  .contract label {grid-template-columns:auto minmax(0,1fr)}
+  .contract label span {grid-column:2}
   .study-figure {padding:20px 14px}
   .study-steps li {gap:.85rem}
   .study-bars>div {grid-template-columns:1fr;gap:2px;padding:8px 0}
@@ -100,7 +140,7 @@
   .study{display:block;break-inside:auto;padding:12pt 0}
   .study-figure{break-inside:avoid;padding:12pt;margin:12pt 0;print-color-adjust:exact}
   .study-text p,.study-figure :is(p,dt,dd,li){font-size:11pt}
-  .study-route img{width:70pt}
+  .pipeline{display:none}
   .study-steps li{padding:6pt 0}
   .study-figure,.study-figure *{color:#111!important}
   .study-figure{background:white!important}

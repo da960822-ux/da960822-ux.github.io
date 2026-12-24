@@ -48,6 +48,25 @@
 .media-frame img {
   max-width: calc(var(--width) * 1.65);
 }
+@media screen {
+  [data-subject="dto"] .media-frame {
+    aspect-ratio: auto;
+    min-height: 260px;
+    max-height: none;
+    grid-template-rows: auto;
+    padding: clamp(18px, 3vw, 32px);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    box-shadow: var(--paper-shadow);
+    border-radius: 10px;
+  }
+  [data-subject="dto"] .media-frame :is(a, img) { height: auto; }
+  [data-subject="dto"] .media-frame img {
+    max-width: calc(var(--width) * 1.25);
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px var(--rim), 0 5px 14px #29330b14;
+  }
+}
 .media-stage.is-portrait .media-frame {
   aspect-ratio: auto;
   height: clamp(456px, 100svh - 308px, 800px);

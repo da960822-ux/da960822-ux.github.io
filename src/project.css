@@ -1,3 +1,18 @@
+.project {
+  --card: #f5f3ec;
+  --recess: #eae7dd;
+  --rim: #c4c5b5;
+  --paper-shadow: 0 1px 0 #fff inset, 0 8px 24px rgba(41, 51, 11, .06);
+  --code-paper: #eceae0;
+  --keyword: #b5380f;
+  --sage: #1f5c30;
+  --pass-paper: #dcecd9;
+  --pass-edge: #8db888;
+  --fault: #9a2f0b;
+  --fault-paper: #fae2d4;
+  --fault-edge: #e09c79;
+  --neutral: #e5e3d8;
+}
 .folio-top,
 .project-nav {
   display: flex;
@@ -76,6 +91,23 @@
   letter-spacing: -0.02em;
   line-height: 1.32;
 }
+.folio-method-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: clamp(20px, 2.2vw, 34px);
+  font: 400 clamp(.9rem, 1.1vw, 1rem)/1.55 var(--mono);
+  letter-spacing: 0;
+}
+.folio-method-bar span {
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  padding: 4px 11px;
+  background: var(--neutral);
+  font-size: .81rem;
+  color: var(--muted);
+}
 .folio-intro p + p {
   margin-top: 0.8em;
 }
@@ -111,6 +143,9 @@
 .folio-intro {
   margin-top: clamp(40px, 5vw, 80px);
   border-color: var(--olive);
+}
+.brand-visual + .folio-intro {
+  margin-top: 0;
 }
 .folio-intro h2 {
   font-size: clamp(1.7rem, 2.45vw, 2.4rem);
@@ -154,9 +189,14 @@
   letter-spacing: -0.04em;
   line-height: 1.28;
 }
+.brand-visual,
+.demo-space {
+  max-width: 1080px;
+  width: 100%;
+  margin-inline: auto;
+}
 .brand-visual {
-  max-width: 800px;
-  margin: 0 auto clamp(24px, 4vw, 52px);
+  margin-bottom: clamp(20px, 3vw, 36px);
   overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: 8px;
@@ -168,21 +208,11 @@
   width: 100%;
   height: auto;
 }
-.brand-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-top: 8px;
-}
 .brand-visual figcaption {
   padding: 10px 14px;
   color: var(--muted);
   font-size: .9375rem;
   font-weight: 650;
-}
-.demo-space {
-  max-width: 1050px;
-  margin: 0 auto;
 }
 .demo-space :is(.case-monitor > p, .case-monitor > h2, .case-monitor > h3) {
   margin-bottom: 16px;
@@ -190,12 +220,8 @@
 .demo-space .case-monitor > h3 {
   margin-top: 28px;
 }
-.demo-space .case-monitor .monitor-rows p,
 .demo-space .case-reset {
   margin-top: 16px;
-}
-.demo-space .case-monitor .monitor-rows p {
-  font-size: 1rem;
 }
 .demo-space .case-reset,
 .demo-space .case-check {
@@ -229,7 +255,7 @@
   background: #fff6;
 }
 .demo-space .case-choices input:checked {
-  accent-color: #ffac58;
+  accent-color: var(--sage);
 }
 .demo-space .case-check:has(input:disabled) {
   opacity: 1;
@@ -238,9 +264,51 @@
 .demo-space .case-figure summary {
   font-size: 1rem;
 }
-.case-figure .recommend-tokens span.is-alt {
-  background: #dd8e60;
-  color: #251a12;
+.project .instrument {
+  min-width: 0;
+  background: var(--card);
+  color: var(--olive);
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  box-shadow: var(--paper-shadow);
+  letter-spacing: 0;
+}
+.instrument :focus-visible { outline-color: var(--keyword); }
+.project .signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--pass-edge);
+  border-radius: 99px;
+  background: var(--pass-paper);
+  color: var(--sage);
+  font: 500 .82rem/1.4 var(--mono);
+  letter-spacing: 0;
+}
+.project .signal:is([data-pass='false'], [data-state='check']),
+.project .review-outcome:is([data-condition='unknown'], [data-condition='unconfirmed']) .signal {
+  background: var(--fault-paper);
+  border-color: var(--fault-edge);
+  color: var(--fault);
+}
+.project .signal:is([data-state='wait'], [data-http='202']),
+.project .review-outcome[data-condition='equal'] .signal,
+.project :is(.lab-top, .pipeline) .signal {
+  background: var(--neutral);
+  border-color: var(--rule);
+  color: var(--olive);
+}
+.signal::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 12%, transparent);
 }
 .review-process {
   list-style: none;
@@ -275,16 +343,29 @@
     grid-column: 1/-1;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .review-outcome,
-  .recommend-ledger strong,
-  .monitor-rows > div:last-of-type strong {
-    animation: register 0.18s ease-out;
+  .recommend-total strong,
+  .monitor-rows tbody tr,
+  .lab-trace > div,
+  .farm-badges,
+  .pipeline-report {
+    animation: register .36s var(--ease) backwards;
+  }
+  .monitor-rows tbody tr:nth-child(2), .lab-trace > div:nth-child(2) { animation-delay: .06s; }
+  .monitor-rows tbody tr:nth-child(3), .lab-trace > div:nth-child(3) { animation-delay: .12s; }
+  .review-outcome .signal::before,
+  .monitor-rows .signal::before { animation: status-pulse .6s ease-out; }
+  .recommend-tokens li[data-counted='true'] {
+    transition: background-color .35s, border-color .35s;
+  }
+  @keyframes status-pulse {
+    35% { transform: scale(1.45); box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 20%, transparent); }
   }
   @keyframes register {
     from {
       opacity: 0.6;
-      transform: translateY(2px);
+      transform: translateY(5px);
     }
   }
 }
@@ -365,6 +446,11 @@
   }
 }
 @media print {
+  .project .instrument, .project .instrument *, .project .signal {
+    color: #111 !important;
+    background: white !important;
+    box-shadow: none;
+  }
   .project-nav,
   .folio-top {
     display: none;

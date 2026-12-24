@@ -4,7 +4,15 @@ import content from './data/workshop.json'
 import './workshop.css'
 
 const { modules, skills } = content
-const reelRates = { retry: 2.2, structure: 1, telegram: 1.45, skills: .7 }
+const reelRates = { retry: 1.8, structure: 1, telegram: 1.45, skills: .7 }
+const broadcasts = {
+  alert: { badge: 'SENT', ko: '상품 정보 위치 변경', en: 'Product field moved' },
+  incomplete: { badge: 'MUTED', ko: '다음 수집 진행 중', en: 'Collection in progress' },
+  resolved: { badge: 'RESOLVED', ko: '같은 문제 재발 없음', en: 'No recurrence' },
+  partial: { badge: 'PARTIAL', ko: '일부 항목 미해결', en: 'Some issues remain' },
+  same: { badge: 'MUTED', ko: '같은 문제 지속', en: 'Issue unchanged' },
+}
+const cartridges = { writing: 'WRITING', development: 'DEV', report: 'REPORT' }
 const waves = {
   retry: {
     pass: ['M0 21H32L42 16 47 25 54 9 61 27 70 17 76 21H120', '#ffc383'],
@@ -13,13 +21,13 @@ const waves = {
   },
   structure: {
     unreadable: ['M0 21H43L48 24 53 21H120', '#d7c396', '9 7'],
-    changed: ['M0 21H29V13H55V29H84V21H120', '#b8e4a2'],
+    changed: ['M0 21H29V9H55V33H84V21H120', '#ffa45b'],
   },
   telegram: {
-    alert: ['M0 21H23L31 7H43L52 21H71L79 7H91L100 21H120', '#ffbd7b'],
-    incomplete: ['M0 21Q15 9 30 21T60 21H120', '#e7d493', '18 5'],
+    alert: ['M0 21Q15 -5 30 21T60 21T90 21T120 21', '#82f5ff'],
+    incomplete: ['M0 21Q15 12 30 21T60 21T90 21T120 21', '#a6daea'],
     resolved: ['M0 21Q15 5 30 21T60 21T90 21T120 21', '#aaff9d'],
-    partial: ['M0 21Q15 5 30 21T60 21Q75 14 90 21T120 21', '#c3e99b'],
+    partial: ['M0 21Q15 5 30 21T60 21T90 21T120 21', '#ffbc89'],
     same: ['M0 21Q15 14 30 21T60 21T90 21T120 21', '#bbd79f'],
   },
   skills: {
@@ -50,6 +58,7 @@ function DeviceChoices({ active, change, enhanced, lang, title }) {
           id={id}
           value={device.id}
           checked={active === device.id}
+          onClick={active === device.id ? () => change(device.id) : undefined}
           onChange={() => change(device.id)}
         />
         <label className={className} htmlFor={id}>
@@ -70,19 +79,45 @@ function DeviceChoices({ active, change, enhanced, lang, title }) {
   )
 }
 
-function CrtSignal({ tone }) {
-  return (
-    <div className={`ws-crt-signal${tone ? ' ws-crt-ghost ws-crt-' + tone : ''}`}>
-      <div className="ws-crt-doc"><i /><i /><i /></div>
-      <span className="ws-crt-arrow">➜</span>
-      <div className="ws-crt-doc ws-crt-doc--second"><i /><i /><i /></div>
+function CrtSignal({ active, choice }) {
+  if (active === 'retry') {
+    const blocked = choice === 'blocked'
+    return <div className="ws-retry">
+      <b>RETRY LOOP</b>
+      <span>TRY #1 [FAIL]</span>
+      <span>{blocked ? 'RETRY LOCKED' : 'REWIND ↺'}</span>
+      <span>{blocked ? 'NO CALL [STOP]' : choice === 'pass' ? 'TRY #2 [PASS]' : 'TRY #2 [STOP]'}</span>
     </div>
-  )
+  }
+  if (active === 'structure') {
+    const hold = choice === 'unreadable'
+    return <div className="ws-comparator">
+      <b>OLD DOM → LIVE DOM</b>
+      <div className="ws-nodes">
+        <span>.item</span>
+        <i>{hold ? '×' : '↘'}</i>
+        <span>{hold ? '?' : '.item'}</span>
+      </div>
+      <strong>{hold ? 'UNREADABLE · HOLD' : 'DOM DRIFT · ALERT'}</strong>
+    </div>
+  }
+  if (active === 'telegram') {
+    const { badge } = broadcasts[choice]
+    return <div className="ws-dispatch">
+      <b>TX · {badge}</b>
+      <strong>{badge === 'MUTED' ? '⊘ SUPPRESSED' : badge === 'RESOLVED' ? '✓ RESOLVED' : '✈ DISPATCH'}</strong>
+    </div>
+  }
+  return <div className="ws-checklist">
+    <b>CARTRIDGE MOUNTED · {cartridges[choice]}</b>
+    {['01', '02', '03'].map(n => <span key={n}>✓ RULE {n}</span>)}
+  </div>
 }
 
-function Console({ url, active, choice, pulse, effect }) {
+function Console({ url, active, choice, pulse, effect, lang }) {
   const chassis = useRef(null)
   const spin = useRef(null)
+  const burst = useRef(null)
   const [wave, tint, dash] = waves[active][choice]
   useGSAP(() => {
     const panel = chassis.current
@@ -95,11 +130,13 @@ function Console({ url, active, choice, pulse, effect }) {
       reels.timeScale(reelRates[panel.dataset.module])
       const observer = new IntersectionObserver(([entry]) => {
         reels.paused(!entry.isIntersecting)
+        burst.current?.paused(!entry.isIntersecting)
         panel.toggleAttribute('data-paused', !entry.isIntersecting)
       })
       observer.observe(panel)
       return () => {
         observer.disconnect()
+        burst.current?.kill()
         panel.removeAttribute('data-paused')
         spin.current = null
       }
@@ -109,11 +146,20 @@ function Console({ url, active, choice, pulse, effect }) {
   useEffect(() => {
     const reels = spin.current
     if (!reels) return
-    if (pulse) reels.timeScale(5.5)
-    const change = gsap.to(reels, {
-      timeScale: reelRates[active], delay: pulse ? .22 : 0, duration: .48, ease: 'power3.out',
-    })
-    return () => change.kill()
+    if (!pulse || active !== 'retry') {
+      reels.timeScale(reelRates[active])
+      return
+    }
+    // Leave a full revolution behind the playhead even on rapid repeat clicks.
+    reels.totalTime(reels.duration() + reels.time()).timeScale(-7.5)
+    const change = gsap.timeline({ paused: reels.paused() })
+      .set(reels, { timeScale: 3.2 }, .28)
+      .to(reels, { timeScale: reelRates.retry, duration: .56, ease: 'power2.out' })
+    burst.current = change
+    return () => {
+      change.kill()
+      burst.current = null
+    }
   }, [active, pulse])
 
   return (
@@ -137,7 +183,7 @@ function Console({ url, active, choice, pulse, effect }) {
       />
       <span className="ws-anchor ws-anchor--reel" data-console-anchor="reel" />
       <span className="ws-anchor ws-anchor--monitor" data-console-anchor="monitor" />
-      <div className="ws-crt" data-state={active === 'structure' ? choice : 'idle'}>
+      <div className="ws-crt" key={`crt-${pulse}-${choice}`} data-state={choice}>
         <div className="ws-crt-reflection" />
         <svg className="ws-scope" viewBox="0 0 240 42" preserveAspectRatio="none" fill="none"
           stroke="currentColor" style={{ '--ws-phosphor': tint }}>
@@ -149,12 +195,10 @@ function Console({ url, active, choice, pulse, effect }) {
             ))}
           </g>
         </svg>
-        <div className="ws-crt-diagram" key={pulse} data-effect={effect}>
-          <CrtSignal />
-          <CrtSignal tone="red" />
-          <CrtSignal tone="cyan" />
-          <i className="ws-crt-flash" />
+        <div className="ws-crt-diagram" data-effect={effect} lang="en">
+          <CrtSignal active={active} choice={choice} />
         </div>
+        {active === 'structure' && <i className="ws-laser" />}
       </div>
       <div className="ws-receiver" data-state={active === 'telegram' ? choice : 'idle'}>
         <span className="ws-receiver-glyph" key={active === 'telegram' ? pulse : 'idle'}>
@@ -163,11 +207,22 @@ function Console({ url, active, choice, pulse, effect }) {
           <i />
         </span>
       </div>
+      {active === 'telegram' && <Fragment key={`tx-${pulse}-${choice}`}>
+        <i className="ws-ping-ring" /><i className="ws-ping-ring" />
+        <div className="ws-tg-toast" data-badge={broadcasts[choice].badge}>
+          <b>✈️ Telegram Bot</b><strong>{broadcasts[choice].badge}</strong>
+          <span>{broadcasts[choice][lang]}</span>
+        </div>
+      </Fragment>}
       <div className="ws-reels">
         <i className="ws-reel ws-reel--left" />
         <i className="ws-reel ws-reel--right" />
       </div>
-      {active === 'skills' && <span className="ws-slot" data-slot={choice} key={choice} />}
+      {active === 'retry' && <i className="ws-bay-glow ws-bay-glow--reels" key={`rewind-${pulse}`} />}
+      {active === 'skills' && <Fragment key={`dock-${pulse}-${choice}`}>
+        <i className="ws-bay-glow ws-bay-glow--slots" />
+        <span className="ws-slot" data-slot={choice} />
+      </Fragment>}
     </div>
   )
 }
@@ -239,7 +294,10 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
   const fromQuestion = query.from === 'questions'
 
   function chooseModule(id, effect = 'switch') {
-    if (id === module.id) return
+    if (id === module.id) {
+      setFeedback(({ count }) => ({ count: count + 1, text: result, effect }))
+      return
+    }
     const next = modules.find((device) => device.id === id)
     const nextResult = id === 'skills' ? skills[0].sample : next.choices[0].result
     update({ module: id, scenario: null, skill: null })
@@ -251,8 +309,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
   }
 
   function chooseScenario(entry) {
-    if (entry.id === choice.id) return
-    update({ [choiceKey]: entry.id })
+    if (entry.id !== choice.id) update({ [choiceKey]: entry.id })
     const nextResult = (isSkills ? entry.sample : entry.result)[lang]
     const label = (isSkills ? entry.title : entry.label)[lang]
     setFeedback(({ count }) => ({ count: count + 1, text: `${label}. ${nextResult}`, effect: 'switch' }))
@@ -270,6 +327,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
       </div>
       <div className="ws-control-deck">
         <Console
+          lang={lang}
           url={href('art/console.webp')}
           active={module.id}
           choice={choice.id}
@@ -312,6 +370,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
                       id={id}
                       value={entry.id}
                       checked={choice.id === entry.id}
+                      onClick={choice.id === entry.id ? () => chooseScenario(entry) : undefined}
                       onChange={() => chooseScenario(entry)}
                     />
                     <label htmlFor={id}>{(isSkills ? entry.title : entry.label)[lang]}</label>

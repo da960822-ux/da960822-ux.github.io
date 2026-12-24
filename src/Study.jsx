@@ -1,11 +1,11 @@
-import React from 'react'
+import React, { useState } from 'react'
 import './study.css'
 
-function Sheet({ label, title, copy, note, children }) {
+function Sheet({ label, title, copy, note, children, instrument }) {
   return (
     <section className="study" aria-labelledby="study-title">
-      <h2 id="study-title">{title}</h2>
-      <figure className="study-figure">
+      <h2 id="study-title" tabIndex={-1}>{title}</h2>
+      <figure className={'study-figure' + (instrument ? ' instrument' : '')}>
         <figcaption>{label}</figcaption>
         {children}
       </figure>
@@ -20,26 +20,73 @@ function Sheet({ label, title, copy, note, children }) {
 // Native checkboxes keep the two contract examples operable in a static document.
 function Contract({ t, office }) {
   const labels = office
-    ? [t('결과 파일과 해시 확인', 'Output file and hash verified'), t('검증 명령 통과', 'Verification command passed'), t('독립 검토 승인', 'Independent review approved')]
-    : [t('분위기 ID 포함', 'Include mood ID'), t('참조 카드 ID 포함', 'Include reference card ID')]
+    ? [['FINAL.md + Hash', t('파일과 해시 확인', 'Artifact verified')],
+       ['Verify Command Exit 0', t('검증 명령 통과', 'Command passed')],
+       ['Independent Review', t('독립 검토 승인', 'Review approved')]]
+    : [['moodId', t('분위기 ID 포함', 'Include mood ID')],
+       ['referenceCardId', t('참조 카드 ID 포함', 'Include reference card ID')]]
   return (
     <fieldset className={office ? 'contract approvals' : 'contract request'}>
-      <legend>{office ? t('승인 조건 시연', 'Approval rule demo') : t('추천 요청', 'Recommendation request')}</legend>
-      {labels.map((label, i) => (
-        <label key={label}><input type="checkbox" defaultChecked={i !== 0} /> {label}</label>
+      <legend>{office ? '3-Gate Approval Inspector' : 'safeParse · Request Inspector'}</legend>
+      {labels.map(([key, label], i) => (
+        <label key={key}>
+          <input type="checkbox" defaultChecked={i !== 0} />
+          <code>{key}</code><span>{label}</span>
+        </label>
       ))}
-      <div className="contract-answer" aria-live="polite">
-        <p className="if-good">{office ? t('승인 조건 충족', 'Ready for approval') : t('입력 조합 통과 · ID 값은 스키마에서 별도로 검사합니다.', 'Input combination passes. The schema also checks the ID value.')}</p>
-        {office ? <>
-          <p className="if-missing">{t('승인 보류 · 결과 파일을 확인하세요.', 'On hold · Check the output file.')}</p>
-          <p className="if-pending">{t('승인 보류 · 검증과 독립 검토가 모두 필요합니다.', 'On hold · Both checks and review must pass.')}</p>
-        </> : <>
-          <p className="if-both">{t('스키마 검증 실패 · 두 ID가 함께 들어왔습니다.', 'Schema validation fails when both IDs are present.')}</p>
-          <p className="if-empty">{t('스키마 검증 실패 · ID 하나가 필요합니다.', 'Schema validation requires one ID.')}</p>
+      <div className="contract-answer" role="status" aria-atomic="true">
+        {office ? [true, false].map(pass => (
+          <div key={String(pass)} className={pass ? 'if-good' : 'if-invalid'}>
+            <span className="signal" data-pass={pass}>{pass ? 'HTTP 200 APPROVED' : 'HTTP 409 HELD'}</span>
+            <code>{pass ? 'stored.status: "completed"' : 'stored.status: "in_progress"'}</code>
+          </div>
+        )) : <>
+          <pre><code>{'{'}<span className="mood-field">{'\n  "moodId": "ocean-cafe"'}<span className="card-field">,</span></span>
+            <span className="card-field">{'\n  "referenceCardId": "card-01"'}</span>{'\n}'}</code></pre>
+          <div className="if-good"><span className="signal">HTTP 200 · VALID XOR</span></div>
+          <div className="if-invalid"><span className="signal" data-pass={false}>HTTP 400 · INVALID COMBINATION</span></div>
         </>}
       </div>
     </fieldset>
   )
+}
+
+function Pipeline({ t, ready }) {
+  const [branch, setBranch] = useState(0)
+  const rows = [
+    [t('테이크아웃 중심', 'Takeaway'), t('무화과 라떼', 'Fig latte'), t('컵 하나로 제공해 들고 가기 쉽습니다.', 'A single cup is easy to carry.')],
+    [t('매장 이용 중심', 'Dine-in'), t('무화과 푸딩', 'Fig pudding'), t('접시에 담아 제철 재료를 보여 주기 좋습니다.', 'A plated dessert can showcase the seasonal ingredient.')],
+  ]
+  const [segment, recommendation, reason] = rows[branch]
+  const report = t('가을 무화과 보고서', 'Autumn fig report')
+  return <>
+    {ready && <div className="pipeline instrument">
+      <b>{t('매장 유형별 추천·보고서 설계 흐름', 'Recommendation and report design by café type')}</b>
+      <ol>
+        <li><b>{t('1. 분류', '1. Classification')}</b><span>{report}</span></li>
+        <li><b>{t('2. 전략 선택', '2. Strategy selection')}</b>
+          <fieldset>
+            <legend className="sr-only">{t('매장 유형', 'Café type')}</legend>
+            {rows.map(([name], i) => <label key={name}>
+              <input type="radio" name="segment" checked={branch === i} onChange={() => setBranch(i)} />
+              {name}
+            </label>)}
+          </fieldset>
+        </li>
+        <li><b>{t('3. 추천', '3. Recommendation')}</b><span>{recommendation}</span></li>
+        <li><b>{t('4. 보고서 출력', '4. Report')}</b><span className="signal">{segment}</span></li>
+      </ol>
+      <div role="status" aria-atomic="true">
+        <div className="pipeline-report" key={branch}>
+          <pre><code>{JSON.stringify({ recommendation, reason, sources: [report, segment] }, null, 2)}</code></pre>
+          <b>{t('제안 이유 비교', 'Rationale comparison')}</b>
+          <p>− {rows[1 - branch][0]} · {rows[1 - branch][2]}</p>
+          <p>+ {segment} · {reason}</p>
+        </div>
+      </div>
+    </div>}
+    <StudyTable columns={[t('매장 유형','Café type'), t('제안 예시','Example suggestion'), t('보고서에 남길 이유','Rationale in the report')]} rows={rows} />
+  </>
 }
 
 function Steps({ rows }) {
@@ -70,15 +117,21 @@ function Bars({ rows, max }) {
   </dl>
 }
 
-export default function Study({ id, lang, href }) {
+export default function Study({ id, lang, ready }) {
   const t = (ko, en) => lang === 'ko' ? ko : en
   switch (id) {
     case 'ai-office':
-      return <Sheet
+      return <Sheet instrument
         title={t('승인 요청이 거절되면 작업 상태를 다시 읽습니다', 'A rejected approval must leave the task incomplete')}
         label={t('공개 승인 시험에서 확인하는 세 단계', 'What the published approval test checks')}
         copy={t('완료 메시지를 받으면 먼저 검토할 파일을 열 수 있어야 합니다. 검토한 파일은 해시로 식별하고, 검증 명령의 종료 코드와 독립 검토 결과는 같은 작업 기록에 남깁니다.', 'A completion message needs an artifact the reviewer can open. I used the hash to identify the reviewed file and kept the command’s exit code and independent review in the same task record.')}
-        note={t('이 시험이 확인하는 범위는 결과 파일이 없을 때의 승인 응답과 저장 상태입니다. 같은 작업을 다시 조회해야 오류 응답을 보내기 전에 완료 상태를 저장하는 버그도 잡을 수 있습니다.', 'This test covers the approval response and persisted task state when the output file is missing. Reading the task back also catches a bug that records completion before returning the error.')}>
+        note={<>
+          {t('승인 거절 후 같은 작업을 다시 조회해 미완료 상태가 유지되는지 확인합니다. ', 'The approval test reads the task back after rejection to confirm it stays incomplete. ')}
+          <a className="ink-link" href="#proof">{t('선행 작업의 결과 확인', 'Upstream dependencies')}</a>
+          {t(' 시험은 조사 결과물 ', ' checks that the decision agent waits for the upstream research file ')}
+          <code>research.md</code>
+          {t('가 없으면 후속 의사결정 에이전트의 실행을 보류하는지 확인합니다.', ' before starting.')}
+        </>}>
         <ol className="study-test">
           <li><b>{t('입력','Setup')}</b>{t('검토 통과 기록 · ', 'Passing review record · ')}<code>FINAL.md</code>{t(' 없음', ' absent')}</li>
           <li><b>{t('승인 요청','Approval')}</b><code>HTTP 409</code>{t(' 기대', ' expected')}</li>
@@ -91,26 +144,18 @@ export default function Study({ id, lang, href }) {
       return <Sheet
         title={t('무화과는 그대로 두고 매장 유형을 바꿉니다', 'Keep the trend and change the café')}
         label={t('설명용 시나리오 · 같은 무화과 메뉴 후보 비교', 'Illustrative scenario · Same fig menu candidates')}
-        copy={t('가을 무화과 보고서에는 푸딩, 라떼, 크로플이 나옵니다. LangGraph에서는 메뉴를 제안하기 전에 매장 유형을 판별하고, 그 조건을 보고서의 제안 이유까지 전달하도록 구성했습니다.', 'The autumn fig report lists pudding, a latte and a croffle. In LangGraph, café classification comes before menu generation so the café’s constraints can carry through to the report’s rationale.')}
+        copy={t('PM으로 설계한 분류·전략 선택·추천·보고서 출력 4단계 구조입니다. 매장 유형을 바꾸면 메뉴 후보와 제안 이유가 달라지고, 보고서에는 두 항목과 참고 자료가 함께 남도록 요구사항을 정했습니다.', 'The four-stage classification, strategy, recommendation, and report flow I designed as PM. I specified that café type should guide the menu choice and its rationale, and that the report should preserve both alongside the sources.')}
         note={t('표의 두 조건은 보고서 후보를 바탕으로 만든 설명용 시나리오입니다. 비교할 항목은 메뉴 이름과 매장 조건을 반영한 제안 이유입니다.', 'The two rows use the original report’s candidates in an illustrative scenario. Compare the suggested menu item and how its rationale addresses the café’s constraints.')}>
-        <StudyTable columns={[t('매장 유형','Café type'),t('제안 예시','Example suggestion'),t('보고서에 남길 이유','Rationale in the report')]} rows={[
-          [t('테이크아웃 중심','Takeaway'),t('무화과 라떼','Fig latte'),t('컵 하나로 제공해 들고 가기 쉽습니다.','A single cup is easy to carry.')],
-          [t('매장 이용 중심','Dine-in'),t('무화과 푸딩','Fig pudding'),t('접시에 담아 제철 재료를 보여 주기 좋습니다.','A plated dessert can showcase the seasonal ingredient.')],
-        ]} />
+        <Pipeline t={t} ready={ready} />
       </Sheet>
     case 'goat':
-      return <Sheet
+      return <Sheet instrument
         title={t('추천 요청에는 분위기 ID와 참조 카드 ID 중 하나를 넣습니다', 'A recommendation takes either a mood ID or a reference card ID')}
         label={t('사진에서 지도까지 · 추천 요청 스키마', 'From photo to map · Recommendation request schema')}
         copy={t('‘바다 카페거리 컷’을 고르면 여행지 세 곳이 나옵니다. 추천 카드에서 안목해변 카페거리를 고르면 지도 첫 방문지로 이어집니다. 분위기로 찾는 경로도 같은 추천 요청 형식을 씁니다.', 'The seaside café scene produces three suggestions. Picking Anmok Beach Coffee Street adds it as the first stop on the map. The mood picker uses the same recommendation request format.')}
-        note={t('팀의 공개 시험은 safeParse로 요청 본문을 검증합니다. 유효한 ID가 하나 있으면 통과하고, 두 ID가 모두 있거나 비어 있으면 실패합니다. 등록되지 않은 분위기 ID도 실패하는지 확인합니다.', 'The published team test uses safeParse to validate the request body. One valid ID passes. Both IDs, an empty body and an unknown mood ID fail validation.')}>
-        <div className="study-route">
-          <img src={href('art/media/goat/02.webp')} alt={t('세 곳 중 첫 추천 카드. 고른 장면과 바다·해변이 닮았습니다.', 'First of three destination cards, matched on sea and beach.')} width="390" height="844" loading="lazy" />
-          <span aria-hidden="true">→</span>
-          <img src={href('art/media/goat/03.webp')} alt={t('여행 경로의 첫 방문지로 표시된 안목해변 카페거리.', 'Anmok Beach Coffee Street shown as the first stop on the route.')} width="390" height="844" loading="lazy" />
-        </div>
+        note={t('TypeScript·Express 서버의 요청 형식은 OpenAPI에 정의했습니다. 팀의 공개 시험은 safeParse로 이 계약을 확인합니다. 유효한 ID 하나는 통과하고, 두 ID를 함께 보내거나 둘 다 생략하거나 등록되지 않은 분위기 ID를 보내면 실패합니다.', 'OpenAPI defines the request format for the TypeScript and Express server. The published team test uses safeParse to verify the contract. One valid ID passes. Both IDs, an empty body and an unknown mood ID fail validation.')}>
         <Contract t={t} />
-        <small><code>moodId</code> · <code>referenceCardId</code></small>
+        <small>{t('예시 ID로 두 필드의 조합만 검사합니다. HTTP 상태는 설명용입니다.', 'This demo checks the combination of sample IDs. HTTP responses are illustrative.')}</small>
       </Sheet>
     case 'history-match':
       return <Sheet

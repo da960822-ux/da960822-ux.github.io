@@ -25,8 +25,6 @@ const sources = {
   facefit: [
     ['녹화 화면 연동 코드', 'Recording hook'],
     ['응답 대기와 재시도', 'Polling and retries'],
-    ['검색 자료 검증', 'Retrieval input validation'],
-    ['누락·중복 테스트', 'Missing and duplicate data tests'],
   ],
   batmeori: [
     ['9단계 시험 기록', 'End-to-end test'],
@@ -93,14 +91,19 @@ export default function Project(props) {
   const hasProof = !isCase && p.evidenceLinks.length > 0
   const film = films[p.id]
   const primary = p.id === 'goat' ? 1 : p.id === 'airnote' ? 2 : 0
+  const [jumpTarget, jumpKo, jumpEn] = isCase
+    ? ['#lab', '판정 코드 실험', 'Test the logic']
+    : p.id === 'batmeori'
+      ? ['#farm-history', '지시 변경 시뮬레이션', 'Revision simulation']
+      : film
+        ? ['#replay', '인터랙티브 판정·재시도', 'Interactive replay']
+        : ['#study-title', p.group === 'data' ? '분석 근거' : '설계 근거', p.group === 'data' ? 'Analysis' : 'Design notes']
   return (
     <article className="project wrap" data-subject={p.id} data-field={p.group}>
       <div className="folio-top">
         <Back {...props} />
-        <a className="ink-link proof-jump" href={hasProof ? '#proof' : isCase ? '#lab' : '#study-title'}>
-          {hasProof ? (ko ? '코드·검증 자료' : 'Code & evidence') : isCase
-            ? (ko ? '판정 코드 실험' : 'Test the logic')
-            : (p.group === 'data' ? (ko ? '분석 근거' : 'Analysis') : (ko ? '설계 근거' : 'Design notes'))} <Arrow />
+        <a className="ink-link proof-jump" href={jumpTarget}>
+          {ko ? jumpKo : jumpEn} <Arrow />
         </a>
         <span className="date">
           {number(pos + 1)} / {data.projects.length}
@@ -120,7 +123,11 @@ export default function Project(props) {
           <dd>{p.status[lang]}</dd>
           {p.id === 'facefit' && <>
             <dt>{ko ? '서비스' : 'Service'}</dt>
-            <dd><a className="ink-link" href="https://facefit-yeonseok.verdantfoxglove64.chatgpt.site/" target="_blank" rel="noopener noreferrer">{ko ? '배포 서비스 보기' : 'Open live service'}</a></dd>
+            <dd><External lang={lang} url="https://facefit-yeonseok.verdantfoxglove64.chatgpt.site/">{ko ? '배포 서비스 보기' : 'Open live service'}</External></dd>
+          </>}
+          {p.id === 'goat' && <>
+            <dt>{ko ? '서비스' : 'Store'}</dt>
+            <dd><External lang={lang} url={p.evidenceLinks[0]}>{sources.goat[0][ko ? 0 : 1]}</External></dd>
           </>}
           {isCreator && <>
             <dt>{ko ? '코드' : 'Code'}</dt>
@@ -135,31 +142,26 @@ export default function Project(props) {
         </dl>
       </header>
       <p className="folio-question">{p.headline[lang]}</p>
+      {p.tier === 'core' && <p className="folio-method-bar">
+        <span>{ko ? '핵심 검증·스택' : 'Key proof & stack'}</span>
+        {p.method[lang]}
+      </p>}
       {isCase ? (
-        <>
-          <figure className="brand-visual">
-            <img src={`${root}art/brand/${p.id === 'creator-insights' ? '' : 'syntrix-'}${p.id}.svg`} width={800} height={500}
-              alt={brandVisual[lang]} decoding="async" />
-            <figcaption>
-              {isCreator
-                ? (ko ? '뷰티 리뷰·크리에이터 협업 지표 설계' : 'Beauty Review & Creator Fit Taxonomy Overview')
-                : (ko ? 'Syntrix Corp. 실무 프로젝트 개념도' : 'Syntrix Corp. project illustration')}
-              {isCreator && <span className="brand-links">
-                <External lang={lang} url={creatorRepo}>GitHub</External>
-                <External lang={lang} url={creatorService}>{renderLabel}</External>
-              </span>}
-            </figcaption>
-          </figure>
-          <div className="demo-space">
-            <CaseDemo {...{ id: p.id, lang, query, update, ready }} />
-          </div>
-        </>
+        <figure className="brand-visual">
+          <img src={`${root}art/brand/${p.id === 'creator-insights' ? '' : 'syntrix-'}${p.id}.svg`} width={800} height={500}
+            alt={brandVisual[lang]} decoding="async" />
+          <figcaption>
+            {isCreator
+              ? (ko ? '뷰티 리뷰·크리에이터 협업 지표 설계' : 'Beauty Review & Creator Fit Taxonomy Overview')
+              : (ko ? 'Syntrix Corp. 실무 프로젝트 개념도' : 'Syntrix Corp. project illustration')}
+          </figcaption>
+        </figure>
       ) : (
         <Media id={p.id} lang={lang} href={href} ready={ready} />
       )}
       {film ? (
         <FilmStudy project={p} lang={lang}>
-          {p.id === 'batmeori' && <div className="demo-space"><Farm lang={lang} /></div>}
+          {p.id === 'batmeori' && <div className="demo-space"><Farm lang={lang} ready={ready} /></div>}
         </FilmStudy>
       ) : (
         <>
@@ -172,6 +174,9 @@ export default function Project(props) {
           </section>
           {isCase ? (
             <>
+              <div className="demo-space">
+                <CaseDemo {...{ id: p.id, lang, query, update, ready }} />
+              </div>
               <section className="folio-split">
                 <h2>{ko ? '이렇게 설계한 이유' : 'Design decision'}</h2>
                 <p>{p.decision[lang]}</p>
@@ -179,7 +184,7 @@ export default function Project(props) {
               <DecisionLab {...{ id: p.id, lang, ready, query, update }} />
             </>
           ) : (
-            <Study id={p.id} lang={lang} href={href} />
+            <Study id={p.id} lang={lang} ready={ready} />
           )}
           <section className="folio-split outcome">
             <h2>{ko ? '기여와 결과' : 'My contribution and results'}</h2>

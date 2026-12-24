@@ -114,8 +114,8 @@
       "projectId": "goat"
     },
     {
-      "ko": "LangGraph",
-      "en": "LangGraph",
+      "ko": "서비스 기획 · 요구사항 정의 · AI 출력 구조 설계",
+      "en": "Product planning · requirements · AI output structure",
       "projectId": "dto"
     }
   ]

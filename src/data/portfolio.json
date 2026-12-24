@@ -108,8 +108,8 @@
         "en": "Recording zero when the source is unreadable makes the item look like one with no reviews. I keep the existing value and record why it needs manual verification."
       },
       "limit": {
-        "ko": "페이지 변경 감지와 텔레그램 알림을 연계해 오탐과 누락을 구분하도록 했습니다. 원문 근거가 불명확하면 기존 값을 유지하고 사람이 확인할 이유를 남깁니다. 빈칸을 0건으로 바꾸는 과정은 모의 입력으로 확인했습니다.",
-        "en": "Page-change detection and a Telegram alert relay are linked to distinguish false positives from omissions. Ambiguous source evidence leaves the original value intact with a reason for human review. Writing zero into a blank was simulated."
+        "ko": "운영 데이터 보안상 공개 페이지에는 익명화된 검수 시나리오로 재현했으며, 실제 파이프라인에는 페이지 구조 변경 감지·텔레그램 알림·저장 이력 재조회까지 연결했습니다.",
+        "en": "To protect production data, I recreated the review process on this page using anonymized scenarios. The production pipeline detects changes to page structure, sends Telegram alerts and reads back saved change history."
       },
       "teaser": {
         "ko": "후기 0건과 확인할 수 없는 값의 차이",
@@ -155,12 +155,12 @@
       },
       "evidenceLinks": [],
       "decision": {
-        "ko": "제품 이름이 답변에 나왔다는 이유만으로 추천 횟수에 넣을 수는 없습니다. 단순 언급과 추천을 구분하고, 가장 먼저 권한 제품을 따로 집계했습니다.",
-        "en": "Brand counts can stay constant while individual models change. I separated mentions from recommendations before matching a model and its variant to a listing."
+        "ko": "상품 이름이 나온 단순 언급과 실제 추천을 구분해 첫 추천을 따로 집계했습니다. 같은 브랜드가 계속 추천돼도 모델은 바뀔 수 있어, 브랜드와 모델의 반복 등장 여부를 각각 비교했습니다.",
+        "en": "I distinguished product mentions from actual recommendations and counted the first recommendation separately. Since the same brand can recur while models change, I measured stability at both the brand and model levels."
       },
       "limit": {
-        "ko": "같은 기간의 상품 목록과 사양을 대조해 브랜드 집계에 가려진 모델 변화를 확인합니다. 집과 통근 상황을 비교한 시연은 가상의 답변을 사용했으며, 시운전에서 상황이 추천 변화의 원인인지는 검증하지 않았습니다.",
-        "en": "The tool compares period-matched listings and specifications to reveal model changes hidden by brand totals. The home and commute demonstration uses fictional responses; the pilot did not test whether the setting caused recommendation changes."
+        "ko": "시운전에서는 같은 질문을 반복해 추천 모델을 같은 기간의 상품 목록과 사양에 대조했습니다. 집과 통근 조건을 비교하는 공개 시연은 가상 답변을 사용합니다.",
+        "en": "The pilot repeated the same question and matched recommended models to listings and specifications from the same period. The public home and commute demo uses fictional responses."
       },
       "teaser": {
         "ko": "같은 브랜드, 다른 모델",
@@ -175,8 +175,8 @@
       "id": "facefit",
       "tier": "core",
       "method": {
-        "ko": "MediaRecorder · 결과 조회 · RAG 입력 검증",
-        "en": "MediaRecorder · polling · RAG input checks"
+        "ko": "React · TypeScript · MediaRecorder · API 폴링",
+        "en": "React · TypeScript · MediaRecorder · API polling"
       },
       "group": "product",
       "period": "2026.07–08",
@@ -193,8 +193,8 @@
         "en": "Smart Human Resources Development Institute · Core project · Excellence Award · Live Web App"
       },
       "summary": {
-        "ko": "녹화한 답변에서 피드백을 받은 구간을 찾아 다시 연습할 수 있도록 React 화면을 만들었습니다.",
-        "en": "I led the frontend work on a practice interview tool. Candidates can review a recorded answer, find the moment behind a coaching note and choose what to rehearse next."
+        "ko": "PL·프론트엔드로서 질문, 답변 녹화, 피드백 확인으로 이어지는 면접 연습 흐름을 설계했습니다. React·TypeScript로 녹화 화면을 만들고 팀의 분석 API를 연결해 답변 영상과 피드백을 함께 볼 수 있게 했습니다.",
+        "en": "As PL and frontend developer, I designed the practice flow from interview questions to recorded answers and feedback. I built the recording UI in React and TypeScript and integrated the team’s analysis API so candidates could review each answer alongside its feedback."
       },
       "finding": {
         "ko": "녹화부터 분석 대기, 재시도까지 화면 상태를 팀의 분석 API와 연결했습니다.",
@@ -202,17 +202,15 @@
       },
       "evidenceLinks": [
         "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/features/interview/hooks/useAnswerRecorder.ts#L90-L106",
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/shared/api/polling.ts#L23-L49",
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/LLM/src/rag-ingest-integrity.ts#L52-L69",
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/LLM/src/rag-ingest-integrity-tests.ts#L25-L60"
+        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/shared/api/polling.ts#L23-L49"
       ],
       "decision": {
         "ko": "어떤 답변에 대한 조언인지 알 수 있도록 영상 구간과 코칭 근거를 연결했습니다. 분석을 기다리는 동안에는 다시 시도할 수 있는지도 표시했습니다.",
         "en": "A coaching note is easier to act on when the speaker can revisit the relevant answer. I connected recording, analysis status and retry feedback to that review flow."
       },
       "limit": {
-        "ko": "팀 프로젝트에서 화면과 API 연동을 맡았고 이후 검색용 자료를 검증하는 작업까지 범위를 넓혔습니다.",
-        "en": "On the team project I integrated the UI and APIs, then extended my work to validating source data for retrieval."
+        "ko": "시연은 면접 연습 화면을 보여 주고, 재시도 예시는 공개 조회 함수에 모의 API 응답을 넣어 확인한 기록입니다.",
+        "en": "The demo shows the interview practice UI. The retry examples come from running the published polling function with mock API responses."
       },
       "teaser": {
         "ko": "면접 답변과 피드백을 같은 구간에",
@@ -220,7 +218,7 @@
       },
       "headline": {
         "ko": "답변이 바뀌면 이전 녹화 조각을 버리고, 분석 결과를 기다리는 동안에는 일시 오류만 재시도합니다.",
-        "en": "I kept recordings separate and retried transient API errors."
+        "en": "When the answer changes, I discard stale recording chunks and retry only transient errors while polling for analysis results."
       }
     },
     {
@@ -245,8 +243,8 @@
         "en": "Smart Human Resources Development Institute · Practical project · Excellence Award"
       },
       "summary": {
-        "ko": "발표자의 손이 다시 보일 때 쓰던 획을 이을지 새로 그을지 판단하는 기능을 MediaPipe로 구현했습니다.",
-        "en": "As PM, I designed the presentation flow and implemented gesture logic that decides when to continue a stroke after brief tracking loss and when to start a new one."
+        "ko": "PM으로서 발표 흐름을 설계하고 MediaPipe 기반 제스처 엔진을 구현했습니다. 발표자의 손이 다시 보이면 그리던 획을 이을지 새로 시작할지 판단합니다.",
+        "en": "As PM, I designed the presentation flow and built the MediaPipe-based gesture engine. When the presenter’s hand reappears, the engine decides whether to reconnect the interrupted stroke or start a new one."
       },
       "finding": {
         "ko": "두 조건에 따라 획을 잇거나 새로 시작하도록 했습니다. PM으로서 팀의 발표 시연 순서와 기능을 합칠 때의 기준도 정했습니다.",
@@ -314,8 +312,8 @@
         "en": "“Harvest twenty bags of onions, trim them and sort them by size” contains several tasks. I separated steps and quantities so the farmer could check missing information before translation."
       },
       "limit": {
-        "ko": "합성 음성 7건을 두 번씩 시험했습니다. 실제 농가에서의 사용 결과는 확인하지 못했습니다.",
-        "en": "We tested seven synthetic speech samples twice each. Performance on working farms remains unverified."
+        "ko": "합성 음성 7건을 두 번씩 시험해 ‘캐서→해서’ 오인식으로 수확이 반복 누락되는 것을 잡아냈습니다. 이 결과가 번역 전에 농장주가 원음과 지시를 확인하도록 설계한 근거입니다. 시험 범위는 합성 음성입니다.",
+        "en": "Testing seven synthetic speech samples twice exposed a recurring error that dropped the harvest step. That finding supports having the farmer verify the instructions against the recording before translation. The speech evaluation used synthetic audio."
       },
       "teaser": {
         "ko": "양파 스무 망을 캐라는 말을 다국어 작업 지시로",
@@ -356,8 +354,8 @@
         "en": "I designed review sentiment analysis and product and creator metrics for a K-beauty creator matching platform based on 120,000 reviews, and deployed the full-stack service on Render."
       },
       "finding": {
-        "ko": "리뷰 감성, 제품, 크리에이터 지표의 의미와 해석 범위를 분석 정의서에 정리했습니다.",
-        "en": "I documented what the sentiment, product and creator metrics could each tell a brand."
+        "ko": "PL로서 뷰티 리뷰 12만 건의 감성 분석과 제품·크리에이터 지표 설계를 이끌었습니다. 팀 평가에서 KcELECTRA의 오일 미스트 부정 분류 정밀도는 0.4375에서 0.8047로, XGBoost의 AUROC는 0.667에서 0.80–0.87로 개선됐습니다. 서비스는 Render에 배포했습니다.",
+        "en": "As PL, I led sentiment analysis of 120,000 beauty reviews and designed the product and creator metrics. In the team evaluation, KcELECTRA’s precision for negative oil mist reviews rose from 0.4375 to 0.8047, and XGBoost AUROC rose from 0.667 to 0.80–0.87. The service was deployed on Render."
       },
       "evidenceLinks": [],
       "decision": {
@@ -403,8 +401,8 @@
         "en": "As PM, I planned the service, built the initial server, and worked on the OpenAPI specification and request schema checks for 61 Gangwon destinations. The team shipped the travel comparison app on ONE store."
       },
       "finding": {
-        "ko": "초기 서버와 OpenAPI 명세를 맡았습니다. 공개 저장소의 장소 목록에서 서로 다른 장소 ID 61개를 확인할 수 있습니다.",
-        "en": "I worked on the initial server and OpenAPI specification. The published catalog contains 61 distinct place IDs."
+        "ko": "팀은 강원 여행지 61곳을 담은 앱을 원스토어에 출시했습니다. 저는 초기 서버를 개발하고, 분위기나 참조 카드로 추천을 요청할 때 화면과 서버가 주고받을 데이터를 OpenAPI에 정의했습니다.",
+        "en": "The team launched the app on ONE store with a catalog of 61 Gangwon destinations. I built the initial server and defined the recommendation request and response in OpenAPI for mood and reference-card inputs."
       },
       "evidenceLinks": [
         "https://onesto.re/0001009206",
@@ -417,8 +415,8 @@
         "en": "People often know the kind of place they want to visit before they know its name. I designed a comparison of three destinations and defined the data exchanged between the app and server."
       },
       "limit": {
-        "ko": "이후 기능 개발과 원스토어 출시는 팀이 함께 진행했습니다. 요청 스키마 테스트는 입력 형식만 검증하며 실제 사용 성과를 입증하지는 않습니다.",
-        "en": "The team delivered later features and the ONE store release. The request schema tests validate input format only; they do not establish usage outcomes."
+        "ko": "원스토어에서 출시 앱을, 공개 저장소에서 장소 61곳의 목록과 OpenAPI 명세를 확인할 수 있습니다. 팀의 요청 스키마 시험은 분위기 ID와 참조 카드 ID 중 유효한 값 하나만 받는 조건을 검증합니다.",
+        "en": "The release is listed on ONE store. The public repository contains the 61-place catalog and the OpenAPI contract. The team’s schema test verifies that each request accepts exactly one valid mood ID or reference-card ID."
       },
       "teaser": {
         "ko": "사진 한 장에서 여행지 세 곳으로",
@@ -463,8 +461,8 @@
         "https://github.com/da960822-ux/ai-office/blob/621700fda31b99139151da4443f035fe5a37a11b/apps/api/test_workflow_acceptance.py#L92-L121"
       ],
       "decision": {
-        "ko": "완료 메시지가 도착해도 파일이 없을 수 있습니다. AI가 작업을 끝낸 시점과 결과물을 승인하는 시점을 구분했습니다.",
-        "en": "An agent can report success without producing a file. I made approval depend on the deliverable, verification record and independent review."
+        "ko": "AI가 완료를 보고해도 최종 파일과 검증 기록, 독립 검토 결과를 확인한 뒤 승인하도록 했습니다. 후속 작업은 선행 작업의 필수 결과 파일이 있어야 시작합니다.",
+        "en": "After an agent reports completion, approval requires the final file, verification record and independent review. A dependent task can start only when the required upstream output file exists."
       },
       "limit": {
         "ko": "화면은 가상의 카페 작업을 로컬에서 모의 응답으로 실행한 모습입니다. 연결된 테스트는 결과 파일이 없을 때 승인 거절과 저장된 작업 상태를 확인합니다.",
@@ -481,10 +479,10 @@
     },
     {
       "id": "dto",
-      "tier": "core",
+      "tier": "archive",
       "method": {
-        "ko": "LangGraph · 보고서 생성 4단계",
-        "en": "LangGraph · four report stages"
+        "ko": "서비스 기획 · 4단계 추천·보고서 구조 설계",
+        "en": "Product planning · 4-stage recommendation & report spec"
       },
       "group": "automation",
       "period": "2025",
@@ -493,37 +491,37 @@
         "en": "DTO Dessert"
       },
       "role": {
-        "ko": "PM · AI 엔지니어링",
-        "en": "PM · AI Engineering"
+        "ko": "PM · 기획·요구사항 설계",
+        "en": "PM · Product Planning & Requirements"
       },
       "status": {
         "ko": "온라인 해커톤 최우수상",
         "en": "Online hackathon · Excellence Award"
       },
       "summary": {
-        "ko": "카페 운영자가 신메뉴와 제안 이유를 한 번에 검토할 수 있도록 LangGraph로 보고서 작성 과정을 네 단계로 구현했습니다.",
-        "en": "As PM, I implemented a four-step LangGraph workflow that turns trend data into menu suggestions and a report tailored to the type of café."
+        "ko": "PM으로서 카페 유형별 메뉴 추천 흐름을 분류·전략 선택·추천·보고서 출력의 네 단계로 설계했습니다. 카페 운영자가 메뉴와 제안 근거를 한 번에 검토할 수 있도록 단계별 요구사항과 보고서 구조를 정의했습니다.",
+        "en": "As PM, I designed a four-stage café-specific menu recommendation flow: classification, strategy selection, recommendation and reporting. I specified each stage and the report structure so operators could review menu suggestions alongside their evidence."
       },
       "finding": {
-        "ko": "트렌드 분류, 매장 유형 판별, 신메뉴 추천, 보고서 출력을 연결했습니다. 보고서에는 메뉴 후보를 고른 이유와 참고 자료가 남도록 요구사항을 정했습니다.",
-        "en": "I connected trend classification, café profiling, menu selection and report generation. I specified that the report should retain the rationale and sources."
+        "ko": "메뉴 후보와 선정 이유, 참고 자료를 함께 보여 주는 보고서 구조를 정했습니다. 팀원들은 이 요구사항을 네 단계 워크플로에 구현했고, 팀은 온라인 해커톤에서 최우수상을 받았습니다.",
+        "en": "I specified a report that pairs each menu suggestion with its rationale and sources. My teammates implemented those requirements in the four-stage workflow, and the team received an Excellence Award at the online hackathon."
       },
       "evidenceLinks": [],
       "decision": {
-        "ko": "유행하는 메뉴도 매장에 따라 잘 맞지 않을 수 있습니다. 먼저 매장 유형을 구분한 뒤 각 매장에 어떤 메뉴를 왜 권하는지 보고서에 담았습니다.",
-        "en": "A trend can suit one café and be impractical for another. I classified the café before generating a menu suggestion and its rationale."
+        "ko": "같은 트렌드라도 테이크아웃 매장과 매장 이용 중심 카페에는 다른 메뉴가 맞을 수 있습니다. 추천 전에 매장 유형을 전략에 반영하고, 보고서에는 그 조건이 선정 이유에 드러나도록 요구사항을 정했습니다.",
+        "en": "The same trend can call for different menu items at takeaway and dine-in cafés. I specified that café type should guide the strategy before recommendation and that the report should explain how it shaped the choice."
       },
       "limit": {
-        "ko": "카페 유형별 메뉴 선정부터 근거와 참고 자료를 담은 보고서 출력까지 연결했습니다. 실제 채택과 매출 변화는 조사 범위에 포함하지 않았습니다.",
-        "en": "The workflow connects café profiling to a report with menu rationale and sources. Adoption and sales were outside the study."
+        "ko": "공개 예시는 같은 트렌드에서 매장 유형에 따라 추천 메뉴와 보고서의 선정 이유가 어떻게 달라지는지 보여 줍니다. 프로젝트 범위는 추천과 보고서 출력까지였습니다.",
+        "en": "The public example shows how café type changes the menu recommendation and report rationale for the same trend. The project covered recommendation and report output."
       },
       "teaser": {
         "ko": "카페에 맞는 신메뉴와 제안 근거",
         "en": "Menu suggestions tailored to the café"
       },
       "headline": {
-        "ko": "같은 메뉴 후보라도 매장 유형에 따라 추천 이유가 달라지도록 네 단계를 연결했습니다.",
-        "en": "I passed the café type through four stages so each suggestion carried a reason specific to the shop."
+        "ko": "매장 유형에 따라 추천 메뉴와 제안 근거가 달라지도록 네 단계의 요구사항을 설계했습니다.",
+        "en": "I specified a four-stage flow that tailors menu suggestions and their rationale to the café type."
       }
     },
     {

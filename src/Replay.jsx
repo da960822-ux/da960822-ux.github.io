@@ -2,10 +2,24 @@ import React from 'react'
 import { edges, polling } from './data/replays.json'
 import './replay.css'
 
+export function StrokeLimits({ elapsed, distance }) {
+  return <div className="stroke-limits">
+    <span className="signal" data-pass={elapsed <= 280}>Δt ≤ 280 ms · {elapsed <= 280 ? 'PASS' : 'EXCEEDED'}</span>
+    <span className="signal" data-pass={distance <= .14}>R ≤ 0.14 · {distance <= .14 ? 'PASS' : 'EXCEEDED'}</span>
+  </div>
+}
+
+export function TargetRing({ x, y, radius }) {
+  return <g stroke="#a6d67a" strokeWidth="1">
+    <circle cx={x} cy={y} r={radius} strokeDasharray="4 5" fill="#a6d67a09" />
+    <path d={`M${x - radius - 5} ${y}h10 M${x + radius - 5} ${y}h10 M${x} ${y - radius - 5}v10 M${x} ${y + radius - 5}v10`} />
+  </g>
+}
+
 export function StrokeReplay({ ko }) {
   return (
     <section className="film-study replay" id="replay" tabIndex={-1}>
-      <figure className="stroke-lab">
+      <figure className="stroke-lab instrument">
         <figcaption>{ko ? '시간과 거리 조합을 선택하세요' : 'Select elapsed time and distance'}</figcaption>
         <fieldset>
           <legend className="sr-only">{ko ? '판서 입력' : 'Stroke inputs'}</legend>
@@ -18,17 +32,19 @@ export function StrokeReplay({ ko }) {
                   {elapsed} ms · {distance}
                 </label>
                 <div id={'stroke-' + i} className="stroke-result">
-                  <svg viewBox="0 0 360 94" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
-                    <path d="M8 65 Q72 -12 140 40" />
-                    <circle cx="140" cy="40" r="4" />
-                    <g stroke="#ffac78">
-                      {join && <path className="stroke-join" pathLength="1" d="M140 40 L205 60" />}
+                  <svg viewBox="0 0 360 160" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
+                    <TargetRing x={140} y={80} radius={70} />
+                    <path d="M8 105 Q72 28 140 80" />
+                    <circle className="stroke-point" cx="140" cy="80" r="3" fill="currentColor" />
+                    <g stroke="#ff985e">
+                      {join && <path className="stroke-join" pathLength="1" d="M140 80 H205" />}
                       <g transform={distance > 0.14 ? 'translate(10 0)' : undefined}>
-                        <path d="M205 60 Q275 108 340 25" />
-                        <circle cx="205" cy="60" r="6" />
+                        <path d="M205 80 Q275 128 340 45" />
+                        <circle className="stroke-point" cx="205" cy="80" r="4" fill="#ff985e" />
                       </g>
                     </g>
                   </svg>
+                  <StrokeLimits elapsed={elapsed} distance={distance} />
                   <b>{join ? (ko ? '획 연결' : 'Connect') : (ko ? '새 획 시작' : 'Restart')}</b>
                   <span>{ko ? ['두 조건 충족', '시간 초과', '거리 초과', '시간·거리 초과'][i]
                     : ['Both within limits', 'Too late', 'Too far', 'Too late and too far'][i]}</span>
@@ -47,8 +63,8 @@ export function StrokeReplay({ ko }) {
           ? '거리를 0.13으로 고정하면 280ms에는 이어지고 281ms에는 끊깁니다. 시간을 280ms로 고정해도 거리를 0.15로 늘리면 새 획이 시작됩니다.'
           : 'At a distance of 0.13, the stroke connects at 280 ms and restarts at 281 ms. Hold time at 280 ms and increase the distance to 0.15 to see a restart.'}</p>
         <small>{ko
-          ? '공개 판서 엔진을 로컬에서 실행한 기록입니다. 손바닥 크기 입력은 0.12로 고정했습니다. 곡선은 판정 결과를 설명하기 위한 그림입니다.'
-          : 'Recorded locally using the published engine and a fixed palm size of 0.12. The curves illustrate the decisions.'}</small>
+          ? '공개 판서 엔진을 로컬에서 실행했습니다. 엔진에 전달한 손바닥 크기는 정규화 좌표 단위로 0.12에 고정해 경과 시간과 이동 거리만 바꿨습니다. 곡선은 판정 결과를 설명하는 그림입니다.'
+          : 'The published engine ran locally with palm size fixed at 0.12 in normalized coordinate units. Only elapsed time and distance varied. The curves illustrate the decisions.'}</small>
       </div>
     </section>
   )
@@ -68,16 +84,22 @@ export function PollingReplay({ ko }) {
   ]
   return (
     <section className="film-study replay" id="replay" tabIndex={-1}>
-      <figure className="poll-lab">
+      <figure className="poll-lab instrument">
         <figcaption>{ko ? '응답별 재시도 기록 · 모의 API' : 'Recorded retry sequences · mock API'}</figcaption>
         {polling.map(({ events, waitLog, actual }, i) => (
           <details key={i} open={i === 0}>
-            <summary>{examples[i][0]} <span>HTTP {actual}</span></summary>
+            <summary>{examples[i][0]} <span data-pass={actual === 200}>HTTP {actual}</span></summary>
             <ol>
               {events.map((status, j) => (
                 <li key={j}>
-                  {j > 0 && <small>→ {waitLog[j - 1] / 1000}{ko ? '초 후' : 's'}</small>}
-                  <b data-error={status >= 400}>{status}</b>
+                  <b className="signal" data-pass={status < 400} data-http={status}>{status} {
+                    status === 202 ? 'RESET' : status === 200 ? 'PASS' : status === 400 ? 'HALT' :
+                    j === events.length - 1 ? 'STOP' : 'RETRY'
+                  }</b>
+                  <span className="poll-scale" aria-hidden="true">
+                    <i style={{ width: ((waitLog[j] ?? 0) / 5000 * 100) + '%' }} />
+                  </span>
+                  <small>{waitLog[j] ? waitLog[j] / 1000 + 's' : (ko ? '종료' : 'End')}</small>
                 </li>
               ))}
             </ol>

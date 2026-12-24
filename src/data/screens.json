@@ -59,13 +59,13 @@
     },
     {
       "file": "03.webp",
-      "ko": "제가 구현한 LangGraph의 분류·전략 선택·추천·보고서 출력 단계입니다.",
-      "en": "The LangGraph workflow I implemented classifies inputs, selects a strategy, recommends items and outputs a report.",
+      "ko": "PM으로 설계한 분류·전략 선택·추천·보고서 출력 4단계 구조입니다.",
+      "en": "The four-stage classification, strategy, recommendation, and report flow I designed as PM.",
       "width": 369,
       "height": 204,
       "title": {
-        "ko": "LangGraph 단계",
-        "en": "LangGraph stages"
+        "ko": "추천·보고서 설계 4단계",
+        "en": "Four stages of recommendation and reporting"
       }
     }
   ],
