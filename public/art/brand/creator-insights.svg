@@ -1,21 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
-<title id="title">BEAUTIQ — Product Feedback vs. Creator Fit</title>
-<desc id="desc">K-beauty creator matching based on over 120,000 reviews, with sentiment and matching model results.</desc>
-<rect width="800" height="500" fill="#ecebe7"/>
-<text x="48" y="66" fill="#29330b" font-family="sans-serif" font-size="36" font-weight="700">BEAUTIQ</text>
-<text x="48" y="96" fill="#29330b" font-family="sans-serif" font-size="17">120K+ Reviews · K-Beauty Matching</text>
-<rect x="48" y="127" width="350" height="320" rx="8" fill="#29330b"/>
-<text x="70" y="164" fill="#ecebe7" font-family="sans-serif" font-size="17" font-weight="700">Product Feedback</text>
-<text x="70" y="186" fill="#ecebe7" font-family="sans-serif" font-size="14">vs. Creator Fit</text>
-<path d="M95 385H357M95 385V224M226 224V385M95 304H357" fill="none" stroke="#ecebe7" stroke-opacity=".6" stroke-width="2"/>
-<circle cx="293" cy="259" r="12" fill="#ffb68a"/><circle cx="160" cy="342" r="8" fill="#ecebe7"/><circle cx="297" cy="344" r="8" fill="#ecebe7"/>
-<text x="100" y="418" fill="#ecebe7" font-family="sans-serif" font-size="13">Product Feedback →</text>
-<text x="100" y="216" fill="#ecebe7" font-family="sans-serif" font-size="13">Creator Fit ↑</text>
-<text x="435" y="175" fill="#29330b" font-family="sans-serif" font-size="19" font-weight="700">KcELECTRA</text>
-<text x="435" y="205" fill="#29330b" font-family="sans-serif" font-size="16">Precision 0.44 → 0.80</text>
-<text x="435" y="230" fill="#29330b" font-family="sans-serif" font-size="16">(F1 0.81)</text>
-<rect x="435" y="250" width="310" height="10" rx="5" fill="#ffb68a"/>
-<text x="435" y="318" fill="#29330b" font-family="sans-serif" font-size="19" font-weight="700">XGBoost</text>
-<text x="435" y="348" fill="#29330b" font-family="sans-serif" font-size="16">AUROC 0.80–0.87</text>
-<rect x="435" y="368" width="310" height="10" rx="5" fill="#29330b"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"
+     role="img" aria-labelledby="title desc" fill="#29330b"
+     font-family="'Red Hat Display', 'Segoe UI', Arial, sans-serif">
+  <title id="title">BEAUTIQ — K-Beauty Review &amp; Creator Fit Analytics</title>
+  <desc id="desc">An illustrative matrix separates product feedback from creator fit. Oil mist negative precision improved from 0.44 to 0.80 with F1 of 0.81. Match model AUROC rose from 0.67 to 0.80–0.87.</desc>
+  <defs>
+    <style>
+      .mono { font-family: 'DM Mono', Consolas, monospace; font-variant-numeric: tabular-nums }
+      .label { font-size: 13px; font-weight: 600; fill: #505a38 }
+      .model { font-size: 20px; font-weight: 750; letter-spacing: -.65px }
+      .score { font-size: 18px; font-weight: 700; text-anchor: end }
+      .baseline { fill: none; stroke: #737960; stroke-width: 1.5; stroke-dasharray: 4 3 }
+    </style>
+    <path id="petal" d="M0-4C-13-12-10-25 0-25S13-12 0-4Z"/>
+    <g id="track">
+      <rect width="300" height="10" rx="2" fill="#e7e4d7"/>
+      <path d="M75 0v10m75-10v10m75-10v10" stroke="#c4c5b6"/>
+    </g>
+  </defs>
+  <rect width="800" height="500" fill="#f6f4ee"/>
+  <g transform="translate(59 52)" fill="#d95b2b">
+    <use href="#petal"/><use href="#petal" transform="rotate(60)"/>
+    <use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(180)"/>
+    <use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(300)"/>
+    <circle r="3" fill="#29330b"/>
+  </g>
+  <text x="94" y="69" font-size="51" font-weight="900" letter-spacing="-2.7">BEAUTIQ</text>
+  <text x="34" y="101" font-size="19" font-weight="600" letter-spacing="-.35">K-Beauty Review &amp; Creator Fit Analytics</text>
+  <rect x="538" y="40" width="230" height="36" rx="18" fill="#ffe3cf" stroke="#d95b2b"/>
+  <text x="653" y="63" class="mono" font-size="14" text-anchor="middle" letter-spacing=".6">120K+ REVIEWS · 2025</text>
+  <path d="M32 118.5H768" stroke="#b4b6a6"/>
+
+  <g fill="#f6f4ee">
+    <rect x="32" y="137" width="374" height="331" rx="12" fill="#23261b"/>
+    <text x="56" y="168" font-size="16" font-weight="650">Creator Fit ↑</text>
+    <text x="382" y="167" class="mono" font-size="11" letter-spacing="1.2" text-anchor="end" fill="#c9cbbb">ILLUSTRATIVE</text>
+    <rect x="57" y="184" width="324" height="236" fill="none" stroke="#777b65"/>
+    <path d="M219 184H381V302H219Z" fill="#ffb68a" fill-opacity=".1"/>
+    <path d="M138 184V420M300 184V420M57 243H381M57 361H381" stroke="#f6f4ee" stroke-opacity=".13" stroke-dasharray="2 4"/>
+    <path d="M219 184V420M57 302H381" stroke="#a3a68f" stroke-width="1.25"/>
+    <g font-size="13" font-weight="600" text-anchor="middle" fill="#d8d9cb">
+      <text x="138" y="207">Content-Driven</text>
+      <text x="300" y="207" fill="#ffb68a" textLength="141" lengthAdjust="spacingAndGlyphs">High Fit / Strong Product</text>
+      <text x="138" y="404">Noise</text>
+      <text x="300" y="404">Product-Driven</text>
+    </g>
+    <g fill="#c3c6ae">
+      <circle cx="103" cy="252" r="6"/><circle cx="164" cy="231" r="5"/>
+      <circle cx="186" cy="275" r="7"/><circle cx="118" cy="367" r="5"/>
+      <circle cx="159" cy="336" r="6"/><circle cx="260" cy="351" r="6"/>
+      <circle cx="328" cy="329" r="7"/>
+    </g>
+    <g fill="#ffb68a">
+      <circle cx="306" cy="253" r="32" fill="none" stroke="#ffb68a" stroke-width="1.5"/>
+      <circle cx="291" cy="264" r="5"/><circle cx="319" cy="238" r="5.5"/>
+      <circle cx="307" cy="254" r="9" fill="#ff581e" stroke="#ffd3b8" stroke-width="2"/>
+      <path d="M338 253h16m-48 32v9" stroke="#ffb68a"/>
+    </g>
+    <text x="382" y="448" text-anchor="end" font-size="16" font-weight="650">Product Feedback →</text>
+  </g>
+
+  <g fill="#fffcf6" stroke="#c6c7b9">
+    <rect x="424" y="137" width="344" height="157" rx="12"/>
+    <rect x="424" y="311" width="344" height="157" rx="12"/>
+  </g>
+  <!-- Both models use a 300-unit scale from 0 to 1. -->
+  <g transform="translate(446 137)">
+    <text y="31" class="model">KcELECTRA Sentiment</text>
+    <rect x="224" y="11" width="76" height="26" rx="13" fill="#ffe3cf"/>
+    <text x="262" y="29" class="mono" font-size="14" font-weight="600" text-anchor="middle">F1 0.81</text>
+    <text y="52" class="label">Oil mist · Negative precision</text>
+    <text y="78" class="label">Baseline</text>
+    <text x="300" y="78" class="mono score" fill="#505a38">0.44</text>
+    <use href="#track" y="86"/>
+    <rect y="86" width="132" height="10" rx="2" class="baseline"/>
+    <text y="119" class="label">Tuned</text>
+    <text x="300" y="119" class="mono score" fill="#b33e15">0.80</text>
+    <use href="#track" y="127"/>
+    <rect y="127" width="240" height="10" rx="2" fill="#d95b2b"/>
+  </g>
+  <g transform="translate(446 311)">
+    <text y="31" class="model">XGBoost Match Model</text>
+    <rect x="224" y="11" width="76" height="26" rx="13" fill="#e7e4d7"/>
+    <text x="262" y="29" class="mono" font-size="14" font-weight="600" text-anchor="middle">AUROC</text>
+    <text y="52" class="label">Product and creator matching</text>
+    <text y="78" class="label">Baseline</text>
+    <text x="300" y="78" class="mono score" fill="#505a38">0.67</text>
+    <use href="#track" y="86"/>
+    <rect y="86" width="201" height="10" rx="2" class="baseline"/>
+    <text y="119" class="label">Tuned range</text>
+    <text x="300" y="119" class="mono score">0.80–0.87</text>
+    <use href="#track" y="127"/>
+    <rect y="127" width="240" height="10" rx="2"/>
+    <rect x="240" y="127" width="21" height="10" fill="#ffb68a"/>
+    <path d="M240 125v14m21-14v14" stroke="#c34418" stroke-width="1.5"/>
+  </g>
 </svg>

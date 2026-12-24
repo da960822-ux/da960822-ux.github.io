@@ -1,5 +1,6 @@
 #archive {
   position: relative;
+  overflow-x: clip;
   display: grid;
   align-items: center;
   grid-template-columns: 31.5% 68.5%;
@@ -30,7 +31,17 @@
   display: block;
   width: 100%;
 }
-.ar-name span,
+.ar-name[lang='en'] {
+  font-family: var(--display);
+  font-weight: 880;
+  font-size: clamp(3.3rem, 6.2vw, 6.1rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.ar-en-line {
+  display: block;
+  white-space: nowrap;
+}
 .ar-label {
   position: absolute;
   clip-path: inset(50%);
@@ -48,6 +59,19 @@
   text-wrap: balance;
   max-width: 90%;
   word-break: keep-all;
+}
+#archive .ar-meta-strip {
+  margin: 14px 0 0;
+  width: fit-content;
+  max-width: 100%;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--rule);
+  font: clamp(.68rem, .76vw, .75rem)/1.5 var(--mono);
+  letter-spacing: -.018em;
+  text-wrap: pretty;
+}
+@media (min-width: 1320px) {
+  #archive .ar-meta-strip { white-space: nowrap; }
 }
 #archive .ar-cta {
   display: inline-flex;
@@ -192,7 +216,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transition: translate .42s var(--ease);
+  transition: translate .34s var(--ease), filter .26s var(--ease);
 }
 .ar-rest {
   position: absolute;
@@ -234,7 +258,7 @@
   vector-effect: non-scaling-stroke;
 }
 .ar-cover:focus-visible :is(.ar-face,.ar-button) .ar-ring {
-  stroke: #1f2de6;
+  stroke: var(--vermilion);
   stroke-width: 4px;
 }
 @media (min-width: 960px) {
@@ -255,12 +279,16 @@
   #archive .ar-workshop:is(:hover,:focus-visible) .ar-spool {
     animation: ar-roll .85s cubic-bezier(.3,.06,.16,1);
   }
-  @media (hover:hover) and (pointer:fine) {
-    #archive .ar-cover:hover .ar-face {
+  @media (min-width: 960px) and (hover:hover) and (pointer:fine) {
+    #archive .ar-workshop:hover .ar-face {
       translate: 0 -3.2cqw;
     }
-    #archive .ar-stack:has(.ar-cover:hover) .ar-cover:not(:hover):not(:focus-visible) .ar-face {
-      translate: 0 -.7cqw;
+    #archive .ar-cover:not(.ar-workshop):hover .ar-face {
+      translate: 0 -4.8cqw;
+      filter: drop-shadow(.22cqw .58cqw .3cqw #1d160cc4);
+    }
+    #archive .ar-cover:has(~ .ar-cover:not(.ar-workshop):hover):not(:focus-visible) .ar-face {
+      translate: 0 1.2cqw;
     }
     #archive .ar-workshop:is(:hover,:focus-visible) .ar-button {
       filter: brightness(1.28) drop-shadow(0 3px 8px #f60a);

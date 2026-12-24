@@ -92,6 +92,12 @@ for (const [name, src] of Object.entries(fonts)) {
   await copyFile('node_modules/' + src, dist + '/fonts/' + name)
   await copyFile('node_modules/' + src.split('/files')[0] + '/LICENSE', dist + '/fonts/' + name + '.txt')
 }
+// SVGs loaded through <img> cannot inherit the page's web fonts.
+const beautiq = dist + '/art/brand/creator-insights.svg'
+const mono = await readFile(dist + '/fonts/mono.woff2', 'base64')
+const card = await readFile(beautiq, 'utf8')
+await writeFile(beautiq, card.replace('<style>', `<style>
+      @font-face { font-family: 'DM Mono'; src: url(data:font/woff2;base64,${mono}) format('woff2') }`))
 const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 const sitemap = []
 let count = 0
@@ -130,7 +136,7 @@ async function page(lang, kind, path, id = '', alias = false) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website"><meta name="page-type" content="software"><meta name="site-kind" content="software">
 ${site && !error ? '<meta property="og:url" content="' + canonical + '"><meta property="og:image" content="' + site.href + 'art/cover-' + lang + '.jpg"><meta name="twitter:card" content="summary_large_image">' : ''}
-<meta name="theme-color" content="${kind === 'workshop' ? '#eef0f3' : '#ecebe7'}">
+<meta name="theme-color" content="#ecebe7">
 ${!site || error ? '<meta name="robots" content="noindex,nofollow">' : ''}${head}
 <link rel="icon" href="${root}mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${root}fonts.css"><link rel="stylesheet" href="${root}style.css"><script defer src="${root}boot.js"></script>

@@ -1,6 +1,5 @@
 @media print {
   .portfolio-pointer,
-  .route-curtain,
   .film-select,
   .ws-eject-row,
   .tilt-light {
@@ -41,7 +40,7 @@
   .quick,
   .arrow,
   #contact,
-  .progress,
+  .mast-progress,
   .prompts,
   .bio-portrait,
   .ar-cta,

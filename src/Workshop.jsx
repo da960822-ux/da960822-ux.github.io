@@ -5,6 +5,29 @@ import './workshop.css'
 
 const { modules, skills } = content
 const reelRates = { retry: 2.2, structure: 1, telegram: 1.45, skills: .7 }
+const waves = {
+  retry: {
+    pass: ['M0 21H32L42 16 47 25 54 9 61 27 70 17 76 21H120', '#ffc383'],
+    stop: ['M0 21H30L40 13 46 31 53 4 60 36 69 8 74 28 84 17 92 21H120', '#ffad62'],
+    blocked: ['M0 21H30L38 33 45 5 51 34 57 9 64 21H120', '#ff9569'],
+  },
+  structure: {
+    unreadable: ['M0 21H43L48 24 53 21H120', '#d7c396', '9 7'],
+    changed: ['M0 21H29V13H55V29H84V21H120', '#b8e4a2'],
+  },
+  telegram: {
+    alert: ['M0 21H23L31 7H43L52 21H71L79 7H91L100 21H120', '#ffbd7b'],
+    incomplete: ['M0 21Q15 9 30 21T60 21H120', '#e7d493', '18 5'],
+    resolved: ['M0 21Q15 5 30 21T60 21T90 21T120 21', '#aaff9d'],
+    partial: ['M0 21Q15 5 30 21T60 21Q75 14 90 21T120 21', '#c3e99b'],
+    same: ['M0 21Q15 14 30 21T60 21T90 21T120 21', '#bbd79f'],
+  },
+  skills: {
+    writing: ['M0 21H14V10H40V28H62V10H89V28H108V21H120', '#a9e8cc'],
+    development: ['M0 21H10V8H31V31H54V8H77V31H99V21H120', '#a4ecc7'],
+    report: ['M0 21H17V13H49V28H82V13H108V21H120', '#c3edbb'],
+  },
+}
 
 function DeviceChoices({ active, change, enhanced, lang, title }) {
   const labels = modules.map((device) => {
@@ -60,6 +83,7 @@ function CrtSignal({ tone }) {
 function Console({ url, active, choice, pulse, effect }) {
   const chassis = useRef(null)
   const spin = useRef(null)
+  const [wave, tint, dash] = waves[active][choice]
   useGSAP(() => {
     const panel = chassis.current
     // Resolve the overlay against the page, just like the chassis image.
@@ -83,10 +107,14 @@ function Console({ url, active, choice, pulse, effect }) {
     return () => media.revert()
   }, { scope: chassis, dependencies: [url], revertOnUpdate: true })
   useEffect(() => {
-    if (!spin.current) return
-    const change = gsap.to(spin.current, { timeScale: reelRates[active], duration: .65, ease: 'power2.out' })
+    const reels = spin.current
+    if (!reels) return
+    if (pulse) reels.timeScale(5.5)
+    const change = gsap.to(reels, {
+      timeScale: reelRates[active], delay: pulse ? .22 : 0, duration: .48, ease: 'power3.out',
+    })
     return () => change.kill()
-  }, [active])
+  }, [active, pulse])
 
   return (
     <div
@@ -111,12 +139,13 @@ function Console({ url, active, choice, pulse, effect }) {
       <span className="ws-anchor ws-anchor--monitor" data-console-anchor="monitor" />
       <div className="ws-crt" data-state={active === 'structure' ? choice : 'idle'}>
         <div className="ws-crt-reflection" />
-        <svg className="ws-scope" viewBox="0 0 240 42" preserveAspectRatio="none" fill="none" stroke="currentColor">
+        <svg className="ws-scope" viewBox="0 0 240 42" preserveAspectRatio="none" fill="none"
+          stroke="currentColor" style={{ '--ws-phosphor': tint }}>
           <path d="M0 21H240M60 4V38M120 4V38M180 4V38" opacity=".24" />
-          <g className="ws-trace" strokeWidth="2" strokeLinejoin="round">
+          <g className="ws-trace" strokeWidth="2" strokeLinejoin="round" strokeDasharray={dash}>
             {[0, 120, 240].map((x) => (
               <path key={x} transform={`translate(${x} 0)`}
-                d="M0 21Q8 21 12 16T24 24T34 21L41 21 46 7 52 37 60 2 68 29 74 16 79 21Q86 21 92 13T105 21Q110 21 120 21" />
+                d={wave} />
             ))}
           </g>
         </svg>
@@ -255,9 +284,9 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
           title={ui.moduleLabel[lang]}
         />
       </div>
-      {enhanced && (
+      {enhanced && isSkills && (
         <div className="ws-eject-row">
-          <button type="button" className="ws-eject" disabled={!isSkills} onClick={() => {
+          <button type="button" className="ws-eject" onClick={() => {
             chooseModule(content.defaultModule, 'eject')
             requestAnimationFrame(() => document.getElementById(`ws-device-${content.defaultModule}`)?.focus())
           }}>
@@ -291,12 +320,13 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
               })}
             </div>
           </fieldset>
-          <div className={`ws-result${feedback.count ? ' ws-result-changed' : ''}`} key={`${module.id}-${choice.id}`}>
+          <div className={`ws-result${feedback.count ? ' ws-result-changed' : ''}`} key={`result-${module.id}-${choice.id}`}>
+            <p className="ws-telemetry" lang="en">SIGNAL LOCKED · {module.id.toUpperCase()}</p>
             <p className="ws-demo-kicker">{ui.demo[lang]}</p>
             <p className="ws-result-text">{result}</p>
           </div>
           <p className="ws-disclaimer">{ui.workshopSample[lang]}</p>
-          <dl className="ws-decision">
+          <dl className={`ws-decision${feedback.count ? ' ws-decision-changed' : ''}`} key={`decision-${module.id}-${choice.id}`}>
             <div>
               <dt>{ui[isSkills ? 'skillChange' : 'inputSignal'][lang]}</dt>
               <dd>{(isSkills ? choice.change : choice.signal)[lang]}</dd>

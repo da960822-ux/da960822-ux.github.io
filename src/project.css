@@ -17,7 +17,7 @@
   rotate: 135deg;
 }
 #proof:focus-visible {
-  outline: 3px solid #1f2de6;
+  outline: 3px solid var(--vermilion);
   outline-offset: 3px;
 }
 .back {
@@ -167,7 +167,6 @@
   display: block;
   width: 100%;
   height: auto;
-  background: #18231f;
 }
 .brand-links {
   display: flex;

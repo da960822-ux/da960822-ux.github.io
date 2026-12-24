@@ -5,10 +5,9 @@ import Workshop from './Workshop.jsx'
 import Engineering from './Engineering.jsx'
 import Screenings, { Preview, Showcase } from './Screenings.jsx'
 import { gsap, useGSAP, Flip, ScrollTrigger, motionQuery, countTo } from './motion.js'
-import { Pointer, TiltLight, useMastMotion } from './Motion.jsx'
-import { runCurtain } from './curtain.js'
+import { Pointer, useMastMotion } from './Motion.jsx'
 import './print.css'
-import { selections, suffix, links } from './routes.mjs'
+import { selections, suffix, links, inGroup } from './routes.mjs'
 import data from './data/portfolio.json' with { type: 'json' }
 import background from './data/background.json' with { type: 'json' }
 import { Mark, Arrow, External, number, projectMap, projectName } from './shared.jsx'
@@ -54,22 +53,14 @@ function Header({ lang, href, page, id, anchor, query }) {
       </a>
     )
   return (
-    <header id="top" className="mast wrap" ref={header}>
+    <header className="mast" ref={header}>
       <div className="mast-progress" aria-hidden="true"><i /></div>
       <a
         className="brand"
         href={page === 'home' ? '#top' : href('')}
         aria-label={ko ? `${name} 홈으로` : `${name} · Home`}
       >
-        <svg className="mark" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
-          <rect width="48" height="48" rx="11" fill="#29330b" />
-          <g className="mark-corners" fill="none" stroke="#ecebe7" strokeOpacity=".36" strokeWidth="1.5">
-            <path d="M6 13V9a3 3 0 0 1 3-3h4m22 0h4a3 3 0 0 1 3 3v4m0 22v4a3 3 0 0 1-3 3h-4m-22 0H9a3 3 0 0 1-3-3v-4" />
-          </g>
-          <path className="mark-signal" fill="none" stroke="#ecebe7" strokeWidth="5.2" strokeLinejoin="round"
-            d="m8.5 12 7.5 12 5-8c1.8-2.9 4-3.5 7-3.5H31M16 24v13.6M21.5 35h10.3a5.5 5.5 0 0 0 0-11h-2.6a5.75 5.75 0 0 1 0-11.5" />
-          <circle className="mark-node" cx="37" cy="12.5" r="3.25" fill="#ffb68a" />
-        </svg>
+        <Mark />
         <span className="brand-copy">
           <span>{name}</span>
           <small>{profile.header[lang]}</small>
@@ -104,7 +95,15 @@ function Header({ lang, href, page, id, anchor, query }) {
         >
           <span>{ko ? '연혁' : 'Career'}</span>
         </a>
-        <External url={profile.github} lang={lang}>
+        <a className="ink-link" data-magnetic="" href={href('workshop/')}
+          aria-current={page === 'workshop' ? 'page' : undefined}>
+          <span>{ko ? '작업실' : 'Workshop'}</span>
+        </a>
+        <a className="ink-link" data-magnetic="" href="#contact"
+          aria-current={current === 'contact' ? 'location' : undefined}>
+          <span>{ko ? '연락처' : 'Contact'}</span>
+        </a>
+        <External url={profile.github} lang={lang} magnetic>
           GitHub
         </External>
       </nav>
@@ -137,15 +136,18 @@ function Questions({ lang, href }) {
         ))}
       </div>
       <div className="bio">
-        <img
-          className="bio-portrait"
-          src={href('art/brand/yeonseok-full-body.webp')}
-          alt={lang === 'ko' ? '정연석 캐릭터 전신' : 'Full-body illustration of Yeonseok Jeong’s character'}
-          width="192"
-          height="384"
-          loading="lazy"
-          decoding="async"
-        />
+        <figure className="bio-card">
+          <figcaption lang="en">ARCHIVE ID · YS</figcaption>
+          <img
+            className="bio-portrait"
+            src={href('art/brand/yeonseok-full-body.webp')}
+            alt={lang === 'ko' ? '정연석 캐릭터 전신' : 'Full-body illustration of Yeonseok Jeong’s character'}
+            width="192"
+            height="384"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
         <p>
           {profile.bio[lang]} <strong>{profile.roleProof[lang]}</strong>
         </p>
@@ -157,35 +159,35 @@ function Questions({ lang, href }) {
 function Career({ lang, href }) {
   const ko = lang === 'ko'
   const chapter = useRef(null)
+  const kinds = {
+    work: ['실무 경력', 'Work'],
+    project: ['수상 프로젝트', 'Awarded'],
+    release: ['출시', 'Shipped'],
+    training: ['교육', 'Training'],
+  }
   useGSAP(() => {
     const media = gsap.matchMedia()
     media.add(motionQuery, () => {
-      const rows = [...chapter.current.querySelectorAll('.year-row')]
-      const restore = rows.map((row) => {
+      chapter.current.querySelectorAll('.year-row').forEach((row) => {
         gsap.fromTo(row.querySelector('.career-rule'), { scaleX: .16 }, {
           scaleX: 1,
           ease: 'none',
           scrollTrigger: { trigger: row, start: 'clamp(top 96%)', end: 'clamp(top 61%)', scrub: .32 },
         })
-        const number = gsap.timeline({
-          scrollTrigger: { trigger: row, start: 'clamp(top 88%)', once: true },
-        })
-        return countTo(number, row.querySelector('[data-count-from]'))
       })
-      return () => restore.forEach((finish) => finish())
     }, chapter)
     return () => media.revert()
   }, { scope: chapter })
   return (
     <section id="career" className="chapter wrap" ref={chapter}>
       <h2>{ko ? '연혁' : 'Career'}</h2>
-      {career.map(({ period, title, copy, projectIds }) => (
+      {career.map(({ period, kind, title, copy, projectIds }) => (
         <article key={period} className="year-row">
           <i className="career-rule" aria-hidden="true" />
           <div className="date">
-            <span className="sr-only">{period.slice(0, 4)}</span>
-            <span aria-hidden="true" data-count-from={Number(period.slice(0, 4)) - 4}>{period.slice(0, 4)}</span>{period.slice(4)}
+            {period}
             {period.endsWith('–') && (ko ? '현재' : 'Present')}
+            <span className="career-kind">{kinds[kind][ko ? 0 : 1]}</span>
           </div>
           <div>
             <h3>{title[lang]}</h3>
@@ -214,10 +216,18 @@ function Career({ lang, href }) {
 function Index({ lang, root, href, query, update, ready }) {
   const ko = lang === 'ko'
   const group = query.group || ''
-  const count = projects.filter((p) => !group || p.group === group).length
-  const label = group ? groups[group][lang] : ko ? '전체' : 'All'
+  const count = projects.filter((p) => inGroup(p, group)).length
+  const coreCount = projects.filter((p) => p.tier === 'core').length
+  const filters = {
+    '': ko ? '전체' : 'All',
+    core: ko ? '핵심 구현 ' + coreCount : 'Core ' + coreCount,
+    ...Object.fromEntries(Object.entries(groups).map(([id, labels]) => [id, labels[lang]])),
+  }
   const entries = useRef(null)
   const previous = useRef(null)
+  const counter = useRef(null)
+  const initialCount = useRef(count)
+  const lastCount = useRef(count)
   function filter(next) {
     if (matchMedia(motionQuery).matches) {
       previous.current = Flip.getState(entries.current.children)
@@ -227,35 +237,48 @@ function Index({ lang, root, href, query, update, ready }) {
   useGSAP(() => {
     const state = previous.current
     previous.current = null
-    if (state) {
+    const fromCount = lastCount.current
+    lastCount.current = count
+    counter.current.textContent = count
+    if (state || fromCount !== count) {
       const media = gsap.matchMedia()
       media.add(motionQuery, () => {
-        Flip.from(state, {
+        if (state) Flip.from(state, {
           duration: .43,
+          stagger: .022,
           ease: 'power3.inOut',
           absoluteOnLeave: true,
+          prune: true,
           onEnter: (nodes) => gsap.fromTo(nodes, { opacity: 0 }, { opacity: 1, duration: .28 }),
           onLeave: (nodes) => gsap.to(nodes, { opacity: 0, duration: .18 }),
         })
+        if (fromCount !== count) {
+          const node = counter.current
+          node.dataset.countFrom = fromCount
+          const finish = countTo(gsap.timeline(), node)
+          node.textContent = fromCount
+          return finish
+        }
       }, entries)
       ScrollTrigger.refresh(true)
       return () => media.revert()
     }
     if (ready) ScrollTrigger.refresh(true)
-  }, { dependencies: [group, ready], revertOnUpdate: true, scope: entries })
+  }, { dependencies: [group, count, ready], revertOnUpdate: true, scope: entries })
+  const total = ko ? count + '개' : count + ' projects'
   return (
     <section className="chapter wrap" id="projects">
       <div className="index-header">
         <h2>{ko ? '프로젝트' : 'Projects'}</h2>
-        <span aria-live="polite" aria-atomic="true">
-          <span className="sr-only">{label} </span>
-          {ko ? count + '개' : count + ' projects'}
+        <span>
+          <span className="sr-only" role="status" aria-atomic="true">{filters[group]} · {total}</span>
+          <span aria-hidden="true"><span className="index-count" ref={counter}>{initialCount.current}</span>{ko ? '개' : ' projects'}</span>
         </span>
       </div>
       {ready && (
         <fieldset className="filters">
           <legend className="sr-only">{ko ? '분야 선택' : 'Filter by field'}</legend>
-          {['', ...Object.keys(groups)].map((k) => (
+          {Object.entries(filters).map(([k, label]) => (
             <label key={k}>
               <input
                 type="radio"
@@ -264,31 +287,28 @@ function Index({ lang, root, href, query, update, ready }) {
                 onChange={() => filter(k)}
                 checked={group === k}
               />
-              <span>{k ? groups[k][lang] : ko ? '전체' : 'All'}</span>
+              <span>{label}</span>
             </label>
           ))}
         </fieldset>
       )}
       <div className="entries" ref={entries}>
         {projects.map((p, i) => (
-          <div key={p.id} className={'entry-slot' + (group && group !== p.group ? ' filtered' : '')}
-            data-flip-id={p.id} data-tilt="" inert={!!group && group !== p.group}>
-            <article className="entry" data-group={p.group} data-tilt-surface="">
-              <TiltLight />
+          <div key={p.id} className={'entry-slot' + (inGroup(p, group) ? '' : ' filtered')}
+            data-flip-id={p.id} inert={!inGroup(p, group)}>
+            <article className="entry" data-group={p.group}>
               <span className="serial">{number(i + 1)}</span>
               <Preview id={p.id} root={root} href={href} />
               <div className="entry-name">
-                {['facefit', 'airnote', 'ai-office', 'batmeori', 'goat', 'review', 'recommendations'].includes(p.id)
-                  ? <span className="project-tier core">{ko ? '핵심 구현' : 'Core'}</span>
-                  : ['jariso', 'market', 'districts', 'finance', 'electricity'].includes(p.id) &&
-                    <span className="project-tier planning">{ko ? '기획·분석 아카이브' : 'Planning & Analysis'}</span>}
+                <span className={`project-tier ${p.tier}`}>
+                  {p.tier === 'core' ? (ko ? '핵심 구현' : 'Core') : (ko ? '기획·분석 아카이브' : 'Archive')}
+                </span>
                 <h3>
                   <a
                     id={'work-' + p.id}
                     href={href('projects/' + p.id + '/', { from: 'projects', group })}
                   >
-                    {p.title[lang]}
-                    <Arrow />
+                    <span className="entry-title">{p.title[lang]} <Arrow /></span>
                   </a>
                 </h3>
                 <p>{p.teaser[lang]}</p>
@@ -437,7 +457,7 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
       Object.fromEntries(new URLSearchParams(localSearch ?? location.search)),
     )
     const anchor = document.getElementById(hash) ? hash : ''
-    if (anchor.startsWith('work-') && query.group && projectMap[anchor.slice(5)]?.group !== query.group)
+    if (anchor.startsWith('work-') && query.group && !inGroup(projectMap[anchor.slice(5)], query.group))
       delete query.group
     // Unpublished builds use explicit files, including on a running static preview
     // whose directory index may predate the newest project pages.
@@ -538,6 +558,7 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
     const link = event.currentTarget
     // Chromium prevents history.pushState from changing the path of a file URL.
     if (location.protocol === 'file:') {
+      if (!matchMedia(motionQuery).matches) return
       try {
         sessionStorage.setItem('portfolio-cover', JSON.stringify({
           ...box, to: link.href, screen: innerWidth, time: Date.now()
@@ -547,28 +568,28 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
     }
     event.preventDefault()
     const url = link.href
-    runCurtain(() => {
-      try {
-        rootUrl.current = new URL(initialRoot, location.href).href
-        // A stale section fragment would scroll the restored page past the focused cover.
-        history.replaceState(
-          { ...history.state, portfolioPage: 'home', focus: link.id, scrollY: window.scrollY },
-          '',
-          location.pathname + location.search,
-        )
-        history.pushState({ portfolioPage: 'workshop' }, '', url)
-      } catch {
-        location.assign(url)
-        return
-      }
-      setFlight(matchMedia(motionQuery).matches ? box : null)
-      setPage('workshop')
-      window.scrollTo(0, 0)
-    }, true)
+    try {
+      rootUrl.current = new URL(initialRoot, location.href).href
+      // A stale section fragment would scroll the restored page past the focused cover.
+      history.replaceState(
+        { ...history.state, portfolioPage: 'home', focus: link.id, scrollY: window.scrollY },
+        '',
+        location.pathname + location.search,
+      )
+      history.pushState({ portfolioPage: 'workshop' }, '', url)
+    } catch {
+      location.assign(url)
+      return
+    }
+    window.scrollTo(0, 0)
+    setState({ ...state, ready: true, query: { from: 'archive' }, anchor: '' })
+    setFlight(matchMedia(motionQuery).matches ? box : null)
+    setPage('workshop')
   }
   const props = { lang, root, href, query, update, ready }
   return (
     <>
+      <div id="top" aria-hidden="true" />
       <a className="skip" href="#main">
         {lang === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}
       </a>
@@ -611,7 +632,6 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
       </main>
       <Footer {...{ lang, href, page }} />
       <Pointer page={page} />
-      <div className="route-curtain" aria-hidden="true" hidden><i /><i /></div>
     </>
   )
 }

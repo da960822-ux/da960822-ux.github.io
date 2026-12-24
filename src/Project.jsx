@@ -51,6 +51,9 @@ const brandVisualDescriptions = {
   },
 }
 
+const creatorRepo = 'https://github.com/gjaischool43/BEAUTIQ'
+const creatorService = 'https://beautiq-1-sgzp.onrender.com/'
+
 function Back({ lang, href, query, project: { id } }) {
   const { from, group, module, scenario, skill, origin, via } = query
   const destinations = {
@@ -85,6 +88,8 @@ export default function Project(props) {
   const next = data.projects[(pos + 1) % data.projects.length]
   const brandVisual = brandVisualDescriptions[p.id]
   const isCase = !!brandVisual
+  const isCreator = p.id === 'creator-insights'
+  const renderLabel = ko ? '배포 서비스 (Render)' : 'Live Service (Render)'
   const hasProof = !isCase && p.evidenceLinks.length > 0
   const film = films[p.id]
   const primary = p.id === 'goat' ? 1 : p.id === 'airnote' ? 2 : 0
@@ -117,6 +122,12 @@ export default function Project(props) {
             <dt>{ko ? '서비스' : 'Service'}</dt>
             <dd><a className="ink-link" href="https://facefit-yeonseok.verdantfoxglove64.chatgpt.site/" target="_blank" rel="noopener noreferrer">{ko ? '배포 서비스 보기' : 'Open live service'}</a></dd>
           </>}
+          {isCreator && <>
+            <dt>{ko ? '코드' : 'Code'}</dt>
+            <dd><External lang={lang} url={creatorRepo}>GitHub</External></dd>
+            <dt>{ko ? '서비스' : 'Service'}</dt>
+            <dd><External lang={lang} url={creatorService}>{renderLabel}</External></dd>
+          </>}
           {hasProof && <>
             <dt>{ko ? '근거' : 'Source'}</dt>
             <dd><External lang={lang} url={p.evidenceLinks[primary]}>{sources[p.id][primary][ko ? 0 : 1]}</External></dd>
@@ -129,7 +140,15 @@ export default function Project(props) {
           <figure className="brand-visual">
             <img src={`${root}art/brand/${p.id === 'creator-insights' ? '' : 'syntrix-'}${p.id}.svg`} width={800} height={500}
               alt={brandVisual[lang]} decoding="async" />
-            <figcaption>{p.id === 'creator-insights' ? (ko ? '뷰티 리뷰·크리에이터 협업 지표 설계' : 'Beauty Review & Creator Fit Taxonomy Overview') : (ko ? 'Syntrix Corp. 실무 프로젝트 개념도' : 'Syntrix Corp. project illustration')}{p.id === 'creator-insights' && <span className="brand-links"><External lang={lang} url="https://github.com/gjaischool43/BEAUTIQ">GitHub</External><External lang={lang} url="https://beautiq-1-sgzp.onrender.com/">Live Service (Render)</External></span>}</figcaption>
+            <figcaption>
+              {isCreator
+                ? (ko ? '뷰티 리뷰·크리에이터 협업 지표 설계' : 'Beauty Review & Creator Fit Taxonomy Overview')
+                : (ko ? 'Syntrix Corp. 실무 프로젝트 개념도' : 'Syntrix Corp. project illustration')}
+              {isCreator && <span className="brand-links">
+                <External lang={lang} url={creatorRepo}>GitHub</External>
+                <External lang={lang} url={creatorService}>{renderLabel}</External>
+              </span>}
+            </figcaption>
           </figure>
           <div className="demo-space">
             <CaseDemo {...{ id: p.id, lang, query, update, ready }} />

@@ -8,7 +8,7 @@
     {
       "year": "2026",
       "ko": "스마트인재개발원 표창장",
-      "en": "Institutional commendation"
+      "en": "Smart Human Resources Development Institute Commendation"
     }
   ],
   "certificates": [
@@ -18,11 +18,15 @@
     },
     {
       "ko": "재경관리사",
-      "en": "Accounting and finance certification",
-      "verifyOfficialName": true
+      "en": "Certified Corporate Accounting & Finance Manager (재경관리사)"
     }
   ],
   "courses": [
+    {
+      "period": "2025.06–12",
+      "ko": "인공지능사관학교 6기 · 데이터 분석반",
+      "en": "Gwangju AI Academy · Data analysis, cohort 6"
+    },
     {
       "period": "2025.11",
       "ko": "Google AI Essentials",
@@ -31,8 +35,7 @@
     {
       "period": "2026.04",
       "ko": "Google AI 수료증",
-      "en": "Google AI course",
-      "verifyOfficialName": true
+      "en": "Google AI Essentials Certificate"
     },
     {
       "period": "2026.08",

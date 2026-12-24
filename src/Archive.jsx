@@ -6,15 +6,21 @@ import './archive.css'
 function Name({ lang }) {
   return (
     <h1 id="ar-title" className="ar-name" lang={lang} tabIndex={-1}>
-      <span>{lang === 'ko' ? '정연석' : 'Yeonseok Jeong'}</span>
-      <svg aria-hidden="true" viewBox="0 0 588 222" fill="currentColor" fillRule="evenodd">
-        {lang === 'en' ? <text x="0" y="85" fontSize="72" fontWeight="700">Yeonseok</text> : <>
-        <path d="M8 6H129V38H151V3H196V122H151V75H122V44H97Q104 70 138 87L116 120Q82 109 69 88Q54 114 21 130L0 92Q38 72 40 44H8Z M107 124C170 124 199 137 199 171C199 206 166 222 107 222S16 207 16 173C16 139 49 124 107 124ZM108 159C82 159 69 163 69 172S82 184 108 184S148 181 148 171S134 159 108 159Z" />
-        <path d="M267 1Q301 1 318 20H347V3H392V159H347V108H318Q299 128 267 128C225 128 203 103 203 65C203 27 225 1 267 1ZM267 40C243 40 243 87 267 87S291 40 267 40ZM329 57V71H347V57Z M219 135H265V174H394V217H219Z" />
-        <path d="M439 3H486V16Q486 66 530 88L509 127Q475 114 463 89Q449 114 415 129L393 89Q439 65 439 16Z M510 34H540V5H587V126H540V74H510ZM413 134H587V218H538V174H413Z" />
-        </>}
-        {lang === 'en' && <text x="0" y="175" fontSize="72" fontWeight="700">Jeong</text>}
-      </svg>
+      {lang === 'en' ? (
+        <>
+          <span className="ar-en-line">Yeonseok</span>{' '}
+          <span className="ar-en-line">Jeong</span>
+        </>
+      ) : (
+        <>
+          <span className="sr-only">정연석</span>
+          <svg aria-hidden="true" viewBox="0 0 588 222" fill="currentColor" fillRule="evenodd">
+            <path d="M8 6H129V38H151V3H196V122H151V75H122V44H97Q104 70 138 87L116 120Q82 109 69 88Q54 114 21 130L0 92Q38 72 40 44H8Z M107 124C170 124 199 137 199 171C199 206 166 222 107 222S16 207 16 173C16 139 49 124 107 124ZM108 159C82 159 69 163 69 172S82 184 108 184S148 181 148 171S134 159 108 159Z" />
+            <path d="M267 1Q301 1 318 20H347V3H392V159H347V108H318Q299 128 267 128C225 128 203 103 203 65C203 27 225 1 267 1ZM267 40C243 40 243 87 267 87S291 40 267 40ZM329 57V71H347V57Z M219 135H265V174H394V217H219Z" />
+            <path d="M439 3H486V16Q486 66 530 88L509 127Q475 114 463 89Q449 114 415 129L393 89Q439 65 439 16Z M510 34H540V5H587V126H540V74H510ZM413 134H587V218H538V174H413Z" />
+          </svg>
+        </>
+      )}
     </h1>
   )
 }
@@ -278,6 +284,35 @@ let introduced = false
 export default function Archive({ lang, href, openWorkshop }) {
   const archive = useRef(null)
   useGSAP(() => {
+    const stack = archive.current.querySelector('.ar-stack')
+    const media = gsap.matchMedia()
+    media.add(motionQuery + ' and (min-width: 960px) and (hover: hover) and (pointer: fine)', () => {
+      const layers = [
+        ...[...stack.querySelectorAll('.ar-cover')].map((cover, index) => [cover, 6 - index * 1.4]),
+        [stack.querySelector('.ar-floor'), -5],
+      ].map(([node, depth]) => ({
+        depth,
+        x: gsap.quickTo(node, 'x', { duration: .34, ease: 'power3.out' }),
+        y: gsap.quickTo(node, 'y', { duration: .34, ease: 'power3.out' }),
+      }))
+      const move = (event) => {
+        if (event.pointerType !== 'mouse') return
+        const { left, top, width, height } = stack.getBoundingClientRect()
+        const clamp = gsap.utils.clamp(-1, 1)
+        const x = clamp((event.clientX - left) / width * 2 - 1)
+        const y = clamp((event.clientY - top) / height * 2 - 1)
+        layers.forEach((layer) => { layer.x(x * layer.depth); layer.y(y * layer.depth * .55) })
+      }
+      const reset = () => layers.forEach(({ x, y }) => { x(0); y(0) })
+      const abort = new AbortController()
+      const options = { passive: true, signal: abort.signal }
+      stack.addEventListener('pointermove', move, options)
+      stack.addEventListener('pointerleave', reset, options)
+      return () => abort.abort()
+    }, archive)
+    return () => media.revert()
+  }, { scope: archive })
+  useGSAP(() => {
     if (introduced || location.hash || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return
     introduced = true
     if (!matchMedia(motionQuery).matches || window.scrollY > 0) return
@@ -285,15 +320,15 @@ export default function Archive({ lang, href, openWorkshop }) {
     const stack = root.querySelector('.ar-stack')
     const width = stack.clientWidth
     const sheets = [...root.querySelectorAll('.ar-face')].reverse()
-    const stamp = root.querySelectorAll('.ar-name path, .ar-name text')
+    const stamp = root.querySelectorAll('.ar-name path, .ar-name .ar-en-line')
     const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } })
-    // Register the three ink impressions and file the covers back to front.
+    // Register the name and file the covers back to front.
     timeline
       .from(stamp, {
         transformOrigin: '50% 100%', yPercent: 58, scaleY: 0.42, rotation: -9,
         duration: 0.58, stagger: 0.085, clearProps: 'transform,transformOrigin',
       }, 0)
-      .from(root.querySelector('.ar-name svg'), {
+      .from(root.querySelector('.ar-name'), {
         clipPath: 'inset(0 0 100% 0)', duration: .62, clearProps: 'clipPath',
       }, 0)
       .from(root.querySelectorAll('.ar-intro-reveal'), {
@@ -319,16 +354,23 @@ export default function Archive({ lang, href, openWorkshop }) {
   const ready = useRef(null)
   const consoleUrl = href('art/console.webp')
   useEffect(() => {
+    let active = true
+    ready.current = null
     const preload = () => {
       if (matchMedia(reduce).matches || navigator.connection?.saveData) return
       const image = new Image()
       image.fetchPriority = 'low'
       image.src = consoleUrl
-      ready.current = image
+      image.decode().then(() => {
+        if (active) ready.current = image
+      }).catch(() => { /* The workshop can still open with a simple fade. */ })
     }
     if (document.readyState === 'complete') preload()
     else window.addEventListener('load', preload, { once: true })
-    return () => window.removeEventListener('load', preload)
+    return () => {
+      active = false
+      window.removeEventListener('load', preload)
+    }
   }, [consoleUrl])
   function start(event) {
     if (
@@ -337,14 +379,12 @@ export default function Archive({ lang, href, openWorkshop }) {
       event.altKey ||
       event.ctrlKey ||
       event.shiftKey ||
-      event.metaKey ||
-      !ready.current?.naturalWidth ||
-      matchMedia(reduce).matches
+      event.metaKey
     )
       return
     const link = event.currentTarget
     const { left, top, width, bottom } = link.parentElement.getBoundingClientRect()
-    const full = matchMedia(large).matches && top >= -3 && bottom <= innerHeight + 20
+    const full = !!ready.current && matchMedia(large).matches && top >= -140 && bottom <= innerHeight + 180
     const shift = link.querySelector('.ar-face').getBoundingClientRect().top - link.getBoundingClientRect().top
     openWorkshop(event, { left, top, width, full, lang, shift })
   }
@@ -352,6 +392,11 @@ export default function Archive({ lang, href, openWorkshop }) {
     <section ref={archive} id="archive" className="wrap" aria-labelledby="ar-title">
       <div className="ar-bio">
         <Name lang={lang} />
+        <p className="ar-meta-strip">
+          {lang === 'ko'
+            ? 'Syntrix Corp. · Python · FastAPI · React · TypeScript · 수상 6건 · 원스토어 출시'
+            : 'Syntrix Corp. · Python · FastAPI · React · TypeScript · 6 Awards · 1 Shipped App'}
+        </p>
         <p className="ar-intro-reveal">
           {lang === 'ko' ? (
             <>
@@ -429,16 +474,13 @@ export function ArchiveTransition({ href, from, onDone }) {
         done()
         return
       }
-      stage.dataset.starting = ''
+      const full = from.full && matchMedia(large).matches && target.bottom <= innerHeight &&
+        Math.abs(target.height - (target.width * 510) / 1586) <= 3
+      stage.dataset.starting = full ? 'morph' : 'fade'
       startup.current = setTimeout(() => stage.removeAttribute('data-starting'), 1550)
       const timeline = gsap.timeline({ onComplete: done, defaults: { ease: 'power2.out' } })
-      if (
-        !from.full ||
-        !matchMedia(large).matches ||
-        target.bottom > innerHeight ||
-        Math.abs(target.height - (target.width * 510) / 1586) > 3
-      ) {
-        timeline.from(stage, { opacity: 0.65, duration: 0.18 })
+      if (!full) {
+        timeline.from(stage, { opacity: 0.55, duration: 0.24 })
       } else {
         const press = layer.current.querySelector('.ar-print')
         const frame = layer.current.querySelector('.ar-workshop .ar-face')
@@ -490,7 +532,7 @@ export function ArchiveTransition({ href, from, onDone }) {
         timeline.progress(1)
       }
       const options = { signal: abort.signal }
-      for (const name of ['pagehide', 'popstate', 'pointerdown', 'resize', 'scroll', 'beforeprint']) {
+      for (const name of ['pagehide', 'popstate', 'pointerdown', 'resize', 'wheel', 'touchmove', 'beforeprint']) {
         window.addEventListener(name, stop, options)
       }
       window.addEventListener('keydown', stop, options)

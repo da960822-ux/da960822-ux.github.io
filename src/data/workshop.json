@@ -13,8 +13,8 @@
         "en": "If a fix fails, how many more tries does it get?"
       },
       "body": {
-        "ko": "제가 구성한 랄프 루프에서는 재시도가 허용된 오류가 발생하면 AI가 수정안을 한 번 더 만듭니다. 같은 시험을 다시 진행하고, 또 실패하면 멈춥니다. 시험 조건을 유지해야 처음 실패한 지점을 수정안이 해결했는지 확인할 수 있습니다.",
-        "en": "In my Ralph loop, the AI gets one more attempt for eligible failures. It runs the same test again and stops if it fails a second time. Keeping the test conditions fixed shows whether the new fix addresses the original failure."
+        "ko": "제가 구성한 1회 제한 재시도 루프에서는 재시도가 허용된 오류가 발생하면 AI가 수정안을 한 번 더 만듭니다. 같은 시험을 다시 진행하고, 또 실패하면 멈춥니다. 시험 조건을 유지해야 처음 실패한 지점을 수정안이 해결했는지 확인할 수 있습니다.",
+        "en": "In my bounded 1-retry loop, the AI gets one more attempt for eligible failures. It runs the same test again and stops if it fails a second time. Keeping the test conditions fixed shows whether the new fix addresses the original failure."
       },
       "proof": {
         "ko": "실제 실패 사례를 줄여 별도 환경에서 재현했습니다. AI를 다시 호출한 뒤 같은 시험을 반복하는 과정까지 확인했습니다.",

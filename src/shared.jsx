@@ -11,19 +11,14 @@ export function projectName(id, lang) {
 }
 export function Mark() {
   return (
-    <svg
-      viewBox="0 0 94 40"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.25"
-      className="mark"
-      aria-hidden="true"
-    >
-      <g transform="rotate(-4 47 20)">
-        <ellipse cx="47" cy="20" rx="45" ry="17" />
-        <ellipse cx="55" cy="20" rx="37" ry="17" />
-        <ellipse cx="63" cy="20" rx="29" ry="17" />
+    <svg className="mark" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+      <rect width="48" height="48" rx="11" fill="#29330b" />
+      <g className="mark-corners" fill="none" stroke="#ecebe7" strokeOpacity=".36" strokeWidth="1.5">
+        <path d="M6 13V9a3 3 0 0 1 3-3h4m22 0h4a3 3 0 0 1 3 3v4m0 22v4a3 3 0 0 1-3 3h-4m-22 0H9a3 3 0 0 1-3-3v-4" />
       </g>
+      <path className="mark-signal" fill="none" stroke="#ecebe7" strokeWidth="5.2" strokeLinejoin="round"
+        d="m8.5 12 7.5 12 5-8c1.8-2.9 4-3.5 7-3.5H31M16 24v13.6M21.5 35h10.3a5.5 5.5 0 0 0 0-11h-2.6a5.75 5.75 0 0 1 0-11.5" />
+      <circle className="mark-node" cx="37" cy="12.5" r="3.25" fill="#ffb68a" />
     </svg>
   )
 }
@@ -41,11 +36,11 @@ export function Arrow({ up = false }) {
     </svg>
   )
 }
-export function External({ lang, url, children }) {
+export function External({ lang, url, children, magnetic }) {
   return (
-    <a className="ink-link" href={url} target="_blank" rel="noopener noreferrer">
-      {children}
-      <Arrow />
+    <a className="ink-link" href={url} target="_blank" rel="noopener noreferrer"
+      data-magnetic={magnetic ? '' : undefined}>
+      {magnetic ? <span className="external-label">{children} <Arrow /></span> : <>{children}<Arrow /></>}
       <span className="sr-only">{lang === 'ko' ? '새 탭에서 열기' : 'Opens in a new tab'}</span>
     </a>
   )
