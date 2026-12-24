@@ -324,10 +324,9 @@ a:is(:hover, :focus-visible) .arrow {
 }
 .bio-portrait {
   display: block;
-  align-self: center;
-  width: clamp(96px, 11vw, 144px);
-  max-width: 80%;
-  height: auto;
+  place-self: center;
+  width: auto;
+  height: clamp(144px, 13vw, 192px);
 }
 .bio p {
   font-size: clamp(1.55rem, 2.65vw, 2.75rem);
@@ -820,7 +819,8 @@ a:is(:hover, :focus-visible) .arrow {
     padding-block: 50px 0;
   }
   .bio-portrait {
-    width: 88px;
+    justify-self: start;
+    height: 128px;
   }
   .bio p {
     font-size: 1.36rem;

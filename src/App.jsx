@@ -139,10 +139,10 @@ function Questions({ lang, href }) {
       <div className="bio">
         <img
           className="bio-portrait"
-          src={href('art/brand/yeonseok-portrait.webp')}
-          alt={lang === 'ko' ? '정연석 캐릭터 초상화' : 'Illustrated portrait of Yeonseok Jeong'}
-          width="320"
-          height="320"
+          src={href('art/brand/yeonseok-full-body.webp')}
+          alt={lang === 'ko' ? '정연석 캐릭터 전신' : 'Full-body illustration of Yeonseok Jeong’s character'}
+          width="192"
+          height="384"
           loading="lazy"
           decoding="async"
         />
