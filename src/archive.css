@@ -341,8 +341,9 @@
 }
 :lang(en) .ar-workshop .ar-ink {
   font-family: 'Red Hat Display', sans-serif;
-  font-size: 6.2cqw;
-  top: 7%;
+  font-size: 4.9cqw;
+  top: 9.2%;
+  letter-spacing: -0.025em;
   transform: rotate(4deg) skewX(-5deg);
 }
 :lang(en) .ar-batmeori .ar-ink {

@@ -140,7 +140,7 @@ const covers = [
   {
     id: 'workshop',
     ko: '업무 자동화',
-    en: 'Work automation',
+    en: 'Workflow Automation',
     color: '#ff581e',
     box: [639, 407, 681, 389],
     path: 'M639 756L692 456Q698 405 733 408L1110 434Q1132 436 1144 420Q1152 411 1165 413L1272 422Q1305 424 1303 469Q1325 476 1317 510L1282 792Q1278 797 1262 795Z',
@@ -404,7 +404,7 @@ export default function Archive({ lang, href, openWorkshop }) {
               <br /> 자동화하는 도구를 만듭니다.
             </>
           ) : (
-            'I build tools to check product data and analyze AI recommendations.'
+            'I build automation tools for product data verification and AI recommendation analysis.'
           )}
         </p>
         <div className="ar-actions ar-intro-reveal">

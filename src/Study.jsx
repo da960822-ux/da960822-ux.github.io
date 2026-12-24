@@ -54,7 +54,7 @@ function Contract({ t, office }) {
 function Pipeline({ t, ready }) {
   const [branch, setBranch] = useState(0)
   const rows = [
-    [t('테이크아웃 중심', 'Takeaway'), t('무화과 라떼', 'Fig latte'), t('컵 하나로 제공해 들고 가기 쉽습니다.', 'A single cup is easy to carry.')],
+    [t('테이크아웃 중심', 'Takeout'), t('무화과 라떼', 'Fig latte'), t('컵 하나로 제공해 들고 가기 쉽습니다.', 'A single cup is easy to carry.')],
     [t('매장 이용 중심', 'Dine-in'), t('무화과 푸딩', 'Fig pudding'), t('접시에 담아 제철 재료를 보여 주기 좋습니다.', 'A plated dessert can showcase the seasonal ingredient.')],
   ]
   const [segment, recommendation, reason] = rows[branch]
@@ -184,13 +184,13 @@ export default function Study({ id, lang, ready }) {
       </Sheet>
     case 'market':
       return <Sheet
-        title={t('같은 대파라도 가격을 그대로 비교할 수 있을까요?', 'When can two spring onion prices be compared?')}
-        label={t('대파 가격표 · 가상 구매 제보', 'Spring onion prices · Fictional shopper reports')}
+        title={t('같은 대파라도 가격을 그대로 비교할 수 있을까요?', 'When can two scallion prices be compared?')}
+        label={t('대파 가격표 · 가상 구매 제보', 'Scallion prices · Fictional shopper reports')}
         copy={t('KAMIS 도소매 가격은 가격 흐름의 기준으로 삼고, 실제 구매 조건은 광주 지역 물가와 구매 제보에서 확인하도록 기획했습니다. 비교하려면 품목명과 함께 기준일, 판매 단위, 결제 조건을 맞춰야 합니다.', 'The design uses KAMIS wholesale and retail data for trends and local price data and shopper reports for purchase terms. Like-for-like comparisons require matching the product, date, unit and payment terms.')}
-        note={t('예시에서 B의 한 단은 중량을 알 수 없고 할인도 포함합니다. 절약액 계산은 보류하고, 오늘 필요하면 확인된 가격에서 살 수 있는 양을 보거나 같은 용도의 대체 품목을 살핍니다.', 'In the example, B has an unknown bunch weight and includes a discount. Leave the savings figure unset. If the shopper needs spring onions today, show what they can buy at the confirmed price or suggest a suitable substitute.')}>
+        note={t('예시에서 B의 한 단은 중량을 알 수 없고 할인도 포함합니다. 절약액 계산은 보류하고, 오늘 필요하면 확인된 가격에서 살 수 있는 양을 보거나 같은 용도의 대체 품목을 살핍니다.', 'In the example, B has an unknown bunch weight and includes a discount. Leave the savings figure unset. If the shopper needs scallions today, show what they can buy at the confirmed price or suggest a suitable substitute.')}>
         <StudyTable columns={[t('기준일·가격','Date and price'),t('결제 조건','Payment terms'),t('판정','Decision')]} rows={[
-          [t('A · 6월 1일 · 100g / 600원','A · 1 June · ₩600 / 100 g'),t('일반가','Regular price'),t('일반가 기준으로 표시','Show as the regular price')],
-          [t('B · 6월 1일 · 1단 / 2,000원','B · 1 June · ₩2,000 / bunch'),t('결제 혜택 포함','Includes payment discount'),t('중량·혜택 확인 전 비교 보류','Hold comparison until weight and discount are known')],
+          [t('A · 6월 1일 · 100g / 600원','A · June 1 · ₩600 / 100 g'),t('일반가','Regular price'),t('일반가 기준으로 표시','Show as the regular price')],
+          [t('B · 6월 1일 · 1단 / 2,000원','B · June 1 · ₩2,000 / bunch'),t('결제 혜택 포함','Includes payment discount'),t('중량·혜택 확인 전 비교 보류','Hold comparison until weight and discount are known')],
         ]} />
       </Sheet>
     case 'souldog':
@@ -201,7 +201,7 @@ export default function Study({ id, lang, ready }) {
         note={t('팀은 사용자에게 각 유형을 구체적으로 설명할 수 있는지도 함께 보고 8개를 택했습니다. 가장 가까운 유형 안에서도 어느 요인이 더 가까운지 비교할 수 있도록 요인별 거리 차이를 보여 줬습니다.', 'We chose eight in part to give users more specific profile descriptions. We showed the distance on each trait so users could compare which traits were closer within the nearest profile.')}>
         <Bars max={0.1} rows={[[t('2개','2 groups'),'0.0919'],['3','0.0706'],['5','0.0611'],[t('8 · 채택','8 · chosen'),'0.0489',true],['12','0.0411']]} />
         <div className="study-gap">
-          <strong>{t('진돗개 매칭 예시 · 유형 중심과의 차이', 'Jindo match · Distance from the profile centre')}</strong>
+          <strong>{t('진돗개 매칭 예시 · 유형 중심과의 차이', 'Jindo match · Distance from the profile center')}</strong>
           <Bars max={0.06} rows={[[t('개방성','Openness'),'0.011',true],[t('신경성','Neuroticism'),'0.058']]} />
           <small>{t('두 항목 중 개방성이 더 가깝습니다. 다섯 항목 중 기록에 차이가 남은 두 개만 표시했습니다.', 'Openness is the closer of the two. These are the two recorded gaps out of five traits.')}</small>
         </div>
@@ -210,10 +210,10 @@ export default function Study({ id, lang, ready }) {
       return <Sheet
         title={t('지역 이름이 같아도 집계 범위부터 확인합니다', 'Check the boundaries before joining by place name')}
         label={t('신촌·아현 상권 분석 · 집계 범위와 단위', 'Sinchon and Ahyeon · Boundaries and units')}
-        copy={t('행정동 매출과 자치구 인구는 다른 범위의 집계입니다. 장소 이름을 기준으로 자료를 결합하기 전에 행정동과 자치구를 구분했습니다. 같은 범위에서도 유동인구는 방문 규모, 상주인구는 거주 규모로 읽었습니다.', 'Neighbourhood sales and district population cover different areas. I checked the boundary behind each place name before combining data. Within a shared boundary, I read foot traffic as visits and resident counts as the size of the resident population.')}
-        note={t('발표자료 22쪽의 연령별 유동인구 수치가 프로젝트 원고에서는 카드 매출 금액으로 표시됐습니다. 단위를 확정할 수 없어 연령별 금액과 순위는 비교에서 뺐습니다. 위 원본 도표는 업종별 매출 합계의 근거입니다.', 'The age-group counts on page 22 of the presentation were labelled as card spending in the project write-up. With the unit unresolved, I excluded spending amounts and rankings by age. The original chart above shows total sales by industry.')}>
+        copy={t('행정동 매출과 자치구 인구는 다른 범위의 집계입니다. 장소 이름을 기준으로 자료를 결합하기 전에 행정동과 자치구를 구분했습니다. 같은 범위에서도 유동인구는 방문 규모, 상주인구는 거주 규모로 읽었습니다.', 'Neighborhood sales and district population cover different areas. I checked the boundary behind each place name before combining data. Within a shared boundary, I read foot traffic as visits and resident counts as the size of the resident population.')}
+        note={t('발표자료 22쪽의 연령별 유동인구 수치가 프로젝트 원고에서는 카드 매출 금액으로 표시됐습니다. 단위를 확정할 수 없어 연령별 금액과 순위는 비교에서 뺐습니다. 위 원본 도표는 업종별 매출 합계의 근거입니다.', 'The age-group counts on page 22 of the presentation were labeled as card spending in the project write-up. With the unit unresolved, I excluded spending amounts and rankings by age. The original chart above shows total sales by industry.')}>
         <dl className="study-units">{[
-          [t('공간','Geography'),t('행정동과 자치구','Neighbourhood and district'),t('같은 범위끼리 비교','Match boundaries')],
+          [t('공간','Geography'),t('행정동과 자치구','Neighborhood and district'),t('같은 범위끼리 비교','Match boundaries')],
           [t('매출','Sales'),t('업종별 매출액','Sales by industry'),t('금액','Currency')],
           [t('인구','Population'),t('시간대별 유동인구','Foot traffic by hour'),t('인원','People')],
           [t('연령','Age'),t('집계 단위 불일치','Conflicting units'),t('비교 제외','Excluded')],

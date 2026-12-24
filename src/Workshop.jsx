@@ -1,5 +1,6 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react'
+import React, { Fragment, useRef, useState } from 'react'
 import { gsap, useGSAP, motionQuery } from './motion.js'
+import { createWorkshopVfx, impact, boot, transmission } from './workshopVfx.js'
 import content from './data/workshop.json'
 import './workshop.css'
 
@@ -116,6 +117,8 @@ function CrtSignal({ active, choice }) {
 
 function Console({ url, active, choice, pulse, effect, lang }) {
   const chassis = useRef(null)
+  const canvas = useRef(null)
+  const vfx = useRef(null)
   const spin = useRef(null)
   const burst = useRef(null)
   const [wave, tint, dash] = waves[active][choice]
@@ -125,104 +128,138 @@ function Console({ url, active, choice, pulse, effect, lang }) {
     panel.style.setProperty('--ws-art', `url("${panel.querySelector('.ws-chassis').src}")`)
     const media = gsap.matchMedia()
     media.add(motionQuery, () => {
-      const reels = gsap.to('.ws-reel', { rotation: 360, duration: 4, repeat: -1, ease: 'none' })
+      const reels = gsap.to('.ws-reel', { rotation: 360, duration: 4, repeat: -1, ease: 'none', paused: true })
       spin.current = reels
       reels.timeScale(reelRates[panel.dataset.module])
+      const engine = createWorkshopVfx(canvas.current, panel, () => burst.current?.time())
+      vfx.current = engine
       const observer = new IntersectionObserver(([entry]) => {
         reels.paused(!entry.isIntersecting)
         burst.current?.paused(!entry.isIntersecting)
+        engine.visible(entry.isIntersecting)
         panel.toggleAttribute('data-paused', !entry.isIntersecting)
       })
       observer.observe(panel)
       return () => {
         observer.disconnect()
-        burst.current?.kill()
+        engine.destroy()
+        vfx.current = null
+        burst.current?.revert()
+        burst.current = null
         panel.removeAttribute('data-paused')
         spin.current = null
       }
     }, chassis)
     return () => media.revert()
   }, { scope: chassis, dependencies: [url], revertOnUpdate: true })
-  useEffect(() => {
+  useGSAP(() => {
     const reels = spin.current
     if (!reels) return
-    if (!pulse || active !== 'retry') {
-      reels.timeScale(reelRates[active])
-      return
-    }
-    // Leave a full revolution behind the playhead even on rapid repeat clicks.
-    reels.totalTime(reels.duration() + reels.time()).timeScale(-7.5)
+    const panel = chassis.current
+    reels.timeScale(reelRates[active])
+    if (!pulse) return
+    const muted = broadcasts[choice]?.badge === 'MUTED'
+    vfx.current.trigger(active, choice, muted)
     const change = gsap.timeline({ paused: reels.paused() })
-      .set(reels, { timeScale: 3.2 }, .28)
-      .to(reels, { timeScale: reelRates.retry, duration: .56, ease: 'power2.out' })
+      .to({}, { duration: 1.5 }, 0)
+      .fromTo(panel, { y: 3, scale: .994 }, {
+        y: 0, scale: 1, duration: .28, ease: 'elastic.out(1.1, 0.5)',
+      }, 0)
+    if (active === 'retry') {
+      // Leave a full revolution behind the playhead even on rapid repeat clicks.
+      reels.totalTime(reels.duration() + reels.time()).timeScale(-9.5)
+      change.set(reels, { timeScale: 3.8 }, .32)
+        .to(reels, { timeScale: reelRates.retry, duration: .56, ease: 'elastic.out(1, .55)' })
+    } else if (active === 'structure') {
+      const diagram = panel.querySelector('.ws-crt-diagram')
+      change.set(diagram, { x: -5, filter: 'drop-shadow(5px 0 #ff305c) drop-shadow(-5px 0 #00dfff)' }, .24)
+        .set(diagram, { x: 4 }, .24 + 1 / 60)
+        .set(diagram, { x: -2 }, .24 + 2 / 60)
+        .set(diagram, { clearProps: 'transform,filter' }, .24 + 3 / 60)
+    } else if (active === 'telegram') {
+      change.from('.ws-tg-toast', {
+        opacity: 0, scale: .42, duration: .53, ease: 'elastic.out(1.1, .52)',
+      }, muted ? .22 : transmission)
+    } else if (active === 'skills') {
+      change.set('.ws-slot', { filter: 'drop-shadow(0 1.15cqw .6cqw #160b07ba)' }, 0)
+        .to('.ws-slot', { yPercent: -38, scale: 1.06, duration: .14, ease: 'power3.out' }, 0)
+        .to('.ws-slot', { yPercent: 0, scale: 1, duration: .09, ease: 'power3.in' }, impact - .09)
+        .set('.ws-slot', { clearProps: 'filter' }, impact)
+        .to('.ws-slot', { yPercent: -4, duration: .045, ease: 'power2.out' }, impact)
+        .to('.ws-slot', { yPercent: 0, duration: .1, ease: 'bounce.out' }, impact + .045)
+        .from('.ws-checklist b', { opacity: 0, duration: .1 }, boot)
+        .from('.ws-checklist span', { opacity: 0, yPercent: -28, stagger: .11, duration: .14 }, boot + .09)
+    }
     burst.current = change
     return () => {
-      change.kill()
       burst.current = null
     }
-  }, [active, pulse])
+  }, { scope: chassis, dependencies: [active, choice, pulse, url], revertOnUpdate: true })
 
   return (
-    <div
-      ref={chassis}
-      className="ws-console"
-      data-console=""
-      data-console-stage=""
-      data-module={active}
-      data-interacted={pulse > 0 ? '' : undefined}
-      aria-hidden="true"
-    >
-      <img
-        className="ws-chassis"
-        src={url}
-        width="1586"
-        height="992"
-        alt=""
-        fetchPriority="high"
-        draggable="false"
-      />
-      <span className="ws-anchor ws-anchor--reel" data-console-anchor="reel" />
-      <span className="ws-anchor ws-anchor--monitor" data-console-anchor="monitor" />
-      <div className="ws-crt" key={`crt-${pulse}-${choice}`} data-state={choice}>
-        <div className="ws-crt-reflection" />
-        <svg className="ws-scope" viewBox="0 0 240 42" preserveAspectRatio="none" fill="none"
-          stroke="currentColor" style={{ '--ws-phosphor': tint }}>
-          <path d="M0 21H240M60 4V38M120 4V38M180 4V38" opacity=".24" />
-          <g className="ws-trace" strokeWidth="2" strokeLinejoin="round" strokeDasharray={dash}>
-            {[0, 120, 240].map((x) => (
-              <path key={x} transform={`translate(${x} 0)`}
-                d={wave} />
-            ))}
-          </g>
-        </svg>
-        <div className="ws-crt-diagram" data-effect={effect} lang="en">
-          <CrtSignal active={active} choice={choice} />
+    <div className="ws-stage">
+      <div
+        ref={chassis}
+        className="ws-console"
+        data-console=""
+        data-console-stage=""
+        data-module={active}
+        data-interacted={pulse > 0 ? '' : undefined}
+        aria-hidden="true"
+      >
+        <div className="ws-housing">
+          <img
+            className="ws-chassis"
+            src={url}
+            width="1586"
+            height="992"
+            alt=""
+            fetchPriority="high"
+            draggable="false"
+          />
         </div>
-        {active === 'structure' && <i className="ws-laser" />}
-      </div>
-      <div className="ws-receiver" data-state={active === 'telegram' ? choice : 'idle'}>
-        <span className="ws-receiver-glyph" key={active === 'telegram' ? pulse : 'idle'}>
-          <i />
-          <i />
-          <i />
-        </span>
-      </div>
-      {active === 'telegram' && <Fragment key={`tx-${pulse}-${choice}`}>
-        <i className="ws-ping-ring" /><i className="ws-ping-ring" />
-        <div className="ws-tg-toast" data-badge={broadcasts[choice].badge}>
-          <b>✈️ Telegram Bot</b><strong>{broadcasts[choice].badge}</strong>
-          <span>{broadcasts[choice][lang]}</span>
+        <span className="ws-anchor ws-anchor--reel" data-console-anchor="reel" />
+        <span className="ws-anchor ws-anchor--monitor" data-console-anchor="monitor" />
+        <div className="ws-crt" key={`crt-${pulse}-${choice}`} data-state={choice}>
+          <div className="ws-crt-reflection" />
+          <svg className="ws-scope" viewBox="0 0 240 42" preserveAspectRatio="none" fill="none"
+            stroke="currentColor" style={{ '--ws-phosphor': tint }}>
+            <path d="M0 21H240M60 4V38M120 4V38M180 4V38" opacity=".24" />
+            <g className="ws-trace" strokeWidth="2" strokeLinejoin="round" strokeDasharray={dash}>
+              {[0, 120, 240].map((x) => (
+                <path key={x} transform={`translate(${x} 0)`}
+                  d={wave} />
+              ))}
+            </g>
+          </svg>
+          <div className="ws-crt-diagram" data-effect={effect} lang="en">
+            <CrtSignal active={active} choice={choice} />
+          </div>
         </div>
-      </Fragment>}
-      <div className="ws-reels">
-        <i className="ws-reel ws-reel--left" />
-        <i className="ws-reel ws-reel--right" />
+        <div className="ws-receiver" data-state={active === 'telegram' ? choice : 'idle'}>
+          <span className="ws-receiver-glyph" key={active === 'telegram' ? pulse : 'idle'}>
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+        {active === 'telegram' && (
+          <div className="ws-tg-toast" key={`tx-${pulse}-${choice}`} data-badge={broadcasts[choice].badge}>
+            <b>✈️ Telegram Bot</b><strong>{broadcasts[choice].badge}</strong>
+            <span>{broadcasts[choice][lang]}</span>
+          </div>
+        )}
+        <div className="ws-reels">
+          <i className="ws-reel ws-reel--left" />
+          <i className="ws-reel ws-reel--right" />
+        </div>
+        {active === 'skills' && (
+          <span className="ws-socket" data-slot={choice} key={`dock-${pulse}-${choice}`}>
+            <span className="ws-slot" />
+          </span>
+        )}
       </div>
-      {active === 'retry' && <i className="ws-bay-glow ws-bay-glow--reels" key={`rewind-${pulse}`} />}
-      {active === 'skills' && <Fragment key={`dock-${pulse}-${choice}`}>
-        <i className="ws-bay-glow ws-bay-glow--slots" />
-        <span className="ws-slot" data-slot={choice} />
-      </Fragment>}
+      <canvas className="ws-vfx-canvas" ref={canvas} aria-hidden="true" />
     </div>
   )
 }

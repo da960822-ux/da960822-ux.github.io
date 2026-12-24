@@ -13,7 +13,7 @@ const studies = [
     rule: ['현재 녹화에 속한 빈 값이 아닌 조각만 채택합니다. 조회가 지정된 일시 오류로 실패하면 대기 후 다시 조회합니다.', 'The recorder accepts only nonempty chunks from the current session. The poller waits and retries on the listed temporary errors.'],
     outcome: ['이전 답변의 조각은 버립니다. 일시 오류가 연속되면 최초 요청에 이어 세 번까지 더 시도합니다. 정상 대기 응답을 받으면 횟수를 초기화합니다.', 'Discard stale chunks. Allow three extra attempts per run of temporary failures. A valid pending response resets the counter.'],
     scope: ['팀 프로젝트 · PL·프론트엔드 (최우수상) — 제품 흐름과 화면 상태를 설계하고, React 녹화 화면과 분석 API 연동을 구현했습니다.',
-      'Team project · PL & Frontend (Excellence Award) — Designed the product flow and built the React recording UI and analysis API integration.'],
+      'Team project · Tech Lead & Frontend (Excellence Award) — Designed the product flow and built the React recording UI and analysis API integration.'],
     sources: [[0, '녹화 세션 처리', 'Recording session handling'], [1, '조회와 재시도', 'Polling and retries']],
   },
   {

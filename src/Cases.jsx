@@ -15,7 +15,7 @@ const words = {
     'Select “Explicit zero” to try the example with missing change history.',
   ],
   reset: ['처음부터 다시 보기', 'Reset example'],
-  hold: ['보류', 'Defer'],
+  hold: ['보류', 'Hold'],
   correct: ['정정 · 확인 완료', 'Corrected · verified'],
   keep: ['유지', 'Keep'],
   verify: ['정정 · 확인 필요', 'Corrected · needs verification'],

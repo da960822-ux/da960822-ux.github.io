@@ -46,7 +46,7 @@ function FarmStudy({ ko, summary, limit, children }) {
           ] : [
             ['Missing or unclear details', 'Flag the gap so the farmer can fill it in or explain it in the field.'],
             ['Farmer confirms the instruction', 'Deliver the checked quantities and sequence in Vietnamese and Nepali.'],
-            ['A sent instruction changes', 'Update both translations. Keep the earlier acknowledgement on its revision and request a new one.'],
+            ['A sent instruction changes', 'Update both translations. Keep the earlier acknowledgment on its revision and request a new one.'],
           ]} />
           <a className="ink-link" href="#farm-history">{ko ? '수량이 바뀐 예시 보기' : 'See a sample revision'} ↓</a>
         </div>
@@ -62,11 +62,11 @@ function FarmStudy({ ko, summary, limit, children }) {
             <dt>{ko ? '9단계 통합 시험' : 'Nine-step integration test'}</dt>
             <dd>{ko
               ? '팀은 합성 음성과 실제 AI 서비스·데이터베이스를 연결해 통합 시험 9단계를 모두 통과했습니다. 변경 지시가 두 언어에 반영되고, 이전 확인 기록은 앞선 지시에 남는지 확인했습니다.'
-              : 'The team passed nine workflow steps using synthetic speech, a live AI service and a database. The test checked that revisions reached both translations and acknowledgements stayed attached to the earlier instruction.'}</dd>
+              : 'The team passed nine workflow steps using synthetic speech, a live AI service and a database. The test checked that revisions reached both translations and acknowledgments stayed attached to the earlier instruction.'}</dd>
             <dt>{ko ? '사투리 음성 인식 시험 · 12/14' : 'Dialect recognition · 12/14'}</dt>
             <dd>{ko
               ? '평가에서 14회 중 12회가 통과했습니다. 나머지 두 번은 ‘캐서’를 ‘해서’로 인식해 수확 단계가 빠졌습니다. 번역 전 농장주가 원음과 작업 목록을 대조하는 단계가 필요한 이유를 확인했습니다.'
-              : 'Twelve of 14 trials passed. In both failures, the system heard “캐서” (harvest) as “해서” (do), dropping the harvest step. This showed why the farmer needs to check the task list against the recording before translation.'}</dd>
+              : 'Twelve of 14 trials passed. In both failures, the system misheard “kaeseo” (캐서, “harvest”) as “haeseo” (해서, “do”), dropping the harvest step. This showed why the farmer needs to check the task list against the recording before translation.'}</dd>
           </dl>
           <p className="film-limit">{limit}</p>
         </div>
@@ -173,7 +173,7 @@ function InterviewStudy({ ko, summary, limit }) {
         <div>
           <p>{ko
             ? 'PL·프론트엔드로서 답변마다 녹화 세션을 분리해 늦게 도착한 이전 답변의 조각이 새 영상에 섞이는 것을 막았습니다. 팀의 분석 API를 연결해 화면에서 분석 대기, 완료, 조회 실패를 구분했습니다.'
-            : 'As PL and frontend developer, I isolated each answer’s recording session so late chunks from the previous answer couldn’t enter the new video. I integrated the team’s analysis API so the UI could distinguish pending analysis, a ready result and a failed status check.'}</p>
+            : 'As Tech Lead and frontend engineer, I isolated each answer’s recording session so late chunks from the previous answer couldn’t enter the new video. I integrated the team’s analysis API so the UI could distinguish pending analysis, a ready result and a failed status check.'}</p>
           <p className="film-limit">{limit}</p>
         </div>
       </section>

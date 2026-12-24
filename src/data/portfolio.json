@@ -8,7 +8,7 @@
     },
     "description": {
       "ko": "상품 검수와 AI 추천 분석을 자동화하는 도구를 만듭니다.",
-      "en": "I build tools for product data checks and AI recommendation analysis."
+      "en": "I build automation tools for product data verification and AI recommendation analysis."
     },
     "github": "https://github.com/da960822-ux",
     "header": {
@@ -131,7 +131,7 @@
       "period": "2026",
       "title": {
         "ko": "AI 추천 비교 도구",
-        "en": "Comparing AI product recommendations"
+        "en": "AI Recommendation Analytics Tool"
       },
       "role": {
         "ko": "기획·구현 · GEO 수집·추천 분석",
@@ -151,7 +151,7 @@
       },
       "finding": {
         "ko": "비로그인 시운전에서 같은 질문에 대한 답변을 비교했습니다. 한 사례에서는 모든 답변에 같은 브랜드가 추천됐지만 회차마다 모델 조합이 달랐습니다.",
-        "en": "In one signed-out pilot comparison, every response recommended the same brand. The mix of models varied across rounds."
+        "en": "In an unauthenticated pilot run, every response recommended the same brand, while the mix of models shifted across runs."
       },
       "evidenceLinks": [],
       "decision": {
@@ -186,15 +186,15 @@
       },
       "role": {
         "ko": "PL · 프론트엔드",
-        "en": "PL · Frontend"
+        "en": "Tech Lead · Frontend"
       },
       "status": {
         "ko": "핵심프로젝트 최우수상 · 웹 배포",
-        "en": "Smart Human Resources Development Institute · Core project · Excellence Award · Live Web App"
+        "en": "SMHRD Capstone Project · Excellence Award · Live Web App"
       },
       "summary": {
         "ko": "PL·프론트엔드로서 질문, 답변 녹화, 피드백 확인으로 이어지는 면접 연습 흐름을 설계했습니다. React·TypeScript로 녹화 화면을 만들고 팀의 분석 API를 연결해 답변 영상과 피드백을 함께 볼 수 있게 했습니다.",
-        "en": "As PL and frontend developer, I designed the practice flow from interview questions to recorded answers and feedback. I built the recording UI in React and TypeScript and integrated the team’s analysis API so candidates could review each answer alongside its feedback."
+        "en": "As Tech Lead and frontend engineer, I designed the practice flow from interview questions to recorded answers and feedback. I built the recording UI in React and TypeScript and integrated the team’s analysis API so candidates could review each answer alongside its feedback."
       },
       "finding": {
         "ko": "녹화부터 분석 대기, 재시도까지 화면 상태를 팀의 분석 API와 연결했습니다.",
@@ -240,7 +240,7 @@
       },
       "status": {
         "ko": "실전프로젝트 최우수상",
-        "en": "Smart Human Resources Development Institute · Practical project · Excellence Award"
+        "en": "SMHRD Applied Project · Excellence Award"
       },
       "summary": {
         "ko": "PM으로서 발표 흐름을 설계하고 MediaPipe 기반 제스처 엔진을 구현했습니다. 발표자의 손이 다시 보이면 그리던 획을 이을지 새로 시작할지 판단합니다.",
@@ -248,7 +248,7 @@
       },
       "finding": {
         "ko": "두 조건에 따라 획을 잇거나 새로 시작하도록 했습니다. PM으로서 팀의 발표 시연 순서와 기능을 합칠 때의 기준도 정했습니다.",
-        "en": "I used the length of the gap and the hand’s return position to decide whether to resume a stroke."
+        "en": "I used gap duration and return position to decide whether to reconnect a stroke. As PM, I also defined the demo flow and feature-integration criteria."
       },
       "evidenceLinks": [
         "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/js/gesture/advancedGestureEngine.js",
@@ -287,11 +287,11 @@
       },
       "role": {
         "ko": "PL · 기획·AI 엔지니어링·통합",
-        "en": "PL · Planning, AI Engineering & Integration"
+        "en": "Project Lead · Product, AI Engineering & Integration"
       },
       "status": {
         "ko": "AI 솔버톤 최우수상",
-        "en": "AI solverthon · Excellence Award"
+        "en": "AI Solverthon · Excellence Award"
       },
       "summary": {
         "ko": "농작업 지시에서 순서와 수량, 장소를 뽑아내고 농장주가 확인한 내용만 베트남어와 네팔어로 전달하도록 AI 처리 기준을 설계했습니다.",
@@ -339,7 +339,7 @@
       },
       "role": {
         "ko": "PL · 데이터 분석·지표 설계",
-        "en": "PL · Data Analytics & Metric Design"
+        "en": "Project Lead · Data Analytics & Metric Design"
       },
       "status": {
         "ko": "기업 의뢰 팀 프로젝트 · Render 배포",
@@ -355,7 +355,7 @@
       },
       "finding": {
         "ko": "PL로서 뷰티 리뷰 12만 건의 감성 분석과 제품·크리에이터 지표 설계를 이끌었습니다. 팀 평가에서 KcELECTRA의 오일 미스트 부정 분류 정밀도는 0.4375에서 0.8047로, XGBoost의 AUROC는 0.667에서 0.80–0.87로 개선됐습니다. 서비스는 Render에 배포했습니다.",
-        "en": "As PL, I led sentiment analysis of 120,000 beauty reviews and designed the product and creator metrics. In the team evaluation, KcELECTRA’s precision for negative oil mist reviews rose from 0.4375 to 0.8047, and XGBoost AUROC rose from 0.667 to 0.80–0.87. The service was deployed on Render."
+        "en": "As Project Lead, I led sentiment analysis of 120,000 beauty reviews and designed the product and creator metrics. In the team evaluation, KcELECTRA’s precision for negative oil mist reviews rose from 0.4375 to 0.8047, and XGBoost AUROC rose from 0.667 to 0.80–0.87. We deployed the full-stack service on Render."
       },
       "evidenceLinks": [],
       "decision": {
@@ -509,7 +509,7 @@
       "evidenceLinks": [],
       "decision": {
         "ko": "같은 트렌드라도 테이크아웃 매장과 매장 이용 중심 카페에는 다른 메뉴가 맞을 수 있습니다. 추천 전에 매장 유형을 전략에 반영하고, 보고서에는 그 조건이 선정 이유에 드러나도록 요구사항을 정했습니다.",
-        "en": "The same trend can call for different menu items at takeaway and dine-in cafés. I specified that café type should guide the strategy before recommendation and that the report should explain how it shaped the choice."
+        "en": "The same trend can call for different menu items at takeout and dine-in cafés. I specified that café type should guide the strategy before recommendation and that the report should explain how it shaped the choice."
       },
       "limit": {
         "ko": "공개 예시는 같은 트렌드에서 매장 유형에 따라 추천 메뉴와 보고서의 선정 이유가 어떻게 달라지는지 보여 줍니다. 프로젝트 범위는 추천과 보고서 출력까지였습니다.",
@@ -535,15 +535,15 @@
       "period": "2025.11",
       "title": {
         "ko": "김사복팀 · 5·18 인물 매칭",
-        "en": "Exploring the May 18 Gwangju Democratic Uprising"
+        "en": "May 18 Historical Figure Matcher"
       },
       "role": {
         "ko": "PM·역사 고증·매칭 방식·사업 모델 설계",
-        "en": "PM, historical research and matching design"
+        "en": "PM · Historical Research & Matching Design"
       },
       "status": {
         "ko": "캠프 해커톤 대상",
-        "en": "Camp hackathon · grand prize"
+        "en": "Bootcamp Hackathon · Grand Prize"
       },
       "summary": {
         "ko": "성향 질문에 답하면 12가지 특성을 바탕으로 5·18 실존 인물 67명과 비교하고, 해당 인물의 기록을 읽을 수 있도록 기획했습니다.",
@@ -560,7 +560,7 @@
       },
       "limit": {
         "ko": "유사도는 읽어 볼 기록을 찾는 데만 사용합니다.",
-        "en": "The comparison helps visitors explore an archive. It is not a judgement of a historical figure."
+        "en": "The comparison helps visitors explore an archive. It is not a judgment of a historical figure."
       },
       "teaser": {
         "ko": "성향 질문에서 5·18 인물의 기록까지",
@@ -586,11 +586,11 @@
       },
       "role": {
         "ko": "팀장·전처리·군집 분석·캐릭터 프롬프트",
-        "en": "Team lead, preprocessing, clustering and prompts"
+        "en": "Team Lead · Preprocessing, Clustering & Prompts"
       },
       "status": {
         "ko": "데이터 해커톤 반 1등",
-        "en": "Class winner"
+        "en": "Data Hackathon · 1st Place (Track)"
       },
       "summary": {
         "ko": "약 101만 건의 원본 성격 검사 응답을 전처리하고 문항의 일관성을 확인했습니다. 다섯 요인 점수로 KMeans 군집 수를 비교했습니다.",
@@ -633,7 +633,7 @@
       },
       "role": {
         "ko": "PM·접근성·음성 대화와 프롬프트 설계",
-        "en": "PM, accessibility, voice interaction and prompts"
+        "en": "PM · Accessibility, Voice UX & Prompts"
       },
       "status": {
         "ko": "이스트소프트 혁신상",
@@ -680,11 +680,11 @@
       },
       "role": {
         "ko": "가격 자료 연결 기준·추천 조건 설계",
-        "en": "Price matching and recommendation design"
+        "en": "Product Design · Price Matching & Recommendation Rules"
       },
       "status": {
         "ko": "공공데이터 경진대회 예선 통과",
-        "en": "Passed the preliminary round"
+        "en": "Public Data Competition · Preliminary Finalist"
       },
       "summary": {
         "ko": "전통시장에서 장을 볼 때 품목별 가격 추이와 대체할 수 있는 품목을 함께 비교하는 서비스를 기획했습니다.",
@@ -723,15 +723,15 @@
       "period": "2025.09",
       "title": {
         "ko": "인구상권 데이터 분석",
-        "en": "Analyzing Seoul shopping districts"
+        "en": "Seoul Commercial District Analysis"
       },
       "role": {
         "ko": "공공자료 수집·결합·지표 설계·군집화",
-        "en": "Data integration, metrics and clustering"
+        "en": "Solo Analyst · Data Integration, Metrics & Clustering"
       },
       "status": {
         "ko": "개인 분석",
-        "en": "Individual analysis"
+        "en": "Solo Analysis"
       },
       "summary": {
         "ko": "신촌과 아현의 상권을 비교하려고 공공자료를 모았습니다. 업종별 매출은 금액으로, 시간대별 유동인구는 인원으로 나눠 집계했습니다.",
@@ -756,7 +756,7 @@
       },
       "headline": {
         "ko": "신촌·아현의 업종별 매출과 유동인구를 비교하고, 단위가 어긋난 연령 자료는 순위에서 뺐습니다.",
-        "en": "I compared sales and foot traffic in two neighbourhoods and excluded age rankings with inconsistent units."
+        "en": "I compared sales and foot traffic in two neighborhoods and excluded age rankings with inconsistent units."
       }
     },
     {
@@ -774,11 +774,11 @@
       },
       "role": {
         "ko": "분기 자료 정제·Power BI 구축·보고서 작성",
-        "en": "Quarterly data preparation, Power BI and reporting"
+        "en": "Data Analyst · Quarterly Prep, Power BI & Reporting"
       },
       "status": {
         "ko": "팀 분석 보고서",
-        "en": "Team report"
+        "en": "Team Report"
       },
       "summary": {
         "ko": "분기 자료를 정리하고 Power BI에서 자산, 자본, 매출, 부채총계, 부채비율을 주요 지표로 선정했습니다. 위 그래프는 손익 변동을 따로 살펴본 팀 발표 자료입니다.",
@@ -817,15 +817,15 @@
       "period": "2025.07",
       "title": {
         "ko": "DACON 전력사용량 예측",
-        "en": "Explaining electricity demand forecasts"
+        "en": "DACON Electricity Demand Forecasting"
       },
       "role": {
         "ko": "팀 분석 검토·결과 해석·발표",
-        "en": "Review of the team’s analysis, interpretation and presentation"
+        "en": "Analysis Reviewer · Interpretation & Presentation"
       },
       "status": {
         "ko": "6인 팀 · 결과 발표",
-        "en": "Team of six"
+        "en": "6-Member Team · Results Presentation"
       },
       "summary": {
         "ko": "팀이 비교한 세 모델의 특성과 최종 모델을 선택한 이유를 정리해 발표했습니다.",
@@ -922,11 +922,11 @@
       "kind": "training",
       "title": {
         "ko": "인공지능사관학교 6기 · 데이터 분석반",
-        "en": "Gwangju AI Academy · Data analysis, cohort 6"
+        "en": "Gwangju AI Academy · Data Analytics Track (Cohort 6)"
       },
       "copy": {
-        "ko": "상권별 매출과 기업의 재무 자료를 분석했습니다. 해커톤에서는 카페 유형에 맞춰 메뉴와 제안 이유를 보고서로 정리하는 기능을 만들었습니다.",
-        "en": "I analyzed sales by district and corporate financial reports. At a hackathon I built a tool that explains menu suggestions for different types of cafés."
+        "ko": "상권별 매출과 기업의 재무 자료를 분석했습니다. 해커톤에서는 카페 유형별 4단계 메뉴 제안·보고서 흐름을 기획했습니다.",
+        "en": "I analyzed district sales and corporate financial reports. At a hackathon, I designed a four-stage menu recommendation and reporting workflow tailored by café type."
       },
       "projectIds": [
         "districts",
@@ -938,7 +938,7 @@
   ],
   "degree": {
     "ko": "조선대학교 경영학부 졸업",
-    "en": "Business Administration, Chosun University"
+    "en": "Bachelor’s in Business Administration, Chosun University"
   },
   "awards": [
     {
@@ -958,7 +958,7 @@
       "projectId": "facefit",
       "event": {
         "ko": "스마트인재개발원 핵심프로젝트",
-        "en": "Smart Human Resources Development Institute · Core project"
+        "en": "Smart Human Resources Development Institute · Capstone Project"
       },
       "award": {
         "ko": "최우수상",
@@ -970,7 +970,7 @@
       "projectId": "airnote",
       "event": {
         "ko": "스마트인재개발원 실전프로젝트",
-        "en": "Smart Human Resources Development Institute · Practical project"
+        "en": "Smart Human Resources Development Institute · Applied Project"
       },
       "award": {
         "ko": "최우수상",
@@ -982,11 +982,11 @@
       "projectId": "history-match",
       "event": {
         "ko": "인공지능사관학교 캠프 해커톤",
-        "en": "Gwangju AI Academy camp hackathon"
+        "en": "Gwangju AI Academy Bootcamp Hackathon"
       },
       "award": {
         "ko": "대상",
-        "en": "Grand prize"
+        "en": "Grand Prize"
       }
     },
     {
@@ -994,7 +994,7 @@
       "projectId": "dto",
       "event": {
         "ko": "인공지능사관학교 온라인 해커톤",
-        "en": "Gwangju AI Academy online hackathon"
+        "en": "Gwangju AI Academy Online Hackathon"
       },
       "award": {
         "ko": "최우수상",
@@ -1006,11 +1006,11 @@
       "projectId": "jariso",
       "event": {
         "ko": "인공지능사관학교 오프라인 해커톤",
-        "en": "Gwangju AI Academy offline hackathon"
+        "en": "Gwangju AI Academy Offline Hackathon"
       },
       "award": {
         "ko": "이스트소프트 혁신상(3등)",
-        "en": "ESTsoft Innovation Award, third place"
+        "en": "ESTsoft Innovation Award (3rd Place)"
       }
     }
   ],
