@@ -1,0 +1,378 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { number } from './shared.jsx'
+import screens from './data/screens.json'
+import films from './data/films.json'
+import Captions from './Captions.jsx'
+import './media.css'
+
+function time(seconds) {
+  return Math.floor(seconds / 60) + ':' + number(Math.floor(seconds % 60))
+}
+
+function intercept(event) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false
+  event.preventDefault()
+  return true
+}
+
+function Viewer({ images, index, lang, src, select, close }) {
+  const ko = lang === 'ko'
+  const dialog = useRef(null)
+  const scroller = useRef(null)
+  const [zoom, setZoom] = useState(false)
+  const image = images[index]
+  const zoomLabel = zoom ? (ko ? '화면 맞춤' : 'Fit') : ko ? '확대' : 'Zoom in'
+  useEffect(() => {
+    dialog.current.showModal()
+  }, [])
+  useEffect(() => {
+    const el = scroller.current
+    if (zoom) {
+      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+      el.scrollTop = image.width > image.height ? (el.scrollHeight - el.clientHeight) / 2 : 0
+    }
+  }, [zoom, image])
+
+  function move(step) {
+    setZoom(false)
+    select((index + step + images.length) % images.length)
+  }
+  function navigate(event) {
+    if (event.altKey || event.metaKey || event.ctrlKey || images.length < 2) return
+    if (zoom && event.target.classList.contains('viewer-scroll')) return
+    if (!['ArrowRight', 'ArrowLeft'].includes(event.key)) return
+    event.preventDefault()
+    move(event.key === 'ArrowRight' ? 1 : -1)
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      className="screen-viewer"
+      aria-label={ko ? '프로젝트 화면 크게 보기' : 'Project image viewer'}
+      onKeyDown={navigate}
+      onClose={close}
+    >
+      <div className="viewer-tools">
+        <p aria-live="polite" aria-atomic="true">
+          <span>
+            {number(index + 1)} / {number(images.length)}
+          </span>
+          {image.title[lang]}
+        </p>
+        <div>
+          {images.length > 1 && (
+            <>
+              <button onClick={() => move(-1)} aria-label={ko ? '이전 화면' : 'Previous image'}>
+                ←
+              </button>
+              <button onClick={() => move(1)} aria-label={ko ? '다음 화면' : 'Next image'}>
+                →
+              </button>
+            </>
+          )}
+          <button className="viewer-fit" onClick={() => setZoom(!zoom)}>
+            {zoomLabel}
+          </button>
+          <button onClick={() => dialog.current.close()} aria-label={ko ? '닫기' : 'Close'}>
+            ×
+          </button>
+        </div>
+      </div>
+      <div
+        key={index}
+        ref={scroller}
+        className={'viewer-scroll' + (zoom ? ' is-zoomed' : '')}
+        tabIndex={zoom ? 0 : -1}
+        role="region"
+        aria-label={ko ? '확대한 화면 탐색' : 'Pan image'}
+      >
+        <button
+          tabIndex={-1}
+          onClick={() => setZoom(!zoom)}
+          aria-label={zoomLabel}
+          style={{ '--native': image.width + 'px', '--ratio': image.width / image.height }}
+        >
+          <img alt={image[lang]} src={src(image.file)} draggable="false" />
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
+export default function Media({ id, lang, href, ready }) {
+  const ko = lang === 'ko'
+  const images = screens[id]
+  const film = films[id]
+  const [index, select] = useState(film ? -1 : 0)
+  const [open, setOpen] = useState(false)
+  const [chapter, setChapter] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const detail = film?.chapters.find((scene) => scene.at === (chapter ?? film.focusAt)) ?? film?.chapters[0]
+  const stage = useRef(null)
+  const video = useRef(null)
+  const trigger = useRef(null)
+  const image = images[index]
+  const src = (file) => href('art/media/' + id + '/' + file)
+  const movie = src('demo.mp4')
+  const poster = src('poster.webp')
+  const expand = ko ? '크게 보기' : 'Enlarge'
+  const demo = ko ? '시연 영상' : 'Video demo'
+  const spread = !film && images.length >= 3 && images.every((item) => item.width < item.height)
+
+  useEffect(() => {
+    // Metadata can fail before React attaches the error listener to the static player.
+    if (video.current?.error) setFailed(true)
+  }, [])
+
+  function enlarge(event, i) {
+    if (!window.HTMLDialogElement?.prototype.showModal || !intercept(event)) return
+    trigger.current = event.currentTarget
+    select(i)
+    setOpen(true)
+  }
+  function reveal(keyboard) {
+    requestAnimationFrame(() => {
+      const frame = stage.current?.getBoundingClientRect()
+      if (frame && (frame.top < 0 || frame.bottom > window.innerHeight)) stage.current.scrollIntoView()
+      if (keyboard)
+        stage.current?.querySelector('.media-frame video:not([hidden]), .media-frame a')?.focus({ preventScroll: true })
+    })
+  }
+  function choose(event, i) {
+    if (i === index) return enlarge(event, i)
+    if (!intercept(event)) return
+    video.current?.pause()
+    select(i)
+    reveal(event.detail === 0)
+  }
+  function play(event, at) {
+    if (!intercept(event)) return
+    select(-1)
+    const player = video.current
+    if (failed || player.error) player.load()
+    if (at != null) {
+      setChapter(at || null)
+      player.currentTime = at
+    }
+    player.play().catch((error) => {
+      if (error.name !== 'AbortError') setFailed(true)
+    })
+    reveal(event.detail === 0)
+  }
+
+  const viewer = open && (
+    <Viewer
+      {...{ images, index, lang, src, select }}
+      close={() => {
+        setOpen(false)
+        trigger.current?.focus({ preventScroll: true })
+      }}
+    />
+  )
+  if (spread)
+    return (
+      <div className="media-spread" style={{ '--screens': images.length }}>
+        {images.map((item, i) => (
+          <a key={item.file} href={src(item.file)} onClick={(e) => enlarge(e, i)}>
+            <img
+              src={src(item.file)}
+              alt=""
+              width={item.width}
+              height={item.height}
+              loading={i ? 'lazy' : 'eager'}
+            />
+            <svg
+              className="media-zoom-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="M15 15 22 22M10 6v8M6 10h8" />
+            </svg>
+            <span>
+              <small>{number(i + 1)}</small>
+              <span>
+                <b>{item.title[lang]}</b>
+                {item[lang]}
+              </span>
+              <span className="sr-only">{expand}</span>
+            </span>
+          </a>
+        ))}
+        {viewer}
+      </div>
+    )
+
+  const single = !film && images.length === 1
+  const portrait = image ? image.width < image.height : film.portrait
+  return (
+    <div className={'media-gallery' + (single ? ' media-single' : film ? ' media-film' : '')}>
+      <figure ref={stage} className={'media-stage' + (portrait ? ' is-portrait' : '')}>
+        {!image && !failed && (
+          <div className="media-actions">
+            <a href={movie} className="media-play" onClick={(e) => play(e, 0)}>
+              {ko ? '시연 영상 처음부터 재생' : 'Play from start'}
+            </a>
+            <a href="#scene-heading" className="ink-link">
+              {ko ? '장면 선택' : 'Scenes'}
+            </a>
+          </div>
+        )}
+        <div
+          className={'media-frame' + (portrait && image ? ' tall-still' : '')}
+          style={portrait && image ? { '--photo-height': image.height / image.width } : undefined}
+        >
+          {!image &&
+            film?.comparisons?.map((side) => (
+              <div key={side.file} className="media-language" aria-hidden="true">
+                <img src={src(side.file)} alt="" />
+                <span>{side[lang]}</span>
+              </div>
+            ))}
+          {film && (
+            <video
+              ref={video}
+              hidden={!!image || failed}
+              aria-label={demo + ' · ' + film[lang]}
+              controls
+              playsInline
+              preload="metadata"
+              poster={poster}
+              src={movie}
+              onError={() => setFailed(true)}
+              onPlaying={() => setFailed(false)}
+              onTimeUpdate={(event) => {
+                const t = event.currentTarget.currentTime
+                setChapter(film.chapters.filter((scene) => scene.at <= t).at(-1)?.at)
+              }}
+            >
+              <Captions id={id} lang={lang} />
+            </video>
+          )}
+          {!image && <img className="paper-frame" src={poster} alt="" hidden={!failed} />}
+          {image && (
+            <a href={src(image.file)} onClick={(e) => enlarge(e, index)}>
+              <img
+                src={src(image.file)}
+                alt={image[lang]}
+                width={image.width}
+                height={image.height}
+                style={{ '--width': image.width + 'px' }}
+                fetchPriority="high"
+              />
+              <span className="sr-only">{expand}</span>
+            </a>
+          )}
+        </div>
+        <figcaption>
+          <p aria-live="polite" aria-atomic="true">
+            <span>
+              {image ? number(index + 1) + ' / ' + number(images.length) : time(film.duration)}
+            </span>
+            {image ? image[lang] : failed
+              ? (ko ? '영상을 열 수 없습니다. 아래 정지 화면과 장면 설명을 확인하세요.' : 'Video unavailable. See the stills and scene notes below.')
+              : film[lang]}
+          </p>
+          {image ? (
+            <a href={src(image.file)} onClick={(e) => enlarge(e, index)} className="ink-link">
+              <svg
+                viewBox="0 0 20 20"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6" />
+              </svg>
+              {expand}
+            </a>
+          ) : (
+            failed && (
+              <a className="ink-link" href="#project-screens">
+                {ko ? '프로젝트 화면 보기' : 'View project stills'}
+              </a>
+            )
+          )}
+        </figcaption>
+      </figure>
+      {film && (
+        <section className="scene-guide" aria-labelledby="scene-heading">
+          <div className="scene-head">
+            <h2 id="scene-heading" tabIndex={-1}>
+              {failed ? (ko ? '장면 설명' : 'Scene notes') : (ko ? '장면별 재생' : 'Play from a scene')}
+            </h2>
+            <a className="ink-link" href="#project-screens">
+              {ko ? '화면 ' + images.length + '장' : images.length + ' stills'} ↓
+            </a>
+          </div>
+          {ready && !failed && (
+            <div className="scene-note" id="scene-note">
+              <h3>
+                <span>{time(detail.at)}</span>
+                {detail[lang]}
+              </h3>
+              <p>{detail.note[lang]}</p>
+            </div>
+          )}
+          <div className="media-chapters scene-links">
+            {film.chapters.map((scene) => (
+              <div key={scene.at}>
+                {failed ? (
+                  <h3 className="scene-label">
+                    <span>{time(scene.at)}</span>
+                    {scene[lang]}
+                  </h3>
+                ) : (
+                  <a
+                    href={movie + '#t=' + scene.at}
+                    aria-current={!image && chapter === scene.at ? 'time' : undefined}
+                    aria-describedby={!image && chapter === scene.at && ready ? 'scene-note' : undefined}
+                    onClick={(e) => play(e, scene.at)}
+                  >
+                    <span>{time(scene.at)}</span>
+                    {scene[lang]}
+                  </a>
+                )}
+                <p>{scene.note[lang]}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {!single && (
+        <div className={'media-index' + (images.length > 4 ? ' is-long' : '')}>
+          <h2 id="project-screens" tabIndex={-1}>{ko ? '프로젝트 화면' : 'Project screens'}</h2>
+          <div className="media-thumbs">
+            {film && (
+              <a href={movie} aria-current={!image && !failed || undefined} onClick={(e) => play(e)}>
+                <img loading="lazy" src={poster} alt="" />
+                <span>
+                  {failed ? (ko ? '영상 다시 재생' : 'Retry playback') : demo}
+                  <small>▶ {time(film.duration)}</small>
+                </span>
+              </a>
+            )}
+            {images.map((item, i) => (
+              <a
+                key={item.file}
+                href={src(item.file)}
+                aria-current={index === i || undefined}
+                onClick={(e) => choose(e, i)}
+              >
+                <img loading="lazy" src={src(item.file)} alt="" />
+                <span>{item.title[lang]}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+      {viewer}
+    </div>
+  )
+}

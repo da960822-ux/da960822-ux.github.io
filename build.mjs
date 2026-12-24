@@ -1,0 +1,166 @@
+import { build } from 'vite'
+import { writeFile, mkdir, copyFile, readFile } from 'node:fs/promises'
+import { pathToFileURL } from 'node:url'
+import { resolve, dirname } from 'node:path'
+import assert from 'node:assert/strict'
+
+const films = JSON.parse(await readFile('src/data/films.json', 'utf8'))
+for (const [id, film] of Object.entries(films)) {
+  const times = film.chapters.map((chapter) => chapter.at)
+  assert(times.includes(film.focusAt), id + ' must open on an existing chapter')
+  assert(times.every((time, i) => time >= 0 && time < film.duration && (!i || time > times[i - 1])), id)
+}
+
+const dist = 'dist'
+const site = process.env.SITE_URL && new URL(process.env.SITE_URL)
+if (site) assert(site.protocol === 'https:' && site.href.endsWith('/') && !site.search && !site.hash)
+const base = site?.pathname || process.env.BASE_PATH || '/'
+assert(/^\/(?:[a-zA-Z0-9_.-]+\/)*$/.test(base))
+const common = {
+  configFile: false,
+  base: './',
+  logLevel: 'warn',
+  esbuild: { jsx: 'transform' },
+  define: { 'process.env.NODE_ENV': '"production"' },
+}
+const ssrDir = 'node_modules/.vite/portfolio-ssr'
+await build({
+  ...common,
+  publicDir: false,
+  ssr: { noExternal: ['gsap', '@gsap/react'] },
+  build: {
+    ssr: 'src/render.jsx',
+    outDir: ssrDir,
+    emptyOutDir: true,
+    rollupOptions: { output: { entryFileNames: 'server.mjs' } },
+  },
+})
+const { render, projects } = await import(pathToFileURL(resolve(ssrDir, 'server.mjs')).href)
+assert.equal(new Set(projects.map((p) => p.id)).size, 16)
+for (const p of projects) {
+  assert(/^[a-z0-9-]+$/.test(p.id))
+  for (const field of [
+    'role',
+    'title',
+    'summary',
+    'decision',
+    'finding',
+    'limit',
+    'teaser',
+    'method',
+    'headline',
+  ]) {
+    assert(p[field].ko && p[field].en, p.id + '/' + field)
+  }
+}
+// Routes share one cached ES module. Keep file:// previews usable without a module server.
+for (const offline of [false, true]) {
+  const result = await build({
+    ...common,
+    publicDir: offline ? false : 'public',
+    build: {
+      outDir: dist,
+      write: !offline,
+      cssCodeSplit: false,
+      assetsInlineLimit: 0,
+      target: 'es2020',
+      rollupOptions: {
+        input: 'src/client.jsx',
+        output: {
+          format: offline ? 'iife' : 'es',
+          inlineDynamicImports: offline,
+          entryFileNames: offline ? 'offline.js' : 'site.js',
+          chunkFileNames: 'assets/[name]-[hash].js',
+          assetFileNames: '[name][extname]',
+        },
+      },
+    },
+  })
+  if (offline) {
+    const bundle = result.output.find(file => file.isEntry)
+    assert(bundle && !bundle.dynamicImports.length)
+    await writeFile(dist + '/offline.js', bundle.code)
+  }
+}
+const fonts = {
+  'display.woff2': '@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2',
+  'text.woff2': '@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2',
+  'mono.woff2': '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2',
+}
+await mkdir(dist + '/fonts', { recursive: true })
+for (const [name, src] of Object.entries(fonts)) {
+  await copyFile('node_modules/' + src, dist + '/fonts/' + name)
+  await copyFile('node_modules/' + src.split('/files')[0] + '/LICENSE', dist + '/fonts/' + name + '.txt')
+}
+const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+const sitemap = []
+let count = 0
+async function page(lang, kind, path, id = '', alias = false) {
+  const error = kind === 'error'
+  const folder = alias || error ? '' : lang + '/' + path
+  const root = error && (site || process.env.BASE_PATH)
+    ? base
+    : '../'.repeat(folder.split('/').length - 1) || './'
+  const props = { lang, page: kind, id, root }
+  const { title, description, content } = render(props)
+  const canonical = (site?.href || root) + lang + '/' + path
+  if (site && !alias && !error) sitemap.push(canonical)
+  const head = error
+    ? ''
+    : '<link rel="canonical" href="' +
+      canonical +
+      '">' +
+      ['ko', 'en']
+        .map(
+          (l) =>
+            '<link rel="alternate" hreflang="' +
+            l +
+            '" href="' +
+            (site?.href || root) +
+            l +
+            '/' +
+            path +
+            '">',
+        )
+        .join('')
+  const html = `<!doctype html>
+<html lang="${lang}" data-type="software" data-motion="swiss"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(description)}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
+<meta property="og:type" content="website"><meta name="page-type" content="software"><meta name="site-kind" content="software">
+${site && !error ? '<meta property="og:url" content="' + canonical + '"><meta property="og:image" content="' + site.href + 'art/cover-' + lang + '.jpg"><meta name="twitter:card" content="summary_large_image">' : ''}
+<meta name="theme-color" content="${kind === 'workshop' ? '#eef0f3' : '#ecebe7'}">
+${!site || error ? '<meta name="robots" content="noindex,nofollow">' : ''}${head}
+<link rel="icon" href="${root}mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${root}fonts.css"><link rel="stylesheet" href="${root}style.css"><script defer src="${root}boot.js"></script>
+<noscript><style>.case-choices,.case-check,.case-help,.case-reset{display:none}.case-alternatives summary{font-size:1.12rem;text-decoration:underline}</style></noscript>
+</head><body data-page="${kind}"><div id="site" data-lang="${lang}" data-page="${kind}" data-id="${id}" data-root="${root}">${content}</div></body></html>`
+  const file = dist + '/' + folder + (error ? '404.html' : 'index.html')
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, html)
+  count++
+}
+await page('ko', 'home', '', '', true)
+for (const lang of ['ko', 'en']) {
+  await page(lang, 'home', '')
+  await page(lang, 'workshop', 'workshop/')
+  for (const { id } of projects) await page(lang, 'project', 'projects/' + id + '/', id)
+}
+await page('ko', 'error', '')
+assert.equal(count, 38)
+await writeFile(
+  dist + '/robots.txt',
+  site
+    ? 'User-agent: *\nAllow: /\nSitemap: ' + site.href + 'sitemap.xml\n'
+    : 'User-agent: *\nDisallow: /\n',
+)
+if (site)
+  await writeFile(
+    dist + '/sitemap.xml',
+    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      sitemap.map((url) => '<url><loc>' + url + '</loc></url>').join('') +
+      '</urlset>',
+  )
+await readFile(dist + '/style.css')
+console.log(count + ' HTML files · ' + projects.length + ' projects · KO/EN')

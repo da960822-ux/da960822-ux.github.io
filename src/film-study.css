@@ -1,0 +1,248 @@
+.film-study {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  margin-block: clamp(36px, 5vw, 76px);
+  padding-top: clamp(28px, 4vw, 60px);
+  border-top: 1px solid var(--olive);
+}
+.film-study h2 {
+  font-size: clamp(1.5rem, 2.3vw, 2.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.film-study > div > p {
+  font-size: clamp(1.06rem, 1.35vw, 1.24rem);
+  max-width: 37em;
+  margin-top: 16px;
+  color: var(--black);
+}
+.film-study .ink-link {
+  margin-top: 16px;
+  font-size: 1rem;
+}
+.film-decisions {
+  margin-block: 22px 12px;
+  font-size: 1rem;
+  line-height: 1.52;
+  color: var(--black);
+}
+.film-decisions > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 4px 16px;
+  padding-block: 12px;
+  border-top: 1px solid var(--rule);
+}
+.film-decisions > div:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.film-decisions dt {
+  color: var(--olive);
+  font-weight: 720;
+}
+.film-study figure {
+  padding: clamp(24px, 3vw, 48px);
+  letter-spacing: 0;
+  line-height: 1.48;
+}
+.film-study figcaption {
+  padding-bottom: 16px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  border-bottom: 1px solid;
+}
+.film-study small {
+  display: block;
+  font-size: 0.94rem;
+}
+.field-slip {
+  background: #f3d171;
+}
+.field-slip dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: 28px;
+}
+.field-slip dl > div + div {
+  padding-left: clamp(16px, 3vw, 40px);
+  border-left: 1px dashed currentColor;
+  color: #76280b;
+}
+.field-slip dt {
+  font-size: 1rem;
+}
+.field-slip dd {
+  line-height: 1.35;
+  font-size: clamp(1rem, 1.45vw, 1.25rem);
+}
+.field-slip b {
+  display: block;
+  margin-block: 8px 16px;
+  font-size: clamp(2.8rem, 6vw, 6rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.field-tests {
+  margin-top: 22px;
+  max-width: 36em;
+  font-size: clamp(1.1rem, 1.45vw, 1.32rem);
+}
+.field-tests dt {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.field-tests dd {
+  color: var(--black);
+  margin-bottom: 20px;
+}
+.outcome .film-limit {
+  color: var(--muted);
+  font-size: 1.06rem;
+}
+.stroke-proof {
+  background: #1b2119;
+  color: #fffcf1;
+}
+.stroke-proof > div {
+  padding-top: 20px;
+}
+.stroke-proof p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.stroke-proof p span,
+.interview-flow li > span {
+  font: 1rem var(--mono);
+}
+.stroke-proof p b {
+  font-weight: 580;
+  color: #ffac78;
+}
+.stroke-proof svg {
+  width: 100%;
+  max-height: 112px;
+  display: block;
+}
+.stroke-proof > small { margin-top: 24px; border-top: 1px solid #697063; padding-top: 16px; }
+.stroke-proof small {
+  color: #e0e1d5;
+}
+.interview-flow {
+  background: #dce4d6;
+  color: #143622;
+}
+.interview-flow ol {
+  list-style: none;
+  margin-block: 16px 20px;
+  padding: 0;
+}
+.interview-flow li {
+  display: grid;
+  grid-template-columns: 4em 6em 1fr;
+  align-items: baseline;
+  position: relative;
+  padding-block: 12px;
+  font-size: clamp(1rem, 1.35vw, 1.18rem);
+}
+.interview-flow li::before,
+.interview-flow li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 3.25em;
+  top: calc(12px + 0.75em);
+  width: 1px;
+  height: 100%;
+  background: currentColor;
+}
+.interview-flow li::before {
+  width: 10px;
+  height: 10px;
+  transform: translate(-45%, -50%);
+  border-radius: 50%;
+}
+.interview-flow .wait-step b,
+.interview-flow .wait-step small {
+  color: #822f0f;
+}
+.interview-flow .wait-step small {
+  padding: 8px 0 0 12px;
+  margin: 4px 0 0 4px;
+  border-left: 1px dashed;
+}
+@media (max-width: 980px) {
+  .film-study {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .film-study figure {
+    padding: 24px;
+  }
+  .field-slip b {
+    font-size: clamp(2.8rem, 10vw, 5.5rem);
+  }
+}
+@media (max-width: 560px) {
+  .film-decisions > div {
+    grid-template-columns: 1fr;
+  }
+  .film-study figure {
+    padding: 16px;
+  }
+  .film-study figcaption,
+  .stroke-proof p {
+    font-size: 1rem;
+  }
+  .field-slip dl {
+    padding-block: 16px 8px;
+  }
+  .interview-flow li {
+    grid-template-columns: 4em 1fr;
+    padding-block: 8px;
+  }
+  .interview-flow li > div {
+    grid-column: 2;
+  }
+  .interview-flow li::before,
+  .interview-flow li:not(:last-child)::after {
+    top: calc(8px + 0.75em);
+  }
+}
+@media print {
+  .film-study {
+    display: block;
+    padding-top: 16px;
+    margin-block: 16px;
+  }
+  .film-study figure {
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid;
+  }
+  .film-study .ink-link {
+    display: none;
+  }
+  .film-study .stroke-proof,
+  .stroke-proof p b,
+  .stroke-proof small {
+    color: black;
+    background: white;
+  }
+  .stroke-proof svg g {
+    stroke: #92320d;
+  }
+  .film-study figure svg {
+    max-height: 64px;
+  }
+  .field-tests, .film-study > div > p {
+    font-size: 13px;
+    max-width: none;
+  }
+  .film-decisions > div {
+    break-inside: avoid;
+  }
+}

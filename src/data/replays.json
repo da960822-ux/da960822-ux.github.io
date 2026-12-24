@@ -1,0 +1,89 @@
+{
+  "trace": [
+    {
+      "lost": 180,
+      "at": 220,
+      "lastSeenAt": 100,
+      "elapsed": 120,
+      "dist": 0.03,
+      "action": "bridge"
+    },
+    {
+      "lost": 300,
+      "at": 900,
+      "lastSeenAt": 220,
+      "elapsed": 680,
+      "dist": 0.6172,
+      "action": "restart"
+    }
+  ],
+  "edges": [
+    {
+      "elapsed": 280,
+      "distance": 0.13,
+      "phase": "bridge"
+    },
+    {
+      "elapsed": 281,
+      "distance": 0.13,
+      "phase": "restart"
+    },
+    {
+      "elapsed": 280,
+      "distance": 0.15,
+      "phase": "restart"
+    },
+    {
+      "elapsed": 281,
+      "distance": 0.15,
+      "phase": "restart"
+    }
+  ],
+  "polling": [
+    {
+      "events": [
+        503,
+        502,
+        429,
+        503
+      ],
+      "waitLog": [
+        1000,
+        2000,
+        4000
+      ],
+      "actual": 503
+    },
+    {
+      "events": [
+        503,
+        202,
+        503,
+        200
+      ],
+      "waitLog": [
+        1000,
+        1000,
+        1000
+      ],
+      "actual": 200
+    },
+    {
+      "events": [
+        400
+      ],
+      "waitLog": [],
+      "actual": 400
+    },
+    {
+      "events": [
+        429,
+        200
+      ],
+      "waitLog": [
+        5000
+      ],
+      "actual": 200
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc" font-family="'Pretendard Variable', 'Red Hat Display', 'DM Mono', system-ui, sans-serif, Arial" fill="#ffffff">
+  <title id="title">Syntrix Corp. — Product data review</title>
+  <desc id="desc">Product feeds pass through schema and blank-field checks. PASS and HOLD take separate routes to the alert relay.</desc>
+  <rect width="800" height="500" fill="#18231f"/>
+  <g transform="translate(40 34) scale(.55)">
+    <g aria-label="syntrix corp.">
+      <path fill="#ffffff" d="M0 76V54a10 10 0 0 1 20 0v22zm27 0V32a10 10 0 0 1 20 0v44z"/>
+      <path fill="#c4e154" d="M54 76V10a10 10 0 0 1 20 0v66z"/>
+      <g transform="translate(95 0) scale(1.19)" fill="#ffffff" fill-rule="evenodd">
+        <path d="M.5 35.5 5 30.3c2.8 2.5 6.3 3.9 10.1 3.9 3.1 0 4.8-1 4.8-2.7 0-1.9-2.6-2.4-6.8-3.2C7.3 27.1 2 25.5 2 19.1 2 13.3 7.1 9.4 14.5 9.4c5 0 9.5 1.5 12.7 4.3l-4.1 5.2c-2.8-2.1-5.8-3.1-8.9-3.1-2.6 0-4.2 1-4.2 2.5 0 1.9 2.8 2.4 6.9 3.2 5.8 1.2 11.1 3 11.1 9.2 0 6.2-5.4 10-13.2 10-5.6 0-10.7-1.8-14.3-5.2Z"/>
+        <path d="M27.4 10h9.2l8 20 7.2-20h8.9L47.5 42.5C45 48.8 41 51.8 34.6 51.8H31v-7.1h3.6c3.5 0 4.7-1.7 5.9-4.7Z"/>
+        <path d="M62.7 40V10H71v3.2c2.3-2.5 5.6-3.9 9.3-3.9 7.1 0 12 5.1 12 12.5V40H84V23.1c0-4.1-2.5-6.7-6.4-6.7-2.9 0-5.1 1.2-6.6 3.3V40Z"/>
+        <path d="M100 17h-6v-7h6V2.5l8.3-2V10h8.4v7h-8.4v12.2c0 3.1 1.3 4.2 4.7 4.2 1.3 0 2.5-.2 3.6-.6v6.8c-1.7.7-4.1 1-6.3 1-6.8 0-10.3-3.5-10.3-10.1Z"/>
+        <path d="M120 40V10h8.3v3.7c2-2.9 4.8-4.4 8.4-4.4 1.1 0 2 .1 2.9.5v7.7a12 12 0 0 0-3.7-.7c-3.4 0-6.1 1.7-7.6 4.7V40Z"/>
+        <circle cx="146.7" cy="2.2" r="4.7"/>
+        <path d="M142.5 10h8.4v30h-8.4zM152.8 40l11.7-15.4L153.3 10h9.9l6.3 8.9 6.4-8.9h9.5l-11.1 14.5L186 40h-9.9l-6.9-9.7-7 9.7Z"/>
+        <path d="m226.8 34.3-6.1-4.7a8.8 8.8 0 0 1-7.1 3.8c-4.6 0-8.1-3.7-8.1-8.4s3.5-8.4 8-8.4a9 9 0 0 1 7.1 3.8l6.3-4.8c-3-4-8.1-6.3-13.6-6.3-9.1 0-16.2 6.8-16.2 15.7s7.1 15.7 16.2 15.7c5.5 0 10.4-2.3 13.5-6.4Z"/>
+        <path d="M243.8 9.3a16.3 15.7 0 1 0 0 31.4 16.3 15.7 0 1 0 0-31.4m0 7.2a8 8.5 0 1 0 0 17 8 8.5 0 1 0 0-17"/>
+        <path transform="translate(143.4)" d="M120 40V10h8.3v3.7c2-2.9 4.8-4.4 8.4-4.4 1.1 0 2 .1 2.9.5v7.7a12 12 0 0 0-3.7-.7c-3.4 0-6.1 1.7-7.6 4.7V40Z"/>
+        <path d="M286 51.3V10h8.2v2.5a14 14 0 0 1 9.1-3.1c8.5 0 15.1 6.9 15.1 15.6s-6.7 15.6-15.4 15.6c-3.4 0-6.3-.9-8.7-2.7v13.4Zm8.3-21.1a9.3 9.3 0 0 0 7.1 3.1c5 0 8.6-3.6 8.6-8.3s-3.7-8.3-8.6-8.3c-2.9 0-5.4 1.1-7.1 3.2Z"/>
+        <circle cx="325.5" cy="35.6" r="4.8" fill="#c4e154"/>
+      </g>
+    </g>
+    <text x="95" y="82" font-size="20.5" font-weight="500" fill="#9aa6a1" textLength="393" lengthAdjust="spacingAndGlyphs">Making the real world <tspan fill="#c4e154">machine-readable.</tspan></text>
+  </g>
+  <g font-family="'DM Mono', Consolas, monospace" font-size="14" letter-spacing="1" text-anchor="middle">
+    <rect x="564" y="39" width="196" height="34" rx="17" fill="none" stroke="#50635a"/>
+    <text x="662" y="61" fill="#c4e154">PRODUCTION · 2026</text>
+  </g>
+  <path d="M40 106H760" stroke="#3c4c45"/>
+  <text x="38" y="166" font-size="44" font-weight="700" letter-spacing="-1.6">Product data review</text>
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#42554b"/>
+    </pattern>
+  </defs>
+  <rect x="40" y="198" width="720" height="262" rx="18" fill="url(#grid)" stroke="#3c4c45"/>
+  <g fill="none" stroke-width="2">
+    <path d="M190 329h44m160 0h14q12 0 12-12v-29q0-12 12-12h22m110 0h19q12 0 12 12v29q0 12 12 12h16" stroke="#c4e154"/>
+    <path d="M408 329q12 0 12 12v29q0 12 12 12h22m110 0h19q12 0 12-12v-29q0-12 12-12" stroke="#aabbb2" stroke-dasharray="5 4"/>
+    <path d="m225 323 6 6-6 6m220-65 6 6-6 6m169 41 6 6-6 6" stroke="#c4e154"/>
+    <path d="m445 376 6 6-6 6" stroke="#aabbb2"/>
+  </g>
+  <g fill="#24342e" stroke="#4a6055">
+    <rect x="60" y="264" width="130" height="130" rx="14"/>
+    <rect x="234" y="231" width="160" height="196" rx="14"/>
+    <rect x="623" y="264" width="117" height="130" rx="14"/>
+  </g>
+  <g fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path stroke="#c4e154" d="m125 287 24 12-24 12-24-12Z"/>
+    <path stroke="#ffffff" d="m101 309 24 12 24-12m-48 10 24 12 24-12"/>
+    <path stroke="#c4e154" d="M291 274v-13h13m20 0h13v13m0 18v13h-13m-20 0h-13v-13m12-9 8 8 15-17"/>
+    <path stroke="#ffffff" d="M663 324h37l-4-7v-10a14.5 14.5 0 0 0-29 0v10Zm14 6q4.5 6 9 0"/>
+    <path stroke="#c4e154" d="M663 291q-5 5-5 13m42-13q5 5 5 13"/>
+  </g>
+  <g text-anchor="middle" font-size="17" font-weight="600">
+    <text x="125" y="367" textLength="105" lengthAdjust="spacingAndGlyphs">Product feed</text>
+    <text x="314" y="336" font-size="20">Data gate</text>
+    <text x="681.5" y="367">Alert relay</text>
+  </g>
+  <path d="M250 352h128" stroke="#465b51"/>
+  <path d="M253 371h8v8h-8zm0 24h8v8h-8z" fill="none" stroke="#c4e154" stroke-width="1.6"/>
+  <g fill="#d5dfd9" font-size="16">
+    <text x="272" y="381">Schema</text>
+    <text x="272" y="405" textLength="89" lengthAdjust="spacingAndGlyphs">Blank fields</text>
+  </g>
+  <rect x="454" y="253" width="110" height="46" rx="23" fill="#c4e154"/>
+  <rect x="454" y="359" width="110" height="46" rx="23" fill="#24342e" stroke="#c5d2cc" stroke-width="1.5"/>
+  <path d="m471 276 5 5 10-11" fill="none" stroke="#18231f" stroke-width="3"/>
+  <path d="M476 375v14m7-14v14" stroke="#ffffff" stroke-width="3"/>
+  <g font-family="'DM Mono', Consolas, monospace" font-size="19" font-weight="600" letter-spacing="1">
+    <text x="496" y="283" fill="#18231f">PASS</text>
+    <text x="496" y="389">HOLD</text>
+  </g>
+</svg>

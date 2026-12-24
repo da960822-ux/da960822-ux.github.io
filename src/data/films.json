@@ -1,0 +1,147 @@
+{
+  "batmeori": {
+    "ko": "농장주의 사투리 지시가 베트남어 작업 안내로 바뀌는 과정입니다.",
+    "en": "A farmer speaks in a regional dialect. A worker receives step-by-step instructions in Vietnamese.",
+    "duration": 54,
+    "focusAt": 16,
+    "portrait": true,
+    "comparisons": [
+      {
+        "file": "03.webp",
+        "ko": "베트남어 안내",
+        "en": "Vietnamese"
+      },
+      {
+        "file": "04.webp",
+        "ko": "네팔어 안내",
+        "en": "Nepali"
+      }
+    ],
+    "chapters": [
+      {
+        "at": 6,
+        "ko": "사투리로 작업 지시",
+        "en": "Give a spoken instruction",
+        "note": {
+          "ko": "농장주가 양파 스무 망을 캐서 잎과 뿌리를 다듬고, 크기별로 골라 창고로 옮기라고 한 번에 말합니다.",
+          "en": "In one breath, the farmer asks for twenty bags of onions to be harvested, trimmed, sorted by size and moved to the warehouse."
+        }
+      },
+      {
+        "at": 16,
+        "ko": "수량과 작업 순서 확인",
+        "en": "Check quantities and steps",
+        "note": {
+          "ko": "음성 정리가 끝나면 농장주가 ‘20망’과 작업 순서를 확인합니다. 빠진 정보는 직접 채우거나 현장에서 알려 주기로 정할 수 있습니다.",
+          "en": "After processing, the farmer checks the quantity of 20 bags and the order of tasks, then decides whether to add missing details now or explain them in the field."
+        }
+      },
+      {
+        "at": 24,
+        "ko": "베트남어로 안내 듣기",
+        "en": "Listen in Vietnamese",
+        "note": {
+          "ko": "농장주가 전달을 누르면 근로자가 베트남어로 안내를 듣습니다. 수확에서 선별로 넘어가면 예시 영상도 바뀝니다.",
+          "en": "After the farmer taps Send, the worker can listen in Vietnamese. The video guide changes as the worker moves from harvesting to sorting."
+        }
+      },
+      {
+        "at": 45,
+        "ko": "배정한 작업 확인",
+        "en": "Check assignments",
+        "note": {
+          "ko": "근로자는 오늘 맡은 작업과 수량을 봅니다. 농장주 화면에서는 누가 지시를 확인했는지 알 수 있습니다.",
+          "en": "Workers see their tasks and quantities for the day. The farmer can see who has acknowledged the instructions."
+        }
+      }
+    ]
+  },
+  "airnote": {
+    "ko": "웹캠 앞에서 손끝으로 슬라이드를 가리키고, 밑줄을 긋고, 페이지를 넘깁니다.",
+    "en": "Point to a slide, underline a phrase and turn the page with hand gestures in front of a webcam.",
+    "duration": 106,
+    "focusAt": 43,
+    "chapters": [
+      {
+        "at": 17,
+        "ko": "손 위치 보정",
+        "en": "Calibrate hand tracking",
+        "note": {
+          "ko": "발표를 시작하기 전에 웹캠에 잡힌 손 위치를 기준으로 보정합니다. 슬라이드 옆에서 인식 상태를 확인할 수 있습니다.",
+          "en": "The presenter calibrates hand tracking for the webcam setup and checks the tracking status beside the slide."
+        }
+      },
+      {
+        "at": 43,
+        "ko": "포인터와 밑줄",
+        "en": "Point and underline",
+        "note": {
+          "ko": "발표 화면으로 돌아오면 손끝을 따라 포인터가 움직입니다. 49초부터 밑줄을 긋습니다. 추적이 끊긴 뒤의 판정은 아래 코드 시험에서 확인할 수 있습니다.",
+          "en": "The pointer follows the presenter’s fingertip. Underlining begins at 0:49. The code examples below cover the separate tracking-loss case."
+        }
+      },
+      {
+        "at": 52,
+        "ko": "페이지 이동과 판서 삭제",
+        "en": "Turn pages and erase",
+        "note": {
+          "ko": "손동작으로 다음 장을 엽니다. 방금 그은 선을 3초 안에 가리키면 원형 표시가 차오르고, 다 차면 그 선이 지워집니다.",
+          "en": "A gesture turns the page. Pointing to a new mark within three seconds starts a circular timer. The mark disappears when the circle fills."
+        }
+      },
+      {
+        "at": 84,
+        "ko": "발표 기록 확인",
+        "en": "Review the session",
+        "note": {
+          "ko": "발표가 끝나면 소요 시간과 도구 사용 기록이 남습니다. 저장한 PDF를 다시 열어 발표 중에 그린 표시도 확인합니다.",
+          "en": "The report shows elapsed time and tool usage. The presenter reopens the saved PDF to review annotations from the session."
+        }
+      }
+    ]
+  },
+  "facefit": {
+    "ko": "지원 직무를 고르고 모의면접을 진행한 뒤, 답변별 피드백을 확인합니다.",
+    "en": "Select a role, practice an interview and review feedback on each answer.",
+    "duration": 93,
+    "focusAt": 55,
+    "chapters": [
+      {
+        "at": 28,
+        "ko": "지원 자료와 직무 설정",
+        "en": "Set up the interview",
+        "note": {
+          "ko": "지원 자료를 등록하고 직무와 기업 유형을 고릅니다. 면접관까지 선택하면 질문을 받을 준비가 끝납니다.",
+          "en": "The candidate uploads application materials and selects a role, company type and interviewer."
+        }
+      },
+      {
+        "at": 40,
+        "ko": "카메라와 마이크 점검",
+        "en": "Check camera and microphone",
+        "note": {
+          "ko": "답변을 녹화하기 전에 카메라에 얼굴이 어떻게 잡히는지 보고, 마이크에 소리가 들어오는지 확인합니다.",
+          "en": "Before recording an answer, the candidate checks the camera framing and microphone input."
+        }
+      },
+      {
+        "at": 55,
+        "ko": "모의면접 질문",
+        "en": "Watch an interview question",
+        "note": {
+          "ko": "면접관은 어느 프로젝트에서 서버 개발과 데이터 모델링을 익히고 적용했는지 묻습니다. 옆에는 답변 준비 상태가 보입니다.",
+          "en": "The interviewer asks which projects helped the candidate learn and apply server development and data modelling. The panel shows the candidate is preparing to answer."
+        }
+      },
+      {
+        "at": 75,
+        "ko": "분석 결과와 연습 과제",
+        "en": "Review feedback and next steps",
+        "note": {
+          "ko": "1분 8초에는 답변을 녹화 중입니다. 1분 15초부터 답변을 다시 보고 피드백과 다음 연습 과제를 확인합니다.",
+          "en": "Recording is in progress at 1:08. From 1:15, the candidate reviews the answer, feedback and next practice goals."
+        }
+      }
+    ]
+  }
+}

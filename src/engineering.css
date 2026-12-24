@@ -1,0 +1,272 @@
+.engineering {
+  --eng-ground: #24271c;
+  --eng-paper: #fbf2dc;
+  --eng-muted: #d2c9ad;
+  --eng-line: #ffffff37;
+  --eng-accent: #ff985e;
+  color: var(--eng-paper);
+  background: var(--eng-ground);
+  scroll-margin-top: 18px;
+}
+.engineering-shell {
+  padding-block: clamp(48px, 5.7vw, 88px);
+}
+.engineering-intro {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  align-items: end;
+  gap: 18px clamp(24px, 4vw, 62px);
+  padding-bottom: clamp(26px, 3.2vw, 44px);
+}
+.engineering-intro h2 {
+  color: var(--eng-paper);
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 4.55vw, 4.25rem);
+  font-weight: 840;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.engineering-intro p {
+  max-width: 36ch;
+  color: var(--eng-muted);
+  line-height: 1.55;
+}
+.engineering-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: clamp(25px, 3vw, 44px);
+  border-block: 1px solid var(--eng-line);
+}
+.engineering-choices label {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+.engineering-choices label + label {
+  border-inline-start: 1px solid var(--eng-line);
+}
+.engineering-choices label span {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  padding: 8px clamp(7px, 1.55vw, 22px);
+  border-bottom: 3px solid transparent;
+  color: var(--eng-muted);
+  font-family: var(--display);
+  font-weight: 720;
+  line-height: 1.2;
+  transition: background 160ms, color 160ms;
+}
+.engineering-choices label:hover span {
+  color: var(--eng-paper);
+  background: #ffffff0c;
+}
+.engineering-choices input:checked + span {
+  border-color: var(--eng-accent);
+  color: var(--eng-paper);
+  background: #fff2d411;
+}
+.engineering :is(a:focus-visible, input:focus-visible + span) {
+  outline: 3px solid var(--eng-accent);
+  outline-offset: 3px;
+}
+.engineering-choices input:focus-visible + span {
+  outline-offset: -5px;
+}
+.engineering-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1.09fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px clamp(27px, 4.3vw, 66px);
+}
+.engineering-case:not([data-inactive]) + .engineering-case:not([data-inactive]) {
+  margin-top: 38px;
+  padding-top: 38px;
+  border-top: 1px solid var(--eng-line);
+}
+.engineering-figure {
+  min-width: 0;
+  border: 1px solid var(--eng-line);
+  background-color: #171a12;
+  background-image:
+    linear-gradient(#d1caa218 1px, transparent 1px),
+    linear-gradient(90deg, #d1caa218 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.engineering-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding: 11px clamp(10px, 2vw, 24px);
+  border-bottom: 1px solid var(--eng-line);
+  background: #292d21;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 760;
+}
+.engineering-figure figcaption span {
+  color: var(--eng-muted);
+  font-weight: 520;
+}
+.engineering-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.engineering-figure text {
+  fill: var(--eng-paper);
+  font-size: 22px;
+  font-weight: 680;
+}
+.engineering-figure .eng-code {
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 23px;
+}
+.engineering-figure .eng-muted {
+  fill: var(--eng-muted);
+}
+.engineering-figure path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.engineering-figure .eng-guide {
+  stroke: #c6c8a780;
+  stroke-width: 2;
+  stroke-dasharray: 5 9;
+}
+.engineering-figure .eng-ink {
+  stroke: var(--eng-paper);
+  stroke-width: 3;
+}
+.engineering-figure .eng-trace {
+  stroke: var(--eng-accent);
+  stroke-width: 4;
+}
+.engineering-figure .eng-gap {
+  stroke-dasharray: 6 7;
+}
+.engineering-figure .eng-box,
+.engineering-figure .eng-node {
+  fill: #171a12;
+  stroke: var(--eng-paper);
+  stroke-width: 2.5;
+}
+.engineering-figure .eng-result {
+  fill: var(--eng-accent);
+}
+.engineering-figure .eng-cross {
+  stroke: var(--eng-accent);
+  stroke-width: 4;
+}
+.engineering-proof h3 {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 2.1vw, 2.05rem);
+  font-weight: 790;
+  line-height: 1.18;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  margin-bottom: 15px;
+}
+.engineering-proof dl {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.engineering-proof dl div {
+  display: grid;
+  grid-template-columns: 5.1rem minmax(0, 1fr);
+  gap: 10px;
+  border-top: 1px solid var(--eng-line);
+  padding-block: 9px;
+}
+.engineering-proof dt {
+  color: var(--eng-accent);
+  font-weight: 760;
+}
+.engineering-scope {
+  padding-top: 11px;
+  border-top: 1px solid var(--eng-line);
+  color: var(--eng-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.engineering-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 8px;
+  font-size: 1rem;
+}
+.engineering-links a {
+  min-height: 44px;
+}
+.engineering-links .engineering-detail {
+  color: var(--eng-accent);
+}
+
+@media screen {
+  .engineering-case[data-inactive] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .engineering-choices label span {
+    transition: none;
+  }
+}
+@media (max-width: 900px) {
+  .engineering-intro,
+  .engineering-case {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .engineering-intro p {
+    max-width: 48ch;
+  }
+}
+@media (max-width: 420px) {
+  .engineering-proof dl div {
+    grid-template-columns: 4.4rem minmax(0, 1fr);
+    gap: 6px;
+  }
+  .engineering-choices label span {
+    font-size: 1rem;
+  }
+}
+@media print {
+  .engineering {
+    --eng-ground: #fff;
+    --eng-paper: #161812;
+    --eng-muted: #35372e;
+    --eng-line: #bbb;
+    --eng-accent: #7f2c06;
+  }
+  .engineering-shell {
+    padding-block: 24px;
+  }
+  .engineering-choices {
+    display: none;
+  }
+  .engineering-case {
+    display: block;
+  }
+  .engineering-case + .engineering-case {
+    margin-top: 24px;
+  }
+  .engineering-figure {
+    max-width: 420px;
+    margin-bottom: 12px;
+    break-inside: avoid;
+    background: #fff;
+  }
+  .engineering-figure figcaption,
+  .engineering-figure .eng-box,
+  .engineering-figure .eng-node {
+    background: #fff;
+    fill: #fff;
+  }
+  .engineering-proof h3 {
+    break-after: avoid;
+  }
+}

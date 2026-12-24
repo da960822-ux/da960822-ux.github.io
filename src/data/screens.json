@@ -1,0 +1,391 @@
+{
+  "ai-office": [
+    {
+      "file": "01.webp",
+      "ko": "카페 예약 예시로 담당 팀과 실행 상태를 확인하는 화면입니다.",
+      "en": "The execution board shows team assignments and status for a sample café booking task.",
+      "width": 1265,
+      "height": 712,
+      "title": {
+        "ko": "작업 현황",
+        "en": "Execution board"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "새 작업을 접수하고 대화·계획·바로 실행 중 하나를 선택합니다.",
+      "en": "The intake form lets you chat, plan or run a task.",
+      "width": 1265,
+      "height": 712,
+      "title": {
+        "ko": "새 작업 접수",
+        "en": "Task intake"
+      }
+    },
+    {
+      "file": "03.webp",
+      "ko": "카페 예시 작업의 산출물과 완료 판단 근거를 확인하는 QA 화면입니다.",
+      "en": "The QA view records sample café task outputs and the evidence for completion.",
+      "width": 1265,
+      "height": 712,
+      "title": {
+        "ko": "완료 검증",
+        "en": "Completion evidence"
+      }
+    }
+  ],
+  "dto": [
+    {
+      "file": "01.webp",
+      "ko": "무화과 디저트의 인기 이유와 새 메뉴 후보를 함께 출력한 예시입니다.",
+      "en": "A sample output explains interest in fig desserts and suggests new menu items.",
+      "width": 728,
+      "height": 239,
+      "title": {
+        "ko": "메뉴 추천 예시",
+        "en": "Menu recommendation example"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "트렌드 수집·분석부터 매장 유형별 추천 보고서까지 이어지는 흐름입니다.",
+      "en": "The workflow moves from trend collection and analysis to a report tailored to the café type.",
+      "width": 668,
+      "height": 118,
+      "title": {
+        "ko": "추천 보고서 흐름",
+        "en": "Report workflow"
+      }
+    },
+    {
+      "file": "03.webp",
+      "ko": "제가 구현한 LangGraph의 분류·전략 선택·추천·보고서 출력 단계입니다.",
+      "en": "The LangGraph workflow I implemented classifies inputs, selects a strategy, recommends items and outputs a report.",
+      "width": 369,
+      "height": 204,
+      "title": {
+        "ko": "LangGraph 단계",
+        "en": "LangGraph stages"
+      }
+    }
+  ],
+  "goat": [
+    {
+      "file": "01.webp",
+      "ko": "팀이 구현한 앱에서 여행지 이름 대신 보고 싶은 장면을 먼저 고릅니다.",
+      "en": "In the team-built app, travellers start by choosing a scene that appeals to them.",
+      "width": 390,
+      "height": 844,
+      "title": {
+        "ko": "여행 장면 선택",
+        "en": "Choose a scene"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "고른 사진과 닮은 장소 세 곳을 추천 이유와 함께 비교합니다.",
+      "en": "Travellers compare three matching places and see why each one was suggested.",
+      "width": 390,
+      "height": 844,
+      "title": {
+        "ko": "추천 장소 비교",
+        "en": "Compare destinations"
+      }
+    },
+    {
+      "file": "03.webp",
+      "ko": "선택한 장소를 여행 순서로 정리하고 지도에서 위치를 열 수 있습니다.",
+      "en": "The itinerary orders selected places and links out to the map.",
+      "width": 390,
+      "height": 844,
+      "title": {
+        "ko": "여행 순서와 지도",
+        "en": "Itinerary and map"
+      }
+    },
+    {
+      "file": "04.webp",
+      "ko": "선택한 장면이 로그인 없이 기기에 남는지 확인한 저장 시험 화면입니다.",
+      "en": "This test screen checks that a scene can be saved on the device while signed out.",
+      "width": 390,
+      "height": 844,
+      "title": {
+        "ko": "장면 저장 시험",
+        "en": "Saved scene test"
+      }
+    }
+  ],
+  "airnote": [
+    {
+      "file": "01.webp",
+      "ko": "팀이 구현한 발표 화면에서 제스처 안내와 손 움직임 보정 기능을 볼 수 있습니다. 발표 자료는 가렸습니다.",
+      "en": "The team's presentation view shows gesture controls and hand calibration. The source document is hidden.",
+      "width": 1444,
+      "height": 947,
+      "title": {
+        "ko": "발표 진행 화면",
+        "en": "Presentation workspace"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "손동작을 판서·강조·포인터·지우개로 나누는 초기 흐름도입니다.",
+      "en": "The early flowchart shows how gestures map to pen, highlighter, pointer and eraser actions.",
+      "width": 1086,
+      "height": 1448,
+      "title": {
+        "ko": "손동작 판별 흐름",
+        "en": "Gesture recognition flow"
+      }
+    }
+  ],
+  "facefit": [
+    {
+      "file": "01.webp",
+      "ko": "개발용 예시 답변으로 종합 결과와 질문별 피드백 화면을 점검했습니다.",
+      "en": "A sample interview shows the overall report and the route to feedback for each question.",
+      "width": 1440,
+      "height": 900,
+      "title": {
+        "ko": "면접 결과 예시",
+        "en": "Sample interview report"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "개발용 예시에서 면접 결과가 다음 연습 과제로 이어지는 모습을 보여줍니다.",
+      "en": "A sample interview shows how interview feedback becomes a goal for the next practice session.",
+      "width": 1440,
+      "height": 900,
+      "title": {
+        "ko": "다음 연습 과제",
+        "en": "Next practice goal"
+      }
+    }
+  ],
+  "batmeori": [
+    {
+      "file": "01.webp",
+      "ko": "베트남어 작업 지시의 첫 단계입니다. 음성 안내 버튼과 사전 제작한 예시 영상이 표시됩니다.",
+      "en": "The first step of the Vietnamese task guide shows audio controls and a prerecorded sample clip.",
+      "width": 1100,
+      "height": 1585,
+      "title": {
+        "ko": "베트남어 단계 안내",
+        "en": "Vietnamese step guide"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "합성 음성 시험에서 농장주가 작업 단계와 수량을 확인하는 화면입니다.",
+      "en": "In the synthetic-voice test, the farm owner reviews the task steps and quantity before confirming.",
+      "width": 430,
+      "height": 1681,
+      "title": {
+        "ko": "농장주 지시 확인",
+        "en": "Farm owner review"
+      }
+    },
+    {
+      "file": "03.webp",
+      "ko": "근로자 모바일 화면에서 베트남어 작업 지시와 주의사항을 확인합니다.",
+      "en": "A worker can check the task and safety note in Vietnamese on a phone.",
+      "width": 390,
+      "height": 1072,
+      "title": {
+        "ko": "베트남어 모바일 지시",
+        "en": "Vietnamese mobile task"
+      }
+    },
+    {
+      "file": "04.webp",
+      "ko": "같은 예시 작업의 네팔어 지시에서 작업 위치와 수량을 확인합니다.",
+      "en": "The Nepali version of the same sample task shows its location and quantity.",
+      "width": 390,
+      "height": 1040,
+      "title": {
+        "ko": "네팔어 모바일 지시",
+        "en": "Nepali mobile task"
+      }
+    },
+    {
+      "file": "slide-2.webp",
+      "ko": "농장주의 음성을 작업 단계로 바꾸고 다국어 안내에 연결하는 과정을 정리한 발표 자료입니다.",
+      "en": "The presentation diagram shows how a spoken instruction becomes structured steps with multilingual guidance.",
+      "width": 1728,
+      "height": 972,
+      "title": {
+        "ko": "작업 지시 흐름",
+        "en": "Task instruction flow"
+      }
+    },
+    {
+      "file": "slide-1.webp",
+      "ko": "농장주의 말을 근로자가 따라 할 수 있는 작업 안내로 바꾸는 밭머리의 소개 자료입니다.",
+      "en": "The presentation introduces Batmeori's goal of turning a farm owner's words into instructions workers can follow.",
+      "width": 1728,
+      "height": 972,
+      "title": {
+        "ko": "발표 자료 표지",
+        "en": "Presentation cover slide"
+      }
+    }
+  ],
+  "history-match": [
+    {
+      "file": "01.webp",
+      "ko": "67명의 기록을 읽고 12가지 특성을 연결하기 위해 팀이 정한 기준입니다.",
+      "en": "The team defined how to connect twelve traits with records of 67 historical figures.",
+      "width": 489,
+      "height": 214,
+      "title": {
+        "ko": "기록과 매칭 기준",
+        "en": "Sources and matching rules"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "팀 전체의 화면 기획도입니다. 저는 사료를 대조하고 답변과 인물 특성을 연결하는 매칭 기준을 설계했습니다.",
+      "en": "Team flow proposal. I checked historical references and designed the criteria linking answers to traits.",
+      "width": 204,
+      "height": 648,
+      "title": {
+        "ko": "인물 매칭 기획도",
+        "en": "Historical matching flow"
+      }
+    }
+  ],
+  "jariso": [
+    {
+      "file": "01.webp",
+      "ko": "동네 모임을 먼저 권하는 음성 도우미의 Figma 시안입니다.",
+      "en": "The Figma mockup shows a voice assistant that suggests local gatherings.",
+      "width": 2400,
+      "height": 1350,
+      "title": {
+        "ko": "음성 도우미 시안",
+        "en": "Voice assistant mockup"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "기획 당시의 문제와 대응안입니다. 방언·불분명한 발화를 보정하도록 프롬프트를 설계했고, 음성 인식부터 답변까지 연결한 시험은 진행하지 않았습니다.",
+      "en": "Design notes. I designed prompts to clarify dialect and unclear speech. End-to-end speech input and response were not tested.",
+      "width": 441,
+      "height": 269,
+      "title": {
+        "ko": "음성 시연 설계",
+        "en": "Voice demo design"
+      }
+    }
+  ],
+  "market": [
+    {
+      "file": "01.webp",
+      "ko": "품목을 표준화하고 가격을 비교해 구매·대기·대체를 제안하는 기획안입니다.",
+      "en": "The service plan standardizes item names and compares prices before suggesting to buy, wait or substitute.",
+      "width": 720,
+      "height": 230,
+      "title": {
+        "ko": "구매 판단 흐름",
+        "en": "Purchase decision flow"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "공공데이터에서 품목·시장·결제 혜택을 연결하도록 정의한 기준입니다. 기획 단계의 자료입니다.",
+      "en": "Design criteria for joining item, market and payment benefit data at the planning stage.",
+      "width": 303,
+      "height": 219,
+      "title": {
+        "ko": "공공데이터 활용",
+        "en": "Public data sources"
+      }
+    }
+  ],
+  "souldog": [
+    {
+      "file": "01.webp",
+      "ko": "다섯 성격 점수로 가장 가까운 군집을 찾고 요인별 차이를 보여주는 흐름입니다.",
+      "en": "The matching flow finds the closest cluster from five trait scores and reports the gap on each trait.",
+      "width": 257,
+      "height": 528,
+      "title": {
+        "ko": "성격 유형 매칭",
+        "en": "Personality profile matching"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "군집 분석 전에 다섯 성격 요인의 내적 일관성을 확인한 결과입니다.",
+      "en": "The reliability table records internal consistency for five traits before clustering.",
+      "width": 249,
+      "height": 219,
+      "title": {
+        "ko": "성격 요인 신뢰도",
+        "en": "Trait reliability"
+      }
+    },
+    {
+      "file": "03.webp",
+      "ko": "후보 군집 수별 실루엣 점수를 비교한 표입니다.",
+      "en": "The table compares silhouette scores for the candidate cluster counts.",
+      "width": 253,
+      "height": 219,
+      "title": {
+        "ko": "군집 수 비교",
+        "en": "Cluster count comparison"
+      }
+    }
+  ],
+  "districts": [
+    {
+      "file": "01.webp",
+      "ko": "상권분석 기초자료의 업종별 매출을 합산한 원본 도표입니다. 세로축 단위는 원입니다.",
+      "en": "The original chart sums spending by business category in the source trade-area dataset. The vertical axis is in KRW.",
+      "width": 996,
+      "height": 882,
+      "title": {
+        "ko": "업종별 매출 합계",
+        "en": "Sales by category"
+      }
+    }
+  ],
+  "finance": [
+    {
+      "file": "01.webp",
+      "ko": "팀 발표 자료에서 2021~2024년 매출액·영업이익·당기순이익을 비교한 그래프입니다. 아래에 Power BI 지표를 고른 이유를 설명했습니다.",
+      "en": "Team presentation chart of revenue, operating profit and net income from 2021–2024. The Power BI metric choices are discussed below.",
+      "width": 2075,
+      "height": 1200,
+      "title": {
+        "ko": "분기별 매출과 이익",
+        "en": "Quarterly sales and profit"
+      }
+    }
+  ],
+  "electricity": [
+    {
+      "file": "01.webp",
+      "ko": "팀의 동일 구간 자체 검증 결과입니다. 대회 제출 점수는 이 표에 포함돼 있지 않습니다.",
+      "en": "Team validation results on one shared period. This table does not include the competition score.",
+      "width": 2400,
+      "height": 1350,
+      "title": {
+        "ko": "세 모델 비교",
+        "en": "Three-model comparison"
+      }
+    },
+    {
+      "file": "02.webp",
+      "ko": "팀 발표 자료에서 전력 사용량과 기상 변수의 상관관계를 살펴봤습니다.",
+      "en": "This team presentation slide examines correlations between electricity use and weather variables.",
+      "width": 2400,
+      "height": 1350,
+      "title": {
+        "ko": "기상 변수 상관관계",
+        "en": "Weather feature correlations"
+      }
+    }
+  ]
+}

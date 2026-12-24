@@ -1,0 +1,125 @@
+.decision-lab {
+  padding-block: clamp(40px, 5.5vw, 88px);
+  border-top: 2px solid var(--olive);
+  color: var(--black);
+}
+.decision-lab h2 {
+  font-size: clamp(1.7rem, 3.2vw, 3rem);
+  color: var(--olive);
+}
+.lab-lead {
+  margin: 16px 0 32px;
+  font-size: clamp(1.08rem, 1.5vw, 1.3rem);
+  max-width: 36em;
+}
+.lab-layout, .lab-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 64px);
+}
+.lab-layout fieldset { min-width: 0; margin: 0; }
+.lab-layout legend {
+  width: 100%;
+  font-weight: 750;
+  font-size: 1.15rem;
+  padding: 0 0 12px;
+}
+.lab-layout fieldset p { color: var(--muted); font-size: 1rem; margin-bottom: 16px; }
+.lab-layout label {
+  display: grid;
+  grid-template-columns: 1.12rem 1fr auto;
+  align-items: center;
+  font-weight: 550;
+  gap: 12px;
+  line-height: 1.45;
+  border-top: 1px solid var(--rule);
+  padding-block: 16px;
+}
+.lab-layout label:last-child { border-bottom: 1px solid var(--rule); }
+.lab-layout label:has(input:hover), .lab-layout label:focus-within { background: #e1e4d7; }
+.lab-layout label:has(input:not(:checked)) { color: #5e6451; }
+.lab-layout input { margin: 0; width: 1.12rem; height: 1.12rem; accent-color: var(--olive); }
+.lab-evidence { font-size: .94rem; color: var(--muted); }
+.lab-layout .lab-evidence-row {
+  grid-template-columns: 1.12rem minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 12px;
+}
+.lab-evidence-row input { margin-top: .16em; }
+.lab-evidence-row .lab-evidence {
+  grid-column: 2;
+  display: grid;
+  gap: 4px;
+}
+.lab-evidence b {
+  color: var(--black);
+  font-variant-numeric: tabular-nums;
+}
+.lab-evidence-row:has(input:not(:checked)) .lab-evidence b { color: var(--muted); }
+.lab-monitor {
+  display: grid;
+  align-self: start;
+  color: #f8f4df;
+  background: #202a20;
+  padding: clamp(20px, 3.4vw, 52px);
+}
+.lab-top, .lab-measure > div:first-child, .lab-trace > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.lab-top { align-items: center; padding-bottom: 12px; border-bottom: 1px solid #a29e82; }
+.lab-top button {
+  min-height: 44px;
+  font-size: .97rem;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #f9d5a6;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.lab-top button:focus-visible { outline-color: #ffb98a; }
+.lab-trace > div { padding-block: 18px; border-bottom: 1px solid #71806d; }
+.lab-trace dd { text-align: end; font-weight: 720; color: #c9edb5; }
+.lab-output p { margin-top: 24px; font-size: 1.02rem; line-height: 1.55; }
+.lab-output strong { font: 400 clamp(1.45rem, 2.56vw, 2.6rem)/1.2 var(--mono); color: #ffb581; }
+.lab-output p strong { display: block; margin-top: 8px; }
+.lab-measure { margin-top: 22px; }
+.lab-measure strong { white-space: nowrap; }
+.lab-scale { height: 12px; margin-top: 10px; background: #53614f; }
+.lab-scale i { display: block; height: 100%; background: #c8e5bd; transform-origin: left; transition: transform .46s var(--ease); }
+.lab-measure + .lab-measure i { background: #ffb581; }
+.lab-code { margin-top: 16px; }
+.lab-code summary { width: fit-content; min-height: 48px; padding-block: 10px; font-weight: 700; }
+.lab-code p { color: var(--muted); font-size: 1rem; padding: 8px 0 16px; }
+.lab-code pre {
+  margin: 0;
+  padding: clamp(16px, 2.8vw, 40px);
+  color: #192915;
+  background: #d8ddcc;
+  white-space: pre-wrap;
+  word-break: normal;
+  font: .96rem/1.7 var(--mono);
+}
+.lab-reading { margin-top: 40px; }
+.lab-reading p { margin-top: 12px; max-width: 35em; }
+@media (max-width: 850px) {
+  .lab-layout, .lab-reading { grid-template-columns: 1fr; }
+  .lab-layout label { padding-block: 12px; font-size: 1rem; }
+  .lab-output { font-size: 1rem; }
+}
+@media (max-width: 540px) {
+  .lab-layout label { grid-template-columns: 1.12rem 1fr; gap: 4px 12px; }
+  .lab-layout label > .lab-evidence { grid-column: 2; }
+  .lab-measure > div:first-child { flex-wrap: wrap; gap: 6px; }
+  .lab-monitor { padding: 18px; }
+}
+@media print {
+  .decision-lab { break-before: page; font-size: 10pt; padding-block: 10pt; }
+  .lab-monitor { background: #eee; padding: 12px; }
+  .lab-monitor, .lab-output strong, .lab-trace dd { color: #111; }
+  .lab-code, .lab-top button { display: none; }
+  .lab-layout, .lab-reading { grid-template-columns: 1fr 1fr; }
+}

@@ -1,0 +1,119 @@
+{
+  "honours": [
+    {
+      "year": "2016",
+      "ko": "광주광역시 청소년 대상 선행상",
+      "en": "Gwangju Youth Award for Good Deeds"
+    },
+    {
+      "year": "2026",
+      "ko": "스마트인재개발원 표창장",
+      "en": "Institutional commendation"
+    }
+  ],
+  "certificates": [
+    {
+      "ko": "AICE Basic",
+      "en": "AICE Basic"
+    },
+    {
+      "ko": "재경관리사",
+      "en": "Accounting and finance certification",
+      "verifyOfficialName": true
+    }
+  ],
+  "courses": [
+    {
+      "period": "2025.11",
+      "ko": "Google AI Essentials",
+      "en": "Google AI Essentials"
+    },
+    {
+      "period": "2026.04",
+      "ko": "Google AI 수료증",
+      "en": "Google AI course",
+      "verifyOfficialName": true
+    },
+    {
+      "period": "2026.08",
+      "ko": "Google Project Management",
+      "en": "Google Project Management"
+    }
+  ],
+  "skills": [
+    {"ko": "Python·FastAPI · 결과 파일과 승인 상태 검증", "en": "Python and FastAPI · approval tests", "projectId": "ai-office"},
+    {"ko": "React·TypeScript · 녹화 세션과 결과 조회", "en": "React and TypeScript · recording and polling", "projectId": "facefit"},
+    {"ko": "JavaScript·MediaPipe · 판서 복구", "en": "JavaScript and MediaPipe · stroke recovery", "projectId": "airnote"},
+    {"ko": "OpenAPI · 추천 요청 명세", "en": "OpenAPI · recommendation request design", "projectId": "goat"},
+    {
+      "ko": "KMeans 군집화",
+      "en": "KMeans clustering",
+      "projectId": "souldog"
+    },
+    {
+      "ko": "Git / GitHub",
+      "en": "Git and GitHub",
+      "projectId": "goat"
+    },
+    {
+      "ko": "협업 문서화 (Notion·Google Docs)",
+      "en": "Team documentation",
+      "projectId": "airnote"
+    },
+    {
+      "ko": "Cronbach's Alpha 신뢰도 검증",
+      "en": "Cronbach’s alpha",
+      "projectId": "souldog"
+    },
+    {
+      "ko": "공공데이터 API 연동",
+      "en": "Public data APIs",
+      "projectId": "districts"
+    },
+    {
+      "ko": "생성형 AI 서비스 설계",
+      "en": "Generative AI service design",
+      "projectId": "batmeori"
+    },
+    {
+      "ko": "EDA / 전처리",
+      "en": "Exploratory analysis and preprocessing",
+      "projectId": "districts"
+    },
+    {
+      "ko": "Python (Pandas·NumPy)",
+      "en": "Python with Pandas and NumPy",
+      "projectId": "souldog"
+    },
+    {
+      "ko": "Random Forest",
+      "en": "Random Forest",
+      "projectId": "electricity"
+    },
+    {
+      "ko": "Power BI Desktop",
+      "en": "Power BI Desktop",
+      "projectId": "finance"
+    },
+    {
+      "ko": "도메인 특화 프롬프트 설계",
+      "en": "Domain-specific prompts",
+      "projectId": "jariso"
+    },
+    {
+      "ko": "XGBoost",
+      "en": "XGBoost",
+      "projectId": "electricity"
+    },
+    {
+      "ko": "PM 기획 산출물 (WBS·요구사항정의서·화면설계서 등)",
+      "en": "Planning, requirements and wireframes",
+      "projectId": "goat"
+    },
+    {
+      "ko": "LangGraph",
+      "en": "LangGraph",
+      "projectId": "dto"
+    }
+  ]
+}

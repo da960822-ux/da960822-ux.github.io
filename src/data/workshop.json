@@ -1,0 +1,404 @@
+{
+  "defaultModule": "structure",
+  "defaultSkill": "writing",
+  "modules": [
+    {
+      "id": "retry",
+      "title": {
+        "ko": "AI 재검증",
+        "en": "AI retest"
+      },
+      "question": {
+        "ko": "수정안이 시험을 통과하지 못하면 몇 번 더 시도할까요?",
+        "en": "If a fix fails, how many more tries does it get?"
+      },
+      "body": {
+        "ko": "제가 구성한 랄프 루프에서는 재시도가 허용된 오류가 발생하면 AI가 수정안을 한 번 더 만듭니다. 같은 시험을 다시 진행하고, 또 실패하면 멈춥니다. 시험 조건을 유지해야 처음 실패한 지점을 수정안이 해결했는지 확인할 수 있습니다.",
+        "en": "In my Ralph loop, the AI gets one more attempt for eligible failures. It runs the same test again and stops if it fails a second time. Keeping the test conditions fixed shows whether the new fix addresses the original failure."
+      },
+      "proof": {
+        "ko": "실제 실패 사례를 줄여 별도 환경에서 재현했습니다. AI를 다시 호출한 뒤 같은 시험을 반복하는 과정까지 확인했습니다.",
+        "en": "I replayed a reduced version of a real failure in isolation and verified the second model call and repeat test."
+      },
+      "choices": [
+        {
+          "id": "pass",
+          "label": {
+            "ko": "재시험 통과",
+            "en": "Retest passed"
+          },
+          "signal": {
+            "ko": "첫 시험 실패 → 수정안 한 번 더 생성 → 같은 시험 통과",
+            "en": "First test failed → one more fix → same test passed"
+          },
+          "next": {
+            "ko": "담당자가 시험 결과와 변경 범위를 보고 적용 여부를 판단합니다.",
+            "en": "A person checks the test result and the scope of the change before deciding whether to apply it."
+          },
+          "result": {
+            "ko": "시험을 통과했습니다. 적용 여부는 따로 검토합니다.",
+            "en": "The fix passed. Applying it requires a separate review."
+          }
+        },
+        {
+          "id": "stop",
+          "label": {
+            "ko": "재시험 실패",
+            "en": "Retest failed"
+          },
+          "signal": {
+            "ko": "첫 시험 실패 → 수정안 한 번 더 생성 → 같은 시험 실패",
+            "en": "First test failed → one more fix → same test failed"
+          },
+          "next": {
+            "ko": "세 번째 수정안을 만들지 않고 두 번째 시험 실패 지점에서 종료합니다.",
+            "en": "The loop ends after the second failure, with no third fix."
+          },
+          "result": {
+            "ko": "두 번째 수정안도 실패해 여기서 멈춥니다.",
+            "en": "The second fix failed. The loop stops here."
+          }
+        },
+        {
+          "id": "blocked",
+          "label": {
+            "ko": "재시도 대상 아님",
+            "en": "Ineligible failure"
+          },
+          "signal": {
+            "ko": "첫 시험 실패 → 재시도 조건 불충족",
+            "en": "First test failed → retry criteria unmet"
+          },
+          "next": {
+            "ko": "첫 시험 결과에서 멈추고 담당자가 실패 원인을 살핍니다.",
+            "en": "The loop stops after the first test. A person can review the cause."
+          },
+          "result": {
+            "ko": "재시도 조건에 맞지 않아 AI를 다시 호출하지 않습니다.",
+            "en": "This failure does not qualify for a second model call."
+          }
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "title": {
+        "ko": "구조 변경 감지",
+        "en": "Page changes"
+      },
+      "question": {
+        "ko": "상품 정보가 안 보이면 페이지 구조가 바뀐 걸까요?",
+        "en": "Does a missing field mean the page changed?"
+      },
+      "body": {
+        "ko": "페이지를 잠시 읽지 못한 건지, 상품 정보가 다른 위치로 옮겨 갔는지 구분합니다. 페이지를 읽어야 같은 정보의 이전 위치와 현재 위치를 대조할 수 있습니다. 그래야 일시적인 읽기 실패로 구조 변경 알림이 나가는 일을 막을 수 있습니다.",
+        "en": "I distinguish a temporary read failure from a field moving to a different part of the page. The page must be readable to compare the current and previous locations of the same field. That keeps a temporary read failure from triggering a layout change alert."
+      },
+      "proof": {
+        "ko": "정보가 보이지 않는다는 이유만으로 구조가 바뀌었다고 알리지 않도록 조건을 정했습니다.",
+        "en": "I set the alert rule so a missing field alone cannot trigger a structural change notice."
+      },
+      "choices": [
+        {
+          "id": "unreadable",
+          "label": {
+            "ko": "페이지를 읽지 못한 경우",
+            "en": "Page unavailable"
+          },
+          "signal": {
+            "ko": "기존 위치는 알고 있지만 지금 페이지를 읽을 수 없습니다.",
+            "en": "The previous location is known, but the current page is unavailable."
+          },
+          "next": {
+            "ko": "페이지를 다시 읽을 수 있을 때 정보 위치를 비교합니다.",
+            "en": "Compare the field location when the page is readable again."
+          },
+          "result": {
+            "ko": "구조가 바뀌었는지 알 수 없어 알림을 보류합니다.",
+            "en": "There is no evidence of a layout change yet. No alert is sent."
+          }
+        },
+        {
+          "id": "changed",
+          "label": {
+            "ko": "정보 위치가 달라진 경우",
+            "en": "Field moved"
+          },
+          "signal": {
+            "ko": "페이지를 읽었고 같은 상품 정보가 다른 위치에 나타납니다.",
+            "en": "The page is readable and the same product detail appears in a different place."
+          },
+          "next": {
+            "ko": "무엇이 달라졌는지 알리고 다음 수집 결과에서 문제가 남았는지 봅니다.",
+            "en": "Describe what changed and check the next collection for recurring issues."
+          },
+          "result": {
+            "ko": "정보 위치가 바뀐 것을 확인했습니다. 알림을 보낼 조건에 해당합니다.",
+            "en": "The field moved. This meets the alert criteria."
+          }
+        }
+      ]
+    },
+    {
+      "id": "telegram",
+      "title": {
+        "ko": "텔레그램 알림",
+        "en": "Telegram alerts"
+      },
+      "question": {
+        "ko": "알림을 보낸 뒤에는 무엇을 확인할까요?",
+        "en": "What happens after an alert?"
+      },
+      "body": {
+        "ko": "구조 변경을 확인했을 때만 무엇이 달라졌는지 알리고, 다음 수집 결과에서 문제가 남았는지 확인하도록 설계했습니다. 수집을 마친 뒤 전과 같은 항목을 대조합니다. 일부만 해결됐다면 문제가 남은 항목을 추려 담당자가 확인합니다.",
+        "en": "I designed alerts for confirmed page changes and a follow-up check using the next collection. Once that run finishes, the comparison covers the same items as before. When only some recover, the remaining issues give the reviewer a specific set of items to check."
+      },
+      "proof": {
+        "ko": "다음 수집이 끝나야 이전 결과와 비교할 수 있습니다. 아래 알림과 후속 결과는 가상 예시입니다.",
+        "en": "The next collection must finish before results can be compared. The messages below illustrate the design."
+      },
+      "choices": [
+        {
+          "id": "alert",
+          "label": {
+            "ko": "알림 예시",
+            "en": "Sample alert"
+          },
+          "signal": {
+            "ko": "상품 정보의 위치 변경을 확인했습니다.",
+            "en": "The location change has been confirmed."
+          },
+          "next": {
+            "ko": "다음 수집이 끝난 뒤 결과를 비교합니다.",
+            "en": "Compare results after the next collection finishes."
+          },
+          "result": {
+            "ko": "상품 정보의 위치가 바뀌었습니다. 수집 결과를 확인해 주세요.",
+            "en": "The product information moved. Please check the collected results."
+          }
+        },
+        {
+          "id": "incomplete",
+          "label": {
+            "ko": "수집 중",
+            "en": "In progress"
+          },
+          "signal": {
+            "ko": "다음 수집의 최종 응답이 아직 없습니다.",
+            "en": "The final response from the next collection is pending."
+          },
+          "next": {
+            "ko": "수집을 마치면 같은 문제가 남은 항목을 확인합니다.",
+            "en": "Check for recurring issues once the collection finishes."
+          },
+          "result": {
+            "ko": "다음 수집이 끝나지 않아 해결 여부를 판단할 수 없습니다.",
+            "en": "The next collection is incomplete. Resolution is unknown."
+          }
+        },
+        {
+          "id": "resolved",
+          "label": {
+            "ko": "해결",
+            "en": "Resolved"
+          },
+          "signal": {
+            "ko": "다음 수집에서 비교 대상 항목의 응답을 모두 확인했습니다.",
+            "en": "The next collection returned results for all the items being compared."
+          },
+          "next": {
+            "ko": "이번 수집에서 같은 문제가 남았는지를 기준으로 결과를 기록합니다.",
+            "en": "Record whether the issue recurred in this collection."
+          },
+          "result": {
+            "ko": "다음 수집에서는 같은 문제가 나타나지 않았습니다.",
+            "en": "The issue did not recur in the next collection."
+          }
+        },
+        {
+          "id": "partial",
+          "label": {
+            "ko": "일부 해결",
+            "en": "Partly resolved"
+          },
+          "signal": {
+            "ko": "다음 수집이 끝났고 항목에 따라 결과가 다릅니다.",
+            "en": "The next collection finished with mixed results."
+          },
+          "next": {
+            "ko": "같은 문제가 남은 항목을 추려 확인합니다.",
+            "en": "Review the items where the issue remains."
+          },
+          "result": {
+            "ko": "일부 항목에서 같은 문제가 남았습니다.",
+            "en": "The issue remains for some items."
+          }
+        },
+        {
+          "id": "same",
+          "label": {
+            "ko": "변화 없음",
+            "en": "Unchanged"
+          },
+          "signal": {
+            "ko": "다음 수집에서도 같은 항목에 문제가 남았습니다.",
+            "en": "The same items still show the issue."
+          },
+          "next": {
+            "ko": "기존 알림의 문제와 다음 수집 결과를 대조해 원인을 살핍니다.",
+            "en": "Compare the earlier alert with the new results to investigate the cause."
+          },
+          "result": {
+            "ko": "다음 수집에서도 같은 문제가 남았습니다.",
+            "en": "The same issue remains after the next collection."
+          }
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "title": {
+        "ko": "맞춤 스킬",
+        "en": "Custom skills"
+      },
+      "question": {
+        "ko": "매번 설명하던 작업 기준을 어떻게 다시 쓸까요?",
+        "en": "How do I reuse instructions across tasks?"
+      },
+      "body": {
+        "ko": "글을 다듬을 때, 새 기능을 연결할 때, 보고서의 수치를 비교할 때마다 확인하던 기준을 스킬에 담았습니다. 예를 들어 연동을 점검할 때는 화면에 값이 보여도 저장 결과와 변경 이력을 따로 확인하도록 정했습니다.",
+        "en": "I turned recurring checks for writing, development and reporting into reusable instructions. For example, the integration checklist calls for checking the saved record and change history separately, even when the value appears on screen."
+      },
+      "proof": {
+        "ko": "글쓰기 스킬은 버전 이름을 가리고 결과를 비교했습니다. 이 비교만으로 어느 버전이 더 낫다고 결론짓지는 않았습니다.",
+        "en": "I compared writing samples with version labels hidden. That comparison did not establish a winning version."
+      },
+      "choices": []
+    }
+  ],
+  "skills": [
+    {
+      "id": "writing",
+      "title": {
+        "ko": "글쓰기",
+        "en": "Writing"
+      },
+      "source": {
+        "ko": "Korean Writing Kit · My Writing",
+        "en": "Korean Writing Kit · My Writing"
+      },
+      "change": {
+        "ko": "문장을 줄여도 기한과 요청 대상, 부탁의 강도는 유지합니다. 글의 성격에 따라 개인 문체를 적용할지도 정합니다.",
+        "en": "I preserve the deadline, the request and its tone, and decide whether a personal voice fits the genre."
+      },
+      "sample": {
+        "ko": "‘금요일까지 초안을 검토해 주실 수 있을까요?’에서 ‘금요일까지’와 ‘초안’을 남기고, 부탁을 지시로 바꾸지 않습니다.",
+        "en": "In ‘Could you review the draft by Friday?’ I keep ‘draft’ and ‘by Friday’ and preserve the polite request."
+      }
+    },
+    {
+      "id": "development",
+      "title": {
+        "ko": "개발",
+        "en": "Development"
+      },
+      "source": {
+        "ko": "신규 연동 점검 스킬",
+        "en": "Integration checklist"
+      },
+      "change": {
+        "ko": "코드에서 기능이 연결된 곳을 찾고, 실제로 값이 저장됐는지 확인할 증거를 따로 정합니다.",
+        "en": "I trace connections in the code and separately identify what would prove that a value was saved."
+      },
+      "sample": {
+        "ko": "화면에 값이 보입니다. 저장 결과와 변경 이력은 아직 확인하지 못했습니다.",
+        "en": "The value is visible. The saved record and change history are still unverified."
+      }
+    },
+    {
+      "id": "report",
+      "title": {
+        "ko": "보고서",
+        "en": "Reports"
+      },
+      "source": {
+        "ko": "보고서 검토 스킬",
+        "en": "Report review instructions"
+      },
+      "change": {
+        "ko": "두 수치를 비교하기 전에 집계 기간과 단위를 맞춥니다.",
+        "en": "I align time periods and units before comparing the numbers."
+      },
+      "sample": {
+        "ko": "어제는 4건, 지난주 7일간은 총 14건이었습니다. 지난주 하루 평균은 2건입니다. 하루치만 보고 증가 추세로 판단할 수는 없습니다.",
+        "en": "Yesterday had 4 cases. Last week had 14 over 7 days, averaging 2 a day. One day cannot establish a trend."
+      }
+    }
+  ],
+  "ui": {
+    "workshop": {
+      "ko": "자동화 작업실",
+      "en": "Automation workshop"
+    },
+    "workshopIntro": {
+      "ko": "상품 정보가 사라지거나 수정안이 시험을 통과하지 못하면 어떻게 될까요? 장치를 골라 확인해 보세요.",
+      "en": "Choose a control to see how my tools handle missing data, failed fixes and other routine decisions."
+    },
+    "workshopSample": {
+      "ko": "가상 예시 · 실제 알림을 보내거나 수정안을 실행하지 않습니다.",
+      "en": "Illustration only. No alerts are sent and no fixes are executed."
+    },
+    "moduleLabel": {
+      "ko": "자동화 기능 선택",
+      "en": "Choose a tool"
+    },
+    "skillLabel": {
+      "ko": "스킬 선택",
+      "en": "Choose a skill"
+    },
+    "sourceLabel": {
+      "ko": "참고한 도구",
+      "en": "Source tools"
+    },
+    "related": {
+      "ko": "관련 프로젝트",
+      "en": "Related projects"
+    },
+    "seeMonitoring": {
+      "ko": "응답이 늦을 때의 화면 보기",
+      "en": "See how the dashboard handles late responses"
+    },
+    "returnArchive": {
+      "ko": "색인함으로 돌아가기",
+      "en": "Back to the archive"
+    },
+    "demo": {
+      "ko": "가상 예시",
+      "en": "Illustration"
+    },
+    "exampleChoice": {
+      "ko": "예시 상황 선택",
+      "en": "Choose a scenario"
+    },
+    "inputSignal": {
+      "ko": "판단 근거",
+      "en": "Evidence considered"
+    },
+    "nextCheck": {
+      "ko": "다음 확인",
+      "en": "What to check next"
+    },
+    "skillChange": {
+      "ko": "스킬에 반영한 기준",
+      "en": "Rules I adapted"
+    },
+    "workshopProof": {
+      "ko": "어디까지 확인했나요?",
+      "en": "What did I verify?"
+    },
+    "resultTable": {
+      "ko": "조건별 결과",
+      "en": "Results by scenario"
+    }
+  }
+}
