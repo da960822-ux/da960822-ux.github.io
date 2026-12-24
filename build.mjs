@@ -1,4 +1,5 @@
 import { build } from 'vite'
+import { createHash } from 'node:crypto'
 import { writeFile, mkdir, copyFile, readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { resolve, dirname } from 'node:path'
@@ -82,6 +83,20 @@ for (const offline of [false, true]) {
     await writeFile(dist + '/offline.js', bundle.code)
   }
 }
+const ver = createHash('sha256')
+  .update(await readFile(dist + '/site.js'))
+  .update(await readFile(dist + '/style.css'))
+  .digest('hex').slice(0, 8)
+await writeFile(dist + '/boot.js', `// Online entry: site.js?v=${ver}
+{
+  const ver = '${ver}'
+  const offline = location.protocol === 'file:'
+  const script = document.createElement('script')
+  if (!offline) script.type = 'module'
+  script.src = new URL(offline ? 'offline.js' : 'site.js?v=' + ver, document.currentScript.src)
+  document.head.appendChild(script)
+}
+`)
 const fonts = {
   'display.woff2': '@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2',
   'text.woff2': '@fontsource-variable/red-hat-text/files/red-hat-text-latin-wght-normal.woff2',
@@ -139,7 +154,7 @@ ${site && !error ? '<meta property="og:url" content="' + canonical + '"><meta pr
 <meta name="theme-color" content="#ecebe7">
 ${!site || error ? '<meta name="robots" content="noindex,nofollow">' : ''}${head}
 <link rel="icon" href="${root}mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${root}fonts.css"><link rel="stylesheet" href="${root}style.css"><script defer src="${root}boot.js"></script>
+<link rel="stylesheet" href="${root}fonts.css"><link rel="stylesheet" href="${root}style.css?v=${ver}"><script defer src="${root}boot.js?v=${ver}"></script>
 <noscript><style>.case-choices,.case-check,.case-help,.case-reset{display:none}.case-alternatives summary{font-size:1.12rem;text-decoration:underline}</style></noscript>
 </head><body data-page="${kind}"><div id="site" data-lang="${lang}" data-page="${kind}" data-id="${id}" data-root="${root}">${content}</div></body></html>`
   const file = dist + '/' + folder + (error ? '404.html' : 'index.html')
@@ -168,5 +183,4 @@ if (site)
       sitemap.map((url) => '<url><loc>' + url + '</loc></url>').join('') +
       '</urlset>',
   )
-await readFile(dist + '/style.css')
 console.log(count + ' HTML files · ' + projects.length + ' projects · KO/EN')

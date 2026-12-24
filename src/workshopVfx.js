@@ -1,12 +1,21 @@
 // Seconds on the same GSAP playhead as the moving hardware.
 export const impact = .28
 export const boot = .54
+export const combineImpacts = [.42, .62, .82]
+export const combineBoot = 1.28
+export const burstDuration = combine => combine ? 2.35 : 1.5
 export const transmission = .38
 
 // Artwork coordinates in the visible 1586 × 510 crop, starting at source row 482.
 const W = 1586, H = 510
 const gold = '#ff9424', mint = '#33ffac', ice = '#22cdff'
 const white = '#fffde9'
+const dockColors = [gold, mint, ice]
+const junction = [969, 301]
+const trunk = [junction, [903, 235], [903, 189], [877, 163], [752, 163]]
+const branch = x => [[x, 245], [x, 280], [x - 21, 301]]
+const merge = combineImpacts[2]
+const branchTime = .18
 const tau = 2 * Math.PI
 const rand = (a, b) => a + Math.random() * (b - a)
 const clamp = x => Math.max(0, Math.min(1, x))
@@ -38,7 +47,9 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
     retry: [125, 70, 400, 170], structure: [580, 50, 345, 225],
     telegram: [950, 50, 240, 210], skills: [1150, 150, 365, 140],
   }
-  let muted, hold, dock, toast, circuit
+  const dockIds = ['writing', 'development', 'report']
+  const docks = []
+  let muted, hold, dock, toast, circuit, branches, combine
   const motes = Array.from({ length: 16 }, () => ({
     phase: Math.random(), x: rand(-1, 1), speed: rand(.4, .85), size: rand(.9, 2.3),
   }))
@@ -49,8 +60,13 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
     const card = panel.querySelector('.ws-tg-toast')
     if (card) toast = [(card.offsetLeft + card.offsetWidth * .22) * scale,
       (card.offsetTop + card.offsetHeight) * scale]
-    const socket = panel.querySelector('.ws-socket[aria-pressed="true"]')
-    if (socket) dock = (socket.offsetLeft + socket.offsetWidth / 2) * scale
+    const selected = panel.querySelector('.ws-socket[aria-pressed="true"]')
+    if (selected) dock = (selected.offsetLeft + selected.offsetWidth / 2) * scale
+    if (!combine) return
+    for (const [i, id] of dockIds.entries()) {
+      const socket = panel.querySelector(`.ws-socket[data-slot="${id}"]`)
+      docks[i] = (socket.offsetLeft + socket.offsetWidth / 2) * scale
+    }
   }
 
   function resize() {
@@ -272,6 +288,25 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
     }
   }
 
+  function trace(points, progress, tail = 0) {
+    const head = Math.floor(clamp(progress) * (points.length - 1))
+    const first = Math.floor(clamp(tail) * (points.length - 1))
+    ctx.beginPath()
+    for (let i = first; i <= head; i++) ctx.lineTo(...points[i])
+    return points[head]
+  }
+
+  function ignite(t) {
+    const age = t - (combine ? combineBoot : boot)
+    if (age < 0) return
+    ring(752, 163, mint, age / .86, 206)
+    if (combine) ring(752, 163, gold, (t - 1.38) / .97, 307)
+    const flash = clamp(1 - age / (combine ? .2 : .14))
+    glow(752, 163, mint, 287, flash, 177)
+    glow(752, 163, white, 220, flash, 127)
+    flare(752, 163, mint, combine ? 194 : 144, clamp(1 - age * 3.7))
+  }
+
   function mount(t) {
     if (t < impact) return
     ring(dock, 259, gold, (t - impact) / .82, 187)
@@ -279,44 +314,64 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
     const progress = (t - impact) / (boot - impact)
     const power = clamp((1.17 - t) * 2)
     if (power) {
-      const head = clamp(progress) * (circuit.length - 1)
-      ctx.beginPath()
-      for (let i = 0; i <= head; i++) ctx.lineTo(...circuit[i])
+      trace(circuit, progress)
       neon(mint, 4, power * .78)
-      ctx.beginPath()
-      for (let i = Math.floor(clamp(progress - .34) * (circuit.length - 1)); i <= head; i++) {
-        ctx.lineTo(...circuit[i])
-      }
+      const head = trace(circuit, progress, progress - .34)
       neon(gold, 6, power)
-      flare(...circuit[Math.floor(head)], mint, 84, power)
+      flare(...head, mint, 84, power)
     }
-    if (t < boot) return
-    ring(752, 163, mint, (t - boot) / .86, 206)
-    const flash = clamp(1 - (t - boot) / .14)
-    glow(752, 163, mint, 287, flash, 177)
-    glow(752, 163, white, 220, flash, 127)
-    flare(752, 163, mint, 144, clamp(1 - (t - boot) * 3.7))
+    ignite(t)
   }
 
-  function traceCircuit() {
+  function assemble(t) {
+    const power = clamp((2.25 - t) / (2.25 - combineBoot))
+    for (const [i, path] of branches.entries()) {
+      const age = t - combineImpacts[i]
+      if (age < 0) continue
+      const x = path[0][0], color = dockColors[i]
+      ring(x, 259, color, age / .65, 142 + 18 * i)
+      flare(x, 259, color, 110 + 12 * i, clamp(1 - age / .28))
+      const progress = age / branchTime
+      const head = trace(path, progress)
+      neon(color, 3.8, power * .54)
+      if (progress < 1.35) {
+        trace(path, progress, progress - .35)
+        neon(gold, 5, clamp((1.35 - progress) * 3))
+        flare(...head, color, 64, clamp((1.35 - progress) * 3))
+      }
+    }
+    if (t < merge) return
+    const progress = (t - merge) / (combineBoot - merge)
+    flare(...junction, mint, 146, power * (.35 + .65 * clamp(1 - progress * 2)))
+    const head = trace(circuit, progress)
+    stroke(mint, 56, power * .12)
+    stroke(mint, 28, power * .33)
+    stroke(mint, 15, power * .78)
+    neon(gold, 8, power)
+    if (t < combineBoot) {
+      trace(circuit, progress, progress - .28)
+      neon(white, 9, 1)
+      flare(...head, mint, 111, 1)
+    }
+    ignite(t)
+  }
+
+  function traceCircuit(points) {
     // Equidistant samples give the bolt a constant speed through the chamfered turns.
-    const points = [[dock, 245], [dock, 280], [dock - 21, 301], [969, 301],
-      [903, 235], [903, 189], [877, 163], [752, 163]]
-    circuit = []
+    const path = []
     for (let i = 1; i < points.length; i++) {
       const [x, y] = points[i - 1], [nx, ny] = points[i]
       const steps = Math.ceil(Math.hypot(nx - x, ny - y) / 3)
-      for (let j = 0; j < steps; j++) circuit.push([mix(x, nx, j / steps), mix(y, ny, j / steps)])
+      for (let j = 0; j < steps; j++) path.push([mix(x, nx, j / steps), mix(y, ny, j / steps)])
     }
-    circuit.push(points[points.length - 1])
-    for (let i = 0; i < circuit.length; i += 5) {
-      spray(...circuit[i], 1, i % 2 ? mint : gold, mix(impact, boot, i / circuit.length), 0, 185)
-    }
+    path.push(points[points.length - 1])
+    return path
   }
 
-  function trigger(active, choice, suppress) {
+  function trigger(active, choice, suppress, combineSkills = false) {
     sparks.length = shards.length = packets.length = 0
     muted = suppress
+    combine = active === 'skills' && combineSkills
     hold = choice === 'unreadable'
     measure()
     if (active === 'retry') {
@@ -343,12 +398,31 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
         }
       }
     } else {
-      spray(dock, 259, 46, gold, impact, .086, 750)
-      traceCircuit()
+      if (combine) {
+        branches = docks.map((x, i) => {
+          const hit = combineImpacts[i]
+          spray(x, 259, 28, dockColors[i], hit, .065, 720)
+          spray(x, 259, 12, i ? gold : white, hit, .085, 585)
+          return traceCircuit([...branch(x), junction])
+        })
+        spray(...junction, 22, mint, merge, .12, 437)
+        circuit = traceCircuit(trunk)
+      } else {
+        spray(dock, 259, 46, gold, impact, .086, 750)
+        circuit = traceCircuit([...branch(dock), ...trunk])
+      }
+      const start = combine ? merge : impact
+      const end = combine ? combineBoot : boot
+      const step = combine ? 2 : 5
+      for (let i = 0; i < circuit.length; i += step) {
+        const at = mix(start, end, i / (circuit.length - 1))
+        spray(...circuit[i], combine ? 2 : 1, (i / step) % 2 ? mint : gold, at, 0, combine ? 326 : 185)
+      }
     }
   }
 
   function ambient(active) {
+    if (active === 'skills' && dock == null) return
     const color = active === 'retry' ? gold : active === 'telegram' ? ice : mint
     for (const [i, p] of motes.entries()) {
       const u = (ambientTime * p.speed + p.phase) % 1
@@ -382,13 +456,14 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
     const t = burstTime()
     clear = idle[active]
     ambient(active)
-    if (t != null && t < 1.5) {
+    if (t != null && t < burstDuration(combine)) {
       clear = full
       // Center of the illuminated lens at (882, 836) in console.webp.
       flare(882, 354, gold, 104, clamp(1 - t / .39))
       if (active === 'retry') rewind(t)
       else if (active === 'structure') scan(t)
       else if (active === 'telegram') radio(t)
+      else if (combine) assemble(t)
       else mount(t)
       drawSparks(t)
     }

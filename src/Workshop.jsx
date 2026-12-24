@@ -1,6 +1,8 @@
 import React, { Fragment, useRef, useState } from 'react'
 import { gsap, useGSAP, motionQuery } from './motion.js'
-import { createWorkshopVfx, impact, boot, transmission } from './workshopVfx.js'
+import {
+  createWorkshopVfx, impact, boot, transmission, combineImpacts, combineBoot, burstDuration,
+} from './workshopVfx.js'
 import content from './data/workshop.json'
 import './workshop.css'
 
@@ -203,9 +205,10 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
       return
     }
     const muted = broadcasts[choice]?.badge === 'MUTED'
-    vfx.current.trigger(active, choice, muted)
+    const combine = active === 'skills' && effect === 'combine'
+    vfx.current.trigger(active, choice, muted, combine)
     const change = gsap.timeline({ paused: reels.paused() })
-      .to({}, { duration: 1.5 }, 0)
+      .to({}, { duration: burstDuration(combine) }, 0)
       .fromTo(panel, { y: 3, scale: .994 }, {
         y: 0, scale: 1, duration: .28, ease: 'elastic.out(1.1, 0.5)',
       }, 0)
@@ -225,21 +228,38 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
         opacity: 0, scale: .42, duration: .53, ease: 'elastic.out(1.1, .52)',
       }, muted ? .22 : transmission)
     } else if (active === 'skills') {
-      const slot = panel.querySelector('.ws-socket[aria-pressed="true"] .ws-slot')
-      change.set(slot, { '--peek': '0%', filter: 'drop-shadow(0 1.15cqw .6cqw #160b07ba)' }, 0)
-        .to(slot, { yPercent: -38, scale: 1.06, duration: .14, ease: 'power3.out' }, 0)
-        .to(slot, { yPercent: 0, scale: 1, duration: .09, ease: 'power3.in' }, impact - .09)
-        .set(slot, { clearProps: 'filter' }, impact)
-        .to(slot, { yPercent: -4, duration: .045, ease: 'power2.out' }, impact)
-        .to(slot, { yPercent: 0, duration: .1, ease: 'bounce.out', clearProps: 'transform,--peek' }, impact + .045)
-        .from('.ws-checklist b', { opacity: 0, duration: .1 }, boot)
-        .from('.ws-checklist span', { opacity: 0, yPercent: -28, stagger: .11, duration: .14 }, boot + .09)
+      const { filter, ...rise } = combine
+        ? { yPercent: -48, scale: 1.08, duration: .2, filter: 'drop-shadow(0 1.45cqw .75cqw #160b07cc)' }
+        : { yPercent: -38, scale: 1.06, duration: .14, filter: 'drop-shadow(0 1.15cqw .6cqw #160b07ba)' }
+      const slam = combine ? .11 : .09
+      const ignition = combine ? combineBoot : boot
+      skills.forEach(({ id }, i) => {
+        if (!combine && id !== choice) return
+        const slot = panel.querySelector(`.ws-socket[data-slot="${id}"] .ws-slot`)
+        const start = combine ? i * .09 : 0
+        const hit = combine ? combineImpacts[i] : impact
+        change.set(slot, { '--peek': '0%', filter }, start)
+          .to(slot, { ...rise, ease: 'power3.out' }, start)
+          .to(slot, { yPercent: 0, scale: 1, duration: slam, ease: 'power3.in' }, hit - slam)
+          .set(slot, { clearProps: 'filter' }, hit)
+          .to(slot, { yPercent: -4, duration: .045, ease: 'power2.out' }, hit)
+          .to(slot, { yPercent: 0, duration: .1, ease: 'bounce.out', clearProps: 'transform,--peek' }, hit + .045)
+        if (combine) {
+          change.fromTo(panel, { y: [2.6, 3.4, 4.8][i] }, {
+            y: 0, duration: .18, ease: 'power3.out', immediateRender: false,
+          }, hit)
+        }
+      })
+      change.from('.ws-checklist b', { opacity: 0, duration: .1 }, ignition)
+        .from('.ws-checklist span', {
+          opacity: 0, yPercent: -28, stagger: combine ? .14 : .11, duration: .14,
+        }, ignition + .09)
     }
     burst.current = change
     return () => {
       burst.current = null
     }
-  }, { scope: chassis, dependencies: [active, choice, pulse, url], revertOnUpdate: true })
+  }, { scope: chassis, dependencies: [active, choice, pulse, effect, url], revertOnUpdate: true })
 
   return (
     <div className="ws-stage">
@@ -396,7 +416,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
   const related = { from: 'workshop', module: module.id, [choiceKey]: choice.id, via: query.from }
   const fromQuestion = query.from === 'questions'
 
-  function chooseModule(id, effect = 'switch') {
+  function chooseModule(id, effect = id === 'skills' ? 'combine' : 'switch') {
     if (id === module.id) {
       setFeedback(({ count }) => ({ count: count + 1, text: result, effect }))
       return
