@@ -1,5 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { replayReview } from './rules/review.mjs'
+import { reviewCases, reviewInitial } from './data/review-lab.mjs'
 import { compareAnswers } from './rules/recommend.mjs'
 import { feedbackCounts } from './rules/feedback.mjs'
 import reviewCode from './rules/review.mjs?raw'
@@ -8,16 +9,6 @@ import feedbackCode from './rules/feedback.mjs?raw'
 import './decision-lab.css'
 
 const scenarios = {
-  review: {
-    code: reviewCode, initial: '100',
-    title: ['저장에 성공했는데 이력이 없다면', 'A saved value with no history'],
-    lead: ['가상 레코드에 같은 입력을 두 번 처리합니다. 저장한 값은 남아 있고 이력만 빠졌을 때 두 번째 판정이 무엇인지 확인해 보세요.',
-      'Run the same input twice on a fictional record. Check what the second pass does when the value exists and its history is missing.'],
-    explanation: ['값과 이력은 별개의 증거입니다. 이 예시는 원문에 0건이 명시되고 저장 직전에도 빈칸일 때만 0을 씁니다. 중간에 다른 값이 들어오면 판정을 멈춥니다.',
-      'The value and its history are separate evidence. This example writes zero only when the source explicitly reports zero and the field is still blank. A conflicting value stops the correction.'],
-    limit: ['여기서는 순차 실행만 비교합니다. 동시 요청이 같은 빈칸을 읽는 경우에는 저장 시점에 이전 값이나 버전을 다시 대조해야 합니다. 실제 업무에서 사용한 저장 방식은 공개하지 않습니다.',
-      'This models sequential runs. Two concurrent readers could both see a blank. A real write would need to check the prior value or version atomically. Production storage details are omitted.'],
-  },
   recommendations: {
     code: compareCode, initial: '11111',
     title: ['모델명 검색만으로 추천을 세면', 'A model mention can inflate the count'],
@@ -38,13 +29,6 @@ const scenarios = {
     limit: ['이 집계는 다음에 볼 제품 속성과 콘텐츠를 고르는 데 씁니다. 협업 성과를 평가하려면 노출 규모와 대상이 비슷한 콘텐츠, 실제 전환 자료가 필요합니다.',
       'These counts help choose which product attributes and content to review next. Measuring partnership performance requires comparable reach and audiences, plus conversion data.'],
   },
-}
-const decisions = {
-  hold: ['근거 부족 · 보류', 'Hold · no evidence'],
-  write: ['빈칸에 0 기록', 'Write zero'],
-  conflict: ['8건 보존 · 재확인', 'Keep 8 · conflict'],
-  inspect: ['추가 저장 없이 이력 확인', 'Inspect history only'],
-  keep: ['저장값과 이력 유지', 'Keep value and log'],
 }
 const answers = [
   { text: ['“M1을 권합니다.”', '“I recommend M1.”'], mentions: ['M1'], first: 'M1', matched: true, label: ['첫 추천 M1 · 규격 일치', 'M1 first · variant match'] },
@@ -86,19 +70,123 @@ function Bar({ title, count, total }) {
   </div>
 }
 
+const reviewStates = {
+  PENDING: ['판정 대기', 'Decision pending'],
+  FAST_RESOLVED: ['규칙 판정 완료', 'Rule decision ready'],
+  FETCHED: ['원문 확보', 'Source fetched'],
+  JUDGED: ['판정 근거 확인', 'Verdict validated'],
+  WRITING: ['저장 요청 진행 중', 'Submission in progress'],
+  WRITTEN: ['저장 확인 완료', 'Write verified'],
+  HOLD: ['보류', 'Hold'],
+  VERIFY_PENDING: ['제출 결과 확인 중', 'Verification pending'],
+}
+
+function ReviewLab({ lang, query, update, ready }) {
+  const caseId = query.labCase ?? 'verify'
+  const ko = lang === 'ko'
+  const t = (korean, english) => ko ? korean : english
+  const [followedCase, setFollowedCase] = useState(null)
+  const scenario = reviewCases[caseId]
+  const followed = followedCase === caseId
+  const events = followed ? [...scenario.events, ...scenario.followUp] : scenario.events
+  const trace = replayReview(reviewInitial, events)
+  const result = trace.at(-1)
+  const next = followed
+    ? t('현재 값과 이번 요청의 변경 기록을 모두 확인했습니다.', 'The current value and the change record for this request are verified.')
+    : t(...scenario.summary)
+
+  return <section className="decision-lab review-lab" aria-labelledby="lab">
+    <h2 id="lab" tabIndex={-1}>{t('저장 응답이 끊긴 뒤 무엇을 확인할까요?', 'What do you check after a write response is lost?')}</h2>
+    <p className="lab-lead">{t(
+      '이 실험은 가상 요청을 순서대로 처리합니다. 값이 보이더라도 이번 요청의 변경 이력을 찾아야 저장이 확인됩니다.',
+      'This experiment processes fictional requests in sequence. To verify a write, read back the value and the change record for that request.',
+    )}</p>
+    <div className="lab-layout">
+      {ready && <fieldset>
+        <legend>{t('공개용 가상 사례', 'Fictional test cases')}</legend>
+        {Object.entries(reviewCases).map(([id, entry]) => <label className="lab-evidence-row" key={id}>
+          <input type="radio" name="review-lab-case" value={id} checked={caseId === id}
+            aria-labelledby={`lab-case-${id}`} aria-describedby={`lab-evidence-${id}`}
+            onChange={() => {
+              setFollowedCase(null)
+              update({ labCase: id })
+            }} />
+          <span id={`lab-case-${id}`}>{t(...entry.label)}</span>
+          <span className="lab-evidence" id={`lab-evidence-${id}`}>{t(...entry.evidence)}</span>
+        </label>)}
+      </fieldset>}
+      <div className="lab-monitor instrument">
+        <div className="lab-top">
+          <b className="signal">{t('실행 결과', 'Output')}</b>
+          {ready && <button type="button" onClick={() => {
+            setFollowedCase(null)
+            update({ labCase: null })
+          }}>{t('초기 입력 복원', 'Reset inputs')}</button>}
+        </div>
+        <div className="lab-output" role="status" aria-atomic="true">
+          <h3>{t(...reviewStates[result.state])} <code>{result.state}</code></h3>
+          <ol className="lab-state-path" aria-label={t('상태 전이', 'State transitions')}>
+            {trace.map(({ state }, i) => {
+              const event = events[i - 1]?.type
+              if (event === 'MOCK_WRITE') return null
+              return <li key={i}><code>{state}</code>{event === 'READ_BACK' && <small>{event}</small>}</li>
+            })}
+          </ol>
+          <dl className="lab-trace">
+            <div><dt>{t('재조회 값', 'Current value')}</dt><dd>{result.current ?? t('빈칸', 'Blank')}</dd></div>
+            <div><dt>{t('요청', 'Request')}</dt><dd>{result.requestId ?? result.requests.at(-1) ?? '—'}</dd></div>
+            <div><dt>{t('변경 기록', 'Change record')}</dt><dd>{result.receipt
+              ? `${result.receipt.id} · ${result.receipt.requestId}`
+              : result.reads ? t('미확인', 'Unverified') : '—'}</dd></div>
+            <div><dt>{t('제출 시도 / 가상 반영 / 재조회', 'Attempts / simulated writes / readbacks')}</dt>
+              <dd>{result.requests.length} / {result.writes} / {result.reads}</dd></div>
+          </dl>
+          <p><b>{t('근거', 'Evidence')}</b> {t(...scenario.evidence)}</p>
+          <p><b>{t('다음 확인', 'Follow-up')}</b> {next}</p>
+        </div>
+        {ready && scenario.action && <button type="button" className="lab-follow-up"
+          aria-disabled={followed} onClick={() => setFollowedCase(caseId)}>{t(...scenario.action)}</button>}
+      </div>
+    </div>
+    {!ready && <table className="lab-scenario-table">
+      <caption>{t('다른 가상 사례', 'Other fictional cases')}</caption>
+      <thead><tr><th scope="col">{t('사례', 'Case')}</th><th scope="col">{t('결과', 'Result')}</th></tr></thead>
+      <tbody>{Object.entries(reviewCases).filter(([id]) => id !== caseId).map(([id, entry]) => {
+        const { state } = replayReview(reviewInitial, entry.events).at(-1)
+        return <tr key={id}><th scope="row">{t(...entry.label)}</th>
+          <td><b>{t(...reviewStates[state])}</b><br />{t(...entry.summary)}</td></tr>
+      })}</tbody>
+    </table>}
+    <details className="lab-code">
+      <summary>{t('이 예시에서 실행한 JavaScript 보기', 'Inspect the JavaScript behind this example')}</summary>
+      <p>{t('공개 시연용 코드입니다. 입력은 브라우저 안에서 처리합니다.', 'The public simulation processes inputs in the browser.')}</p>
+      <pre><code>{reviewCode.trim()}</code></pre>
+    </details>
+    <div className="lab-reading">
+      <div><h3>{t('왜 이렇게 설계했나요?', 'Rationale')}</h3>
+        <p>{t(
+          '현재 값이 같아도 다른 요청의 이력만 있으면 제출 결과를 확인 중으로 둡니다. 전송 전에 멈췄다는 기록을 받은 경우에는 이전 판정으로 돌아가 제출 전 검사를 다시 합니다.',
+          'A matching value with history from another request stays pending. Confirmed non-delivery returns the case to its previous verdict for a fresh pre-submit check.',
+        )}</p></div>
+      <div><h3>{t('어디까지 확인할 수 있나요?', 'Scope of the experiment')}</h3>
+        <p>{t(
+          '가상 요청을 순서대로 재생합니다. 실제 업무에서 사용한 저장 방식은 공개하지 않습니다.',
+          'The lab replays fictional requests in sequence. Production storage details are omitted.',
+        )}</p></div>
+    </div>
+  </section>
+}
+
 export default function DecisionLab({ id, lang, query, update, ready }) {
+  if (id === 'review') return <ReviewLab {...{ lang, query, update, ready }} />
+
   const ko = lang === 'ko'
   const text = pair => pair[ko ? 0 : 1]
   const s = scenarios[id]
   const selected = query.lab || s.initial
   const checked = i => selected[i] === '1'
-  const review = id === 'review'
   const comparison = id === 'recommendations'
-  const rows = review ? [
-    { text: ['원문에 후기 0건이 명시됨', 'Source explicitly states zero'], label: ['원문', 'Source'] },
-    { text: ['저장 직전에 다른 값 8건이 들어옴', 'A count of 8 arrives before the write'], label: ['경합', 'Conflict'] },
-    { text: ['첫 저장의 변경 이력을 확인할 수 있음', 'The first write has a readable log'], label: ['이력', 'Log'] },
-  ] : comparison ? answers : comments
+  const rows = comparison ? answers : comments
   const sample = rows.filter((_, i) => checked(i))
   function toggle(i) {
     const next = selected.slice(0, i) + (checked(i) ? '0' : '1') + selected.slice(i + 1)
@@ -106,19 +194,7 @@ export default function DecisionLab({ id, lang, query, update, ready }) {
   }
 
   let result
-  if (review) {
-    const { first, saved, history, replay, writes } = replayReview({
-      evidence: checked(0) ? 0 : null, current: checked(1) ? 8 : null, logAvailable: checked(2),
-    })
-    result = <>
-      <dl className="lab-trace" key={selected}>
-        <div><dt>{ko ? '첫 판정' : 'First pass'}</dt><dd className="signal" data-pass={first === 'write'}>{text(decisions[first])}</dd></div>
-        <div><dt>{ko ? '재조회' : 'Read back'}</dt><dd className="signal" data-pass={history}>{saved ?? (ko ? '빈칸' : 'Blank')} · {writes ? history ? (ko ? '이력 확인' : 'Logged') : (ko ? '이력 미확인' : 'Log missing') : (ko ? '변경 없음' : 'Unchanged')}</dd></div>
-        <div><dt>{ko ? '같은 입력 재처리' : 'Second pass'}</dt><dd className="signal" data-pass={replay === 'keep'}>{text(decisions[replay])}</dd></div>
-      </dl>
-      <p>{ko ? '가상 레코드 쓰기 횟수 · 두 번의 순차 처리 합계' : 'Simulated writes across both passes'} <strong>{writes}</strong></p>
-    </>
-  } else if (comparison) {
+  if (comparison) {
     const r = compareAnswers(sample, 'M1')
     result = <>
       <Bar title={ko ? 'M1 언급 / 받은 답변' : 'M1 mentioned / answers'} count={r.mentions} total={r.answered} />
@@ -140,16 +216,16 @@ export default function DecisionLab({ id, lang, query, update, ready }) {
     <div className="lab-layout">
       <fieldset>
         <legend>{ko ? '공개용 가상 입력' : 'Fictional test inputs'}</legend>
-        {!review && <p>{ko
+        <p>{ko
           ? '행의 숫자는 전체 집계의 분자와 분모에 각각 더해지는 건수입니다.'
-          : 'Each row shows how many counts it adds to the numerator and denominator.'}</p>}
-        {rows.map((row, i) => <label className={review ? undefined : 'lab-evidence-row'} key={i}>
+          : 'Each row shows how many counts it adds to the numerator and denominator.'}</p>
+        {rows.map((row, i) => <label className="lab-evidence-row" key={i}>
           {ready ? <input type="checkbox" checked={checked(i)} onChange={() => toggle(i)}
             aria-labelledby={`lab-input-${i}`} aria-describedby={`lab-evidence-${i}`} /> : <span>{checked(i) ? '✓' : '–'}</span>}
           <span id={`lab-input-${i}`}>{text(row.text)}</span>
           <span className="lab-evidence" id={`lab-evidence-${i}`}>
             <span>{text(row.label)}</span>
-            {!review && <b><RowContribution row={row} selected={checked(i)} comparison={comparison} ko={ko} /></b>}
+            <b><RowContribution row={row} selected={checked(i)} comparison={comparison} ko={ko} /></b>
           </span>
         </label>)}
       </fieldset>

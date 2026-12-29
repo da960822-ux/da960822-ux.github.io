@@ -1,11 +1,19 @@
 import data from './data/portfolio.json' with { type: 'json' }
 import background from './data/background.json' with { type: 'json' }
+import workshop from './data/workshop.json' with { type: 'json' }
+import { reviewCases } from './data/review-lab.mjs'
 
-const scenarios = {
-  retry: ['pass', 'stop', 'blocked'],
-  structure: ['unreadable', 'changed'],
-  telegram: ['alert', 'incomplete', 'resolved', 'partial', 'same'],
-  skills: ['writing', 'development', 'report'],
+const scenarios = Object.fromEntries(workshop.modules.map(({ id, choices }) => [
+  id, (id === 'skills' ? workshop.skills : choices).map(choice => choice.id),
+]))
+const legacyWorkshop = {
+  retry: { pass: 'recheck', blocked: 'batch-block' },
+  telegram: { alert: 'pending', incomplete: 'pending', resolved: 'pending', partial: 'pending', same: 'pending' },
+  skills: { writing: 'approval', development: 'approval', report: 'approval' },
+}
+const legacyLab = {
+  '000': 'hold', '001': 'hold', '010': 'hold', '011': 'hold',
+  '100': 'verify', '101': 'confirmed', '110': 'conflict', '111': 'conflict',
 }
 
 export function inGroup(project, group) {
@@ -29,7 +37,7 @@ export function selections({ page, project }, raw) {
     if (['airnote', 'goat', 'batmeori'].includes(project.id)) pick('from', ['archive'])
     if (project.id === 'airnote') pick('from', ['questions'])
     if (['airnote', 'facefit', 'batmeori'].includes(project.id)) pick('from', ['featured'])
-    if (['ai-office', 'airnote', 'facefit'].includes(project.id)) pick('from', ['engineering'])
+    if (['ai-office', 'airnote', 'facefit', 'review'].includes(project.id)) pick('from', ['engineering'])
     if (['review', 'recommendations', 'batmeori'].includes(project.id)) pick('from', ['showcase'])
     if (['review', 'recommendations'].includes(project.id)) pick('from', ['workshop'])
     if (!out.from || out.from === 'projects') {
@@ -39,6 +47,9 @@ export function selections({ page, project }, raw) {
       pick('condition', ['unknown', 'explicit-zero', 'equal', 'unconfirmed'])
       pick('panel', ['partial', 'recovered'])
       if (out.from === 'workshop') pick('origin', ['monitoring'])
+      pick('labCase', Object.keys(reviewCases))
+      if (!out.labCase && typeof raw.lab === 'string' && Object.hasOwn(legacyLab, raw.lab))
+        out.labCase = legacyLab[raw.lab]
     }
     if (project.id === 'recommendations') {
       pick('unit', ['brand', 'model'])
@@ -46,7 +57,7 @@ export function selections({ page, project }, raw) {
       pick('sample', ['empty'])
     }
     if (project.id === 'creator-insights') pick('topic', ['product', 'creator'])
-    const inputCount = {review: 3, recommendations: 5, 'creator-insights': 5}[project.id]
+    const inputCount = {recommendations: 5, 'creator-insights': 5}[project.id]
     if (inputCount && typeof raw.lab === 'string' && raw.lab.length === inputCount && /^[01]+$/.test(raw.lab)) {
       out.lab = raw.lab
     }
@@ -55,10 +66,22 @@ export function selections({ page, project }, raw) {
   if (page === 'workshop' || out.from === 'workshop') {
     if (out.from === 'workshop') pick('via', ['archive', 'questions'])
     pick('module', Object.keys(scenarios))
-    const mod = out.module || 'structure'
-    pick(mod === 'skills' ? 'skill' : 'scenario', scenarios[mod])
+    const mod = out.module || workshop.defaultModule
+    const key = mod === 'skills' ? 'skill' : 'scenario'
+    const aliases = legacyWorkshop[mod]
+    if (aliases && Object.hasOwn(aliases, raw[key])) out[key] = aliases[raw[key]]
+    else pick(key, scenarios[mod])
   }
   return out
+}
+
+export function workshopAnchorModule(anchor) {
+  const module = anchor.startsWith('work-') && anchor.slice(5)
+  return Object.hasOwn(scenarios, module) ? module : undefined
+}
+
+export function hasLegacyWorkshopChoice(raw, query) {
+  return ['scenario', 'skill'].some(key => query[key] && raw[key] !== query[key])
 }
 
 export function suffix(query = {}, anchor = '') {

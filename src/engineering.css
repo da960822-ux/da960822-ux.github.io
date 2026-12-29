@@ -631,3 +631,14 @@
     break-after: avoid;
   }
 }
+.engineering-review {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  border-top: 1px solid var(--eng-line);
+  margin-top: 24px;
+  padding-top: 16px;
+}
+.engineering-review a { font-weight: 700; }

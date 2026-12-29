@@ -18,7 +18,7 @@ const words = {
   hold: ['보류', 'Hold'],
   correct: ['정정 · 확인 완료', 'Corrected · verified'],
   keep: ['유지', 'Keep'],
-  verify: ['정정 · 확인 필요', 'Corrected · needs verification'],
+  verify: ['제출 결과 확인 중', 'Verification pending'],
   holdReason: [
     '원문 근거가 없어 빈칸을 보존하고 확인 사유를 남기는 경우입니다.',
     'Without a source count, this scenario keeps the field blank and records why it needs review.',
@@ -32,15 +32,15 @@ const words = {
     'Both counts are 8, so there is no change to save.',
   ],
   verifyReason: [
-    '값은 0으로 저장된 상태를 가정합니다. 후속 작업은 변경 이력 확인입니다.',
-    'This scenario assumes zero was saved. The next step is to verify its history.',
+    '재조회 값은 0입니다. 이번 요청의 변경 이력이 확인될 때까지 제출 결과는 확인 중으로 둡니다.',
+    'Readback shows zero. The submission stays pending until this request’s change record is verified.',
   ],
   input: ['기존 값', 'Previous'],
   source: ['원문', 'Source'],
   result: ['판정', 'Decision'],
   blank: ['빈칸', 'Blank'],
   unavailable: ['미확인', 'Unavailable'],
-  saved: ['가상 저장값', 'Simulated saved value'],
+  saved: ['재조회 값', 'Readback value'],
   history: ['변경 이력', 'History'],
   write: ['저장 작업', 'Write'],
   noWrite: ['저장 안 함', 'No write'],
@@ -50,18 +50,6 @@ const words = {
   allCases: ['조건별 결과 모두 보기', 'See all conditions'],
   response: ['응답 상태', 'Response state'],
   monitoring: ['모니터링 화면 개선', 'Monitoring view'],
-  monitorQ: [
-    '응답이 오지 않은 항목은 어떻게 표시할까요?',
-    'How should an item with no response appear?',
-  ],
-  monitorIntro: [
-    '결과가 도착한 항목부터 보여주고, 아직 응답이 없는 항목에는 ‘응답 대기’라고 표시했습니다. 빠진 응답을 다시 받아도 확인이 필요한 항목은 그대로 남습니다.',
-    'Results appear as they arrive. Missing responses stay pending. A retry does not erase items that still need review.',
-  ],
-  monitorReplay: [
-    '저장한 응답을 같은 대기 시간과 캐시 조건에서 변경 전후 각 1회 재생했습니다.',
-    'I replayed a saved response once per version with the same delay and cache settings.',
-  ],
   partial: ['일부만 도착했을 때', 'Partial response'],
   recovered: ['다시 조회한 뒤', 'After retry'],
   ok: ['정상', 'Confirmed'],
@@ -175,7 +163,7 @@ function ReviewTable({ lang }) {
                 <td>{row.previous === null ? t('blank', lang) : row.previous}</td>
                 <td>{row.source === null ? t('unavailable', lang) : row.source}</td>
                 <td>{t(resultFor[id][0], lang)}</td>
-                <td>{row.source === 0 ? row.source : t('noWrite', lang)}</td>
+                <td>{row.source === 0 ? row.source : '—'}</td>
                 <td>
                   {t(
                     id === 'explicit-zero' ? 'checked' : id === 'unconfirmed' ? 'notChecked' : 'na',
@@ -227,22 +215,16 @@ function ReviewProcess({ lang, condition }) {
   const steps =
     lang === 'ko'
       ? [
-          ['입력', '검수 규칙에 따라 후기 수가 비었거나 원문과 대조할 상품을 고릅니다.'],
-          ['분석', 'AI가 같은 상품의 원문에서 후기 수를 뒷받침하는 문구를 찾습니다.'],
-          [
-            '검증',
-            '원문에 적힌 수와 기존 값을 비교합니다. 근거가 없으면 담당자에게 확인할 이유를 남깁니다.',
-          ],
-          ['결과', '값을 고쳤다면 저장한 수와 변경 이력을 따로 확인합니다.'],
+          ['배치 선별', '수집 품질을 먼저 검사합니다. 상세 수집이 비어 있는 배치는 후보에서 격리합니다.'],
+          ['근거 확보', '같은 상품의 원문과 확인된 기록을 확보합니다. 근거 조회는 병렬로 처리합니다.'],
+          ['판정 근거 확인', '명시된 값은 규칙으로 처리합니다. 모델이 판정안을 내면 값과 인용을 원문에 대조합니다.'],
+          ['값·이력 재조회', '확정 값은 한 건씩 저장합니다. 재조회에서 값과 이번 요청의 변경 이력을 대조합니다.'],
         ]
       : [
-          ['Input', 'Review rules flag blank counts and products that need a source check.'],
-          ['Analysis', 'AI looks for a review count on the matching product page.'],
-          [
-            'Verification',
-            'The tool compares the two counts and flags missing evidence for a person to review.',
-          ],
-          ['Outcome', 'After a correction, I check the saved count and its history separately.'],
+          ['Screen the batch', 'Check collection quality first. Isolate batches with missing detail records.'],
+          ['Gather evidence', 'Gather the source and verified records for the same product. Evidence lookup runs in parallel.'],
+          ['Validate the verdict', 'Resolve explicit values by rule. Check any model-proposed value and quotation against the source.'],
+          ['Read back value and history', 'Save confirmed corrections one at a time. Read back the value and the change record for each request.'],
         ]
   return (
     <ol className="review-process" ref={list}>
@@ -303,8 +285,8 @@ function Review({ lang, query, update, ready }) {
               <span>{t(resultFor[condition][1], lang)}</span>
             </div>
             <div className="review-trace">
-              <small>{t('write', lang)}</small>
-              <b>{zero ? `${t('saved', lang)} 0` : t('noWrite', lang)}</b>
+              <small>{t(zero ? 'saved' : 'write', lang)}</small>
+              <b>{zero ? 0 : t('noWrite', lang)}</b>
             </div>
             <div className="review-trace">
               <small>{t('history', lang)}</small>
@@ -316,7 +298,7 @@ function Review({ lang, query, update, ready }) {
                 unknown: bilingual(lang, '담당자가 원문을 다시 확인', 'Ask a person to verify the source'),
                 'explicit-zero': bilingual(lang, '저장값과 이력 대조 완료', 'Saved value and history checked'),
                 equal: bilingual(lang, '현재 값 유지', 'Leave the current value in place'),
-                unconfirmed: bilingual(lang, '이미 저장한 값의 이력을 확인', 'Check the history for the saved value'),
+                unconfirmed: bilingual(lang, '이번 요청의 변경 이력을 확인', 'Check the change record for this request'),
               }[condition]}</b>
             </div>
           </div>
@@ -412,10 +394,10 @@ function Monitoring({ lang, query, update, ready }) {
           </CaseReference>
         </div>
         <div className="case-reading">
-          <h3>{t('monitorQ', lang)}</h3>
-          <p>{t('monitorIntro', lang)}</p>
+          <h3>{portfolio.monitoring.title[lang]}</h3>
+          <p>{portfolio.monitoring.copy[lang]}</p>
           <h4 className="monitor-replay-title">{bilingual(lang, '저장 응답 재생 결과', 'Saved-response replay')}</h4>
-          <p>{t('monitorReplay', lang)}</p>
+          <p>{portfolio.monitoring.test[lang]}</p>
           <dl className="monitor-replay-results">
             <div><dt>{bilingual(lang, '첫 표시', 'First result')}</dt><dd>{bilingual(lang, '변경 후 먼저 표시', 'Appeared earlier after the change')}</dd></div>
             <div><dt>{bilingual(lang, '재조회 후 최종 값', 'Final values after retry')}</dt><dd>{bilingual(lang, '변경 전후 일치', 'Matched across both versions')}</dd></div>
@@ -762,7 +744,7 @@ export default function CaseDemo({ id, ...props }) {
         <div className="case-evidence-layout">
           <Review {...props} />
           <div className="case-reading">
-            <h3>{bilingual(props.lang, '어디에서 AI 판단을 멈출까요?', 'When does the AI hand the decision back?')}</h3>
+            <h3>{bilingual(props.lang, '정정 전후에 무엇을 확인할까요?', 'What do we check before and after a correction?')}</h3>
             <ReviewProcess lang={props.lang} condition={props.query.condition} />
           </div>
         </div>

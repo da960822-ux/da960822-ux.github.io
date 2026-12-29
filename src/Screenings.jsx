@@ -327,17 +327,17 @@ export function Showcase({ lang, href, ready }) {
         <h3 id="showcase-review-title">{ko ? '빈칸과 0건은 다릅니다' : 'A blank is not zero'}</h3>
         <div className="showcase-visual showcase-review" data-tilt-surface="">
           <TiltLight />
-          <div className="showcase-plate" role="img" aria-label={ko ? '가상 검수표: 원문 미확인은 보류, 명시적 0건은 정정' : 'Sample review: unverified source is held, explicit zero is corrected'}>
+          <div className="showcase-plate" role="img" aria-label={ko ? '가상 검수표. 원문 미확인은 보류, 0건으로 명시는 정정 후보.' : 'Fictional review sheet. Source unavailable: hold. Explicit zero: correction candidate.'}>
             <div className="showcase-paper-head"><span>{ko ? '검수표' : 'REVIEW SHEET'}</span><span>{ko ? '가상 예시' : 'SAMPLE'}</span></div>
             <div className="showcase-table">
               <span>{ko ? '원문 상태' : 'SOURCE'}</span><span>{ko ? '판단' : 'DECISION'}</span>
-              <b>{ko ? '확인할 수 없음' : 'Unavailable'}</b><strong><span className="review-stamp">{ko ? '보류' : 'Hold'}</span></strong>
-              <b>{ko ? '0건으로 명시' : 'Explicit zero'}</b><strong><span className="review-stamp">{ko ? '정정' : 'Correct'}</span></strong>
+              <b>{ko ? '원문 미확인' : 'Source unavailable'}</b><strong><span className="review-stamp">{ko ? '보류' : 'Hold'}</span></strong>
+              <b>{ko ? '0건으로 명시' : 'Explicit zero'}</b><strong><span className="review-stamp">{ko ? '정정 후보' : 'Correction candidate'}</span></strong>
             </div>
           </div>
           {replay}
         </div>
-        <div className="showcase-copy"><p>{ko ? '원문을 확인할 수 없으면 보류하고, 0건이 명시된 경우에만 정정합니다.' : 'I leave the count blank until the source explicitly reports zero.'}</p><a id="showcase-review" href={href('projects/review/', { from: 'showcase' })}>{ko ? '검수 과정 보기' : 'Explore the review'} <Arrow /></a></div>
+        <div className="showcase-copy"><p>{ko ? '원문을 읽지 못하면 빈칸을 보존합니다. 0건이 명시돼 있으면 정정 후보를 만들고 다음 검사로 넘깁니다.' : 'If the source cannot be read, the field stays blank. An explicit zero becomes a correction candidate and moves to the next check.'}</p><a id="showcase-review" href={href('projects/review/', { from: 'showcase' }, 'review-demo')}>{ko ? '검수 과정 보기' : 'Explore the review'} <Arrow /></a></div>
       </article>
       <article className="showcase-row" aria-labelledby="showcase-recommendations-title">
         <h3 id="showcase-recommendations-title">{ko ? '첫 답변만 보면 놓치는 차이' : 'What the first answer misses'}</h3>

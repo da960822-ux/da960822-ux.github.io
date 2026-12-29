@@ -7,6 +7,7 @@ import CaseDemo, { Farm } from './Cases.jsx'
 import FilmStudy from './FilmStudy.jsx'
 import Study from './Study.jsx'
 import DecisionLab from './DecisionLab.jsx'
+import { selections } from './routes.mjs'
 import './project.css'
 
 const sources = {
@@ -36,8 +37,8 @@ const sources = {
 
 const brandVisualDescriptions = {
   review: {
-    ko: '상품 데이터의 형식과 빈칸을 확인해 통과와 보류로 나누는 흐름',
-    en: 'Product data passes through schema and blank-field checks, then follows the pass or hold path.',
+    ko: '운영 검수는 배치 품질을 확인하고 근거 조회와 판정을 병렬로 처리한 뒤 한 건씩 저장해 값과 이력을 다시 읽습니다. 별도 구조 감시에서 확보한 근거는 담당자가 독립 LangGraph CLI에 인계합니다. StateGraph는 오프라인 A/B 시험을 거쳐 interrupt에서 사람의 승인을 기다립니다. 승인 대기 상태는 SQLite 체크포인트에 저장하고 승인되면 패치 파일을 만듭니다.',
+    en: 'Operational review checks batch quality, gathers evidence and evaluates verdicts in parallel, then saves one record at a time and reads back the value and history. A reviewer manually hands off evidence from separate monitoring to an independent LangGraph CLI. Its StateGraph runs offline A/B tests, pauses at an interrupt with a SQLite checkpoint, and produces a patch file on human approval.',
   },
   recommendations: {
     ko: '추천 예시에서 모델 M1은 집에서 쓸 때 4회 중 4회, 출퇴근용으로는 4회 중 1회 등장합니다.',
@@ -70,13 +71,73 @@ function Back({ lang, href, query, project: { id } }) {
   const url =
     from === 'workshop'
       ? href('workshop/', { module, scenario, skill, from: via }, target)
-      : href('', from === 'engineering' ? { engine: id } : { group }, target)
+      : href('', from === 'engineering' ? selections({ page: 'home' }, { engine: id }) : { group }, target)
   return (
     <a className="back ink-link" href={url}>
       <span aria-hidden="true">←</span>
       {lang === 'ko' ? ko : en}
     </a>
   )
+}
+
+function ReviewFlow({ lang }) {
+  const ko = lang === 'ko'
+  return <div className="review-flow">
+    <div>
+      <h3>{ko ? '운영 검수' : 'Operational review'}</h3>
+      <ol>
+        {(ko
+          ? ['배치 품질 검사', '근거 확보 · 병렬', '규칙·모델 판정안 · 병렬', '백업 확인 후 한 건씩 저장', '값·이력 재조회']
+          : ['Check batch quality', 'Gather evidence in parallel', 'Evaluate rule and model verdicts in parallel', 'Verify backup and save one record at a time', 'Read back value and history']
+        ).map(step => <li key={step}>{step}</li>)}
+      </ol>
+      <p>{ko ? '회차 마감 뒤 일일 보고를 확인합니다.' : 'Run closeout feeds the daily report.'}</p>
+    </div>
+    <div>
+      <h3>{ko ? 'LangGraph 추출 규칙 복구 (독립 CLI)' : 'LangGraph selector recovery (Independent CLI)'}</h3>
+      <ol>
+        {(ko
+          ? ['별도 구조 감시에서 확보한 근거', '담당자 수동 인계', 'StateGraph 오프라인 A/B 시험 (최대 3회)', 'interrupt에서 사람 승인 대기 (SQLite 체크포인트)', '승인 후 .patch 파일 생성']
+          : ['Captured evidence from separate monitoring', 'Manual handoff by a reviewer', 'StateGraph offline A/B test (up to 3 attempts)', 'Pause at an interrupt for human approval (SQLite checkpoint)', 'Produce a .patch file on approval']
+        ).map(step => <li key={step}>{step}</li>)}
+      </ol>
+    </div>
+  </div>
+}
+
+function ExecutionScope({ tables, lang, href }) {
+  const ko = lang === 'ko'
+  return <section className="folio-split execution-scope" id="execution-scope" tabIndex={-1}>
+    <h2>{ko ? '저장과 적용 범위' : 'Storage and execution scope'}</h2>
+    <div>
+      <div className="recovery-summary">
+        <h3>{ko ? 'LangGraph 승인형 복구' : 'LangGraph recovery with human approval'}</h3>
+        <p>{ko
+          ? '담당자는 운영 검수와 배포에서 분리된 독립 CLI에서 StateGraph를 실행합니다.'
+          : 'A reviewer runs the StateGraph in an independent CLI, separate from operational review and deployment.'}</p>
+        <ol>
+          {(ko
+            ? ['근거 검증', '수정안 제안 (최대 3회)', '오프라인 A/B 시험', 'interrupt 승인 대기 (SQLite 체크포인트)', '.patch 파일 생성']
+            : ['Validate evidence', 'Propose a change (up to 3 attempts)', 'Run offline A/B tests', 'Wait for approval at an interrupt (SQLite checkpoint)', 'Generate a .patch file']
+          ).map(step => <li key={step}>{step}</li>)}
+        </ol>
+      </div>
+      {tables.map(({ title, column, rows }) => (
+        <details key={title.en}>
+          <summary>{title[lang]}</summary>
+          <table aria-label={title[lang]}>
+            <thead><tr><th scope="col">{column[lang]}</th><th scope="col">{ko ? '역할과 확인 범위' : 'Responsibility and scope'}</th></tr></thead>
+            <tbody>{rows.map(row => <tr key={row.title.en}>
+              <th scope="row">{row.title[lang]}</th><td>{row.description[lang]}</td>
+            </tr>)}</tbody>
+          </table>
+        </details>
+      ))}
+      <a className="ink-link" href={href('workshop/', { module: 'skills', skill: 'approval' }, 'work-skills')}>
+        {ko ? '작업실에서 LangGraph 승인 보기' : 'Explore LangGraph approval in the workshop'} <Arrow />
+      </a>
+    </div>
+  </section>
 }
 
 export default function Project(props) {
@@ -86,6 +147,7 @@ export default function Project(props) {
   const next = data.projects[(pos + 1) % data.projects.length]
   const brandVisual = brandVisualDescriptions[p.id]
   const isCase = !!brandVisual
+  const isReview = p.id === 'review'
   const isCreator = p.id === 'creator-insights'
   const renderLabel = ko ? '배포 서비스 (Render)' : 'Live Service (Render)'
   const hasProof = !isCase && p.evidenceLinks.length > 0
@@ -147,11 +209,14 @@ export default function Project(props) {
         {p.method[lang]}
       </p>}
       {isCase ? (
-        <figure className="brand-visual">
+        <figure className={isReview ? 'brand-visual review-visual' : 'brand-visual'}>
           <img src={`${root}art/brand/${p.id === 'creator-insights' ? '' : 'syntrix-'}${p.id}.svg`} width={800} height={500}
-            alt={brandVisual[lang]} decoding="async" />
+            alt={brandVisual[lang]} decoding="async" fetchPriority={isReview ? 'high' : undefined} />
+          {isReview && <ReviewFlow lang={lang} />}
           <figcaption>
-            {isCreator
+            {isReview
+              ? (ko ? '상품 데이터 검수 흐름을 공개용으로 다시 그렸습니다.' : 'Product data review workflow, redrawn for public use.')
+              : isCreator
               ? (ko ? '뷰티 리뷰·크리에이터 협업 지표 설계' : 'Beauty Review & Creator Fit Taxonomy Overview')
               : (ko ? 'Syntrix Corp. 실무 프로젝트 개념도' : 'Syntrix Corp. project illustration')}
           </figcaption>
@@ -193,6 +258,7 @@ export default function Project(props) {
               <p>{p.limit[lang]}</p>
             </div>
           </section>
+          {isReview && <ExecutionScope tables={p.executionScope} {...{ lang, href }} />}
         </>
       )}
       {hasProof && (

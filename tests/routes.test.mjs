@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { links, selections } from '../src/routes.mjs'
+import { links, selections, hasLegacyWorkshopChoice, workshopAnchorModule } from '../src/routes.mjs'
 import { readFileSync, readdirSync } from 'node:fs'
 const data = JSON.parse(readFileSync('src/data/portfolio.json', 'utf8'))
 const lab = JSON.parse(readFileSync('src/data/workshop.json', 'utf8'))
@@ -12,7 +12,7 @@ test('The project page opens with local screens or a fictional demo, and only re
   const screens = JSON.parse(readFileSync('src/data/screens.json', 'utf8'))
   const films = JSON.parse(readFileSync('src/data/films.json', 'utf8'))
   const examples = {
-    review: { tables: 2, ko: ['정정 · 확인 필요', '응답 대기'], en: ['Corrected · needs verification', 'Awaiting response'] },
+    review: { tables: 2, ko: ['제출 결과 확인 중', '응답 대기'], en: ['Verification pending', 'Awaiting response'] },
     recommendations: { tables: 1, ko: ['4/4', '1/4', '1/1'], en: ['4/4', '1/4', '1/1'] },
     'creator-insights': { tables: 1, ko: ['제품에 대한 반응', '협업할 크리에이터'], en: ['Product feedback', 'Creator fit'] },
   }
@@ -90,30 +90,40 @@ test('All 16 projects and every case study are present in both static locales', 
       assert(html.includes(p.limit[lang]))
       assert(html.includes('lang="' + lang + '"'))
     }
-    assert.equal((page('workshop/').match(/<td>/g) || []).length, 13)
+    assert.equal((page('workshop/').match(/<td>/g) || []).length, 18)
   }
   for (const group in data.groups) assert.equal(data.projects.filter((p) => p.group === group).length, 4)
 })
 
 test('Workshop cases survive a return through the monitoring section', () => {
-  let count = 0
+  const expected = {
+    retry: ['batch-block', 'fast', 'accepted', 'recheck', 'stop'],
+    structure: ['unreadable', 'normal', 'changed', 'current-only', 'collection-error'],
+    telegram: ['pending', 'partial-run', 'sent', 'already-sent', 'unknown-delivery'],
+    skills: ['approval', 'replay', 'live-eval'],
+  }
+  assert.equal(lab.defaultModule, 'structure')
+  assert.deepEqual(lab.modules.map(mod => mod.id), Object.keys(expected))
   for (const mod of lab.modules) {
     const skills = mod.id === 'skills'
-    for (const choice of skills ? lab.skills : mod.choices) {
-      count++
+    const choices = skills ? lab.skills : mod.choices
+    assert.deepEqual(choices.map(choice => choice.id), expected[mod.id])
+    for (const choice of choices) {
+      assert.match(choice.wave, /^W[0-4]$/)
+      assert.equal(choice.wave === 'W4', choice.id === 'sent')
+      assert(choice.crt.length >= 2 && choice.crt.length <= 4)
       const q = { module: mod.id, [skills ? 'skill' : 'scenario']: choice.id }
       const retained = selections(detail('review'), { from: 'workshop', origin: 'monitoring', ...q })
       assert.equal(retained.origin, 'monitoring')
       assert.deepEqual(selections(workshop, retained), q)
     }
   }
-  assert.equal(count, 13)
 })
 
 test('Invalid selections cannot leak across routes or redirect to another site', () => {
-  assert.deepEqual(selections(workshop, { module: 'skills', scenario: 'stop', skill: 'development' }), {
+  assert.deepEqual(selections(workshop, { module: 'skills', scenario: 'stop', skill: 'replay' }), {
     module: 'skills',
-    skill: 'development',
+    skill: 'replay',
   })
   assert.deepEqual(selections(home, { group: 'constructor', from: 'https://invalid.example' }), {})
   assert.deepEqual(
@@ -153,4 +163,58 @@ test('Static links work offline and hosted links remain relative to the package'
     links(page, true)('projects/review/', { condition: 'unconfirmed' }, 'monitoring', 'en'),
     '../../../en/projects/review/?condition=unconfirmed#monitoring',
   )
+})
+
+test('Review links from engineering to the Lab and back to its own home anchor', () => {
+  const context = detail('review')
+  for (const lang of ['ko', 'en']) {
+    const query = selections(context, { from: 'engineering', engine: 'review', labCase: 'not-sent' })
+    assert.deepEqual(query, { from: 'engineering', labCase: 'not-sent' })
+    assert.deepEqual(selections(home, { engine: 'review' }), {})
+    const homeHtml = readFileSync(`dist/${lang}/index.html`, 'utf8')
+    assert(homeHtml.includes(`id="engine-review" href="../${lang}/projects/review/index.html?from=engineering#lab"`))
+    const back = links({ root: '../../../', lang, page: 'project' })(
+      '', selections(home, { engine: context.project.id }), 'engine-review',
+    )
+    assert.equal(back, `../../../${lang}/index.html#engine-review`)
+    assert(homeHtml.includes('from=showcase#review-demo'))
+    assert(homeHtml.includes('from=questions&amp;module=retry&amp;scenario=recheck'))
+  }
+})
+
+test('Workshop legacy choices resolve to canonical scenarios and are distinguishable from new links', () => {
+  const groups = {
+    retry: { pass: 'recheck', blocked: 'batch-block', stop: 'stop' },
+    structure: { unreadable: 'unreadable', changed: 'changed' },
+    telegram: Object.fromEntries(['alert', 'incomplete', 'resolved', 'partial', 'same'].map(id => [id, 'pending'])),
+    skills: Object.fromEntries(['writing', 'development', 'report'].map(id => [id, 'approval'])),
+  }
+  for (const [module, aliases] of Object.entries(groups)) {
+    for (const [old, next] of Object.entries(aliases)) {
+      const key = module === 'skills' ? 'skill' : 'scenario'
+      const raw = { module, [key]: old }
+      const current = selections(workshop, raw)
+      assert.deepEqual(current, { module, [key]: next })
+      assert.equal(hasLegacyWorkshopChoice(raw, current), old !== next)
+      assert.deepEqual(selections(workshop, current), current)
+    }
+    assert.equal(workshopAnchorModule('work-' + module), module)
+    for (const invalid of ['toString', 'constructor', '__proto__']) {
+      assert.deepEqual(selections(workshop, { module, scenario: invalid, skill: invalid }), { module })
+    }
+  }
+  assert.equal(workshopAnchorModule('work-review'), undefined)
+})
+
+test('Review accepts only the five named Lab cases and maps every old bit combination', () => {
+  const page = detail('review')
+  const bits = ['000', '001', '010', '011', '100', '101', '110', '111']
+  const expected = ['hold', 'hold', 'hold', 'hold', 'verify', 'confirmed', 'conflict', 'conflict']
+  for (const [i, lab] of bits.entries()) assert.deepEqual(selections(page, { lab }), { labCase: expected[i] })
+  for (const labCase of ['verify', 'confirmed', 'hold', 'conflict', 'not-sent']) {
+    assert.deepEqual(selections(page, { labCase, lab: '100' }), { labCase })
+    assert.deepEqual(selections(detail('recommendations'), { labCase, lab: '10000' }), { lab: '10000' })
+  }
+  assert.deepEqual(selections(page, { labCase: '__proto__', lab: '101' }), { labCase: 'confirmed' })
+  assert.deepEqual(selections(page, { labCase: 'other', lab: 'invalid' }), {})
 })

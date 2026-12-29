@@ -326,7 +326,7 @@ export default function Engineering({ lang, href, ready, query = {}, update }) {
       <div className="wrap engineering-shell">
         <header className="engineering-intro">
           <h2 id="engineering-title">{t('실패를 처리하는 코드', 'Code for the failure paths')}</h2>
-          <p>{t('결과 파일이 빠지거나, 손 추적이 끊기거나, 이전 답변의 녹화가 뒤늦게 도착할 때 어떻게 처리하는지 공개 코드로 확인할 수 있습니다.', 'Read the public code behind three decisions: a missing output, interrupted hand tracking and a late recording chunk.')}</p>
+          <p>{t('실패를 어떻게 처리했는지 공개 코드와 가상 실험으로 확인할 수 있습니다.', 'Explore how failures are handled through public code and a fictional experiment.')}</p>
         </header>
         {interactive && (
           <fieldset className="engineering-choices">
@@ -379,6 +379,12 @@ export default function Engineering({ lang, href, ready, query = {}, update }) {
             </div>
           </article>
         ))}
+        <div className="engineering-review">
+          <p>{t('저장 응답이 끊겨도 같은 값을 다시 쓰기 전에 기록을 확인합니다.', 'When a write response is lost, check the record before writing the same value again.')}</p>
+          <a className="ink-link" id="engine-review" href={href('projects/review/', { from: 'engineering' }, 'lab')}>
+            {t('가상 요청 재생하기', 'Replay a fictional request')} <Arrow />
+          </a>
+        </div>
       </div>
     </section>
   )

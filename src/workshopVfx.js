@@ -47,9 +47,9 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
     retry: [125, 70, 400, 170], structure: [580, 50, 345, 225],
     telegram: [950, 50, 240, 210], skills: [1150, 150, 365, 140],
   }
-  const dockIds = ['writing', 'development', 'report']
+  const dockIds = ['approval', 'replay', 'live-eval']
   const docks = []
-  let muted, hold, dock, toast, circuit, branches, combine
+  let muted, hold, recheck, dock, toast, circuit, branches, combine
   const motes = Array.from({ length: 16 }, () => ({
     phase: Math.random(), x: rand(-1, 1), speed: rand(.4, .85), size: rand(.9, 2.3),
   }))
@@ -368,9 +368,10 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
     return path
   }
 
-  function trigger(active, choice, suppress, combineSkills = false) {
+  function trigger(active, choice, dispatched, combineSkills = false) {
     sparks.length = shards.length = packets.length = 0
-    muted = suppress
+    muted = !dispatched
+    recheck = active === 'retry' && choice === 'recheck'
     combine = active === 'skills' && combineSkills
     hold = choice === 'unreadable'
     measure()
@@ -460,11 +461,13 @@ export function createWorkshopVfx(canvas, panel, burstTime) {
       clear = full
       // Center of the illuminated lens at (882, 836) in console.webp.
       flare(882, 354, gold, 104, clamp(1 - t / .39))
-      if (active === 'retry') rewind(t)
+      if (recheck) rewind(t)
       else if (active === 'structure') scan(t)
       else if (active === 'telegram') radio(t)
-      else if (combine) assemble(t)
-      else mount(t)
+      else if (active === 'skills') {
+        if (combine) assemble(t)
+        else mount(t)
+      }
       drawSparks(t)
     }
     frame = requestAnimationFrame(draw)

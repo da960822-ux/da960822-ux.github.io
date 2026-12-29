@@ -3,24 +3,24 @@ import { gsap, useGSAP, motionQuery } from './motion.js'
 import {
   createWorkshopVfx, impact, boot, transmission, combineImpacts, combineBoot, burstDuration,
 } from './workshopVfx.js'
-import content from './data/workshop.json'
+import content from './data/workshop.json' with { type: 'json' }
 import './workshop.css'
 
 const { modules, skills } = content
 const reelRates = { retry: 1.8, structure: 1, telegram: 1.45, skills: .7 }
 const broadcasts = {
-  alert: { badge: 'SENT', ko: '상품 정보 위치 변경', en: 'Product field moved' },
-  incomplete: { badge: 'MUTED', ko: '다음 수집 진행 중', en: 'Collection in progress' },
-  resolved: { badge: 'RESOLVED', ko: '같은 문제 재발 없음', en: 'No recurrence' },
-  partial: { badge: 'PARTIAL', ko: '일부 항목 미해결', en: 'Some issues remain' },
-  same: { badge: 'MUTED', ko: '같은 문제 지속', en: 'Issue unchanged' },
+  pending: { badge: 'WAIT', ko: '마감 기록 확인 중', en: 'Checking closeout records' },
+  'partial-run': { badge: 'PARTIAL', ko: '부분 완료 기록', en: 'Partial run recorded' },
+  sent: { badge: 'SENT', ko: '발송 확인', en: 'Delivery confirmed', dispatched: true },
+  'already-sent': { badge: 'DUPLICATE', ko: '기존 발송 기록 있음', en: 'Existing delivery record' },
+  'unknown-delivery': { badge: 'UNKNOWN', ko: '전송 여부 불명', en: 'Delivery unknown' },
 }
-const cartridges = { writing: 'WRITING', development: 'DEV', report: 'REPORT' }
+const cartridges = { approval: 'LANGGRAPH', replay: 'REPLAY', 'live-eval': 'LIVE EVAL' }
 // Bounds in the visible crop, excluding the fixed lip at the bottom of each tray.
 const slots = {
-  writing: [1187, 113, 98, 150],
-  development: [1281, 84, 99, 179],
-  report: [1374, 58, 102, 205],
+  approval: [1187, 113, 98, 150],
+  replay: [1281, 84, 99, 179],
+  'live-eval': [1374, 58, 102, 205],
 }
 const actuators = {
   retry: [202, 322, 90, 66],
@@ -40,27 +40,11 @@ function slice([x, y, w, h]) {
 }
 
 const waves = {
-  retry: {
-    pass: ['M0 21H32L42 16 47 25 54 9 61 27 70 17 76 21H120', '#ffc383'],
-    stop: ['M0 21H30L40 13 46 31 53 4 60 36 69 8 74 28 84 17 92 21H120', '#ffad62'],
-    blocked: ['M0 21H30L38 33 45 5 51 34 57 9 64 21H120', '#ff9569'],
-  },
-  structure: {
-    unreadable: ['M0 21H43L48 24 53 21H120', '#d7c396', '9 7'],
-    changed: ['M0 21H29V9H55V33H84V21H120', '#ffa45b'],
-  },
-  telegram: {
-    alert: ['M0 21Q15 -5 30 21T60 21T90 21T120 21', '#82f5ff'],
-    incomplete: ['M0 21Q15 12 30 21T60 21T90 21T120 21', '#a6daea'],
-    resolved: ['M0 21Q15 5 30 21T60 21T90 21T120 21', '#aaff9d'],
-    partial: ['M0 21Q15 5 30 21T60 21T90 21T120 21', '#ffbc89'],
-    same: ['M0 21Q15 14 30 21T60 21T90 21T120 21', '#bbd79f'],
-  },
-  skills: {
-    writing: ['M0 21H14V10H40V28H62V10H89V28H108V21H120', '#a9e8cc'],
-    development: ['M0 21H10V8H31V31H54V8H77V31H99V21H120', '#a4ecc7'],
-    report: ['M0 21H17V13H49V28H82V13H108V21H120', '#c3edbb'],
-  },
+  W0: ['M0 21H43L48 24 53 21H120', '#d7c396', '9 7'],
+  W1: ['M0 21H29V12H55V27H84V21H120', '#a9e8cc'],
+  W2: ['M0 21H29V9H55V33H84V21H120', '#ffbc89'],
+  W3: ['M0 21H31L40 32 49 10 58 21H120', '#ffad82', '4 5'],
+  W4: ['M0 21Q15 5 30 21T60 21T90 21T120 21', '#82f5ff'],
 }
 
 function DeviceChoices({ active, change, enhanced, lang, title }) {
@@ -105,42 +89,19 @@ function DeviceChoices({ active, change, enhanced, lang, title }) {
   )
 }
 
-function CrtSignal({ active, choice }) {
-  if (active === 'retry') {
-    const blocked = choice === 'blocked'
-    return <div className="ws-retry">
-      <b>RETRY LOOP</b>
-      <span>TRY #1 [FAIL]</span>
-      <span>{blocked ? 'RETRY LOCKED' : 'REWIND ↺'}</span>
-      <span>{blocked ? 'NO CALL [STOP]' : choice === 'pass' ? 'TRY #2 [PASS]' : 'TRY #2 [STOP]'}</span>
-    </div>
-  }
-  if (active === 'structure') {
-    const hold = choice === 'unreadable'
-    return <div className="ws-comparator">
-      <b>OLD DOM → LIVE DOM</b>
-      <div className="ws-nodes">
-        <span>.item</span>
-        <i>{hold ? '×' : '↘'}</i>
-        <span>{hold ? '?' : '.item'}</span>
-      </div>
-      <strong>{hold ? 'UNREADABLE · HOLD' : 'DOM DRIFT · ALERT'}</strong>
-    </div>
-  }
-  if (active === 'telegram') {
-    const { badge } = broadcasts[choice]
-    return <div className="ws-dispatch">
-      <b>TX · {badge}</b>
-      <strong>{badge === 'MUTED' ? '⊘ SUPPRESSED' : badge === 'RESOLVED' ? '✓ RESOLVED' : '✈ DISPATCH'}</strong>
-    </div>
-  }
-  return <div className="ws-checklist">
-    <b>CARTRIDGE MOUNTED · {cartridges[choice]}</b>
-    {['01', '02', '03'].map(n => <span key={n}>✓ RULE {n}</span>)}
+const crtClasses = { retry: 'ws-retry', structure: 'ws-comparator', telegram: 'ws-dispatch', skills: 'ws-checklist' }
+
+function CrtSignal({ active, entry }) {
+  const [heading, ...steps] = entry.crt
+  const report = broadcasts[entry.id]
+  return <div className={crtClasses[active]}>
+    <b>{heading}{active === 'telegram' && ' · ' + report.badge}</b>
+    {active === 'skills' && <small>{cartridges[entry.id]}</small>}
+    <div className="ws-crt-steps">{steps.map(step => <span key={step}>{step}</span>)}</div>
   </div>
 }
 
-function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
+function Console({ url, active, entry, choices, pulse, effect, lang, enhanced,
   chooseModule, chooseScenario, chooseSkillDirect }) {
   const chassis = useRef(null)
   const canvas = useRef(null)
@@ -148,7 +109,9 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
   const spin = useRef(null)
   const burst = useRef(null)
   const tap = useRef(null)
-  const [wave, tint, dash] = waves[active][choice]
+  const choice = entry.id
+  const report = active === 'telegram' ? broadcasts[choice] : null
+  const [wave, tint, dash] = waves[entry.wave]
 
   function tapSpare(event) {
     if (!spin.current) return
@@ -204,15 +167,15 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
       if (active === 'skills') vfx.current.measure()
       return
     }
-    const muted = broadcasts[choice]?.badge === 'MUTED'
+    const dispatched = report?.dispatched === true
     const combine = active === 'skills' && effect === 'combine'
-    vfx.current.trigger(active, choice, muted, combine)
+    vfx.current.trigger(active, choice, dispatched, combine)
     const change = gsap.timeline({ paused: reels.paused() })
       .to({}, { duration: burstDuration(combine) }, 0)
       .fromTo(panel, { y: 3, scale: .994 }, {
         y: 0, scale: 1, duration: .28, ease: 'elastic.out(1.1, 0.5)',
       }, 0)
-    if (active === 'retry') {
+    if (active === 'retry' && choice === 'recheck') {
       // Leave a full revolution behind the playhead even on rapid repeat clicks.
       reels.totalTime(reels.duration() + reels.time()).timeScale(-9.5)
       change.set(reels, { timeScale: 3.8 }, .32)
@@ -226,7 +189,7 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
     } else if (active === 'telegram') {
       change.from('.ws-tg-toast', {
         opacity: 0, scale: .42, duration: .53, ease: 'elastic.out(1.1, .52)',
-      }, muted ? .22 : transmission)
+      }, dispatched ? transmission : .22)
     } else if (active === 'skills') {
       const { filter, ...rise } = combine
         ? { yPercent: -48, scale: 1.08, duration: .2, filter: 'drop-shadow(0 1.45cqw .75cqw #160b07cc)' }
@@ -251,7 +214,7 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
         }
       })
       change.from('.ws-checklist b', { opacity: 0, duration: .1 }, ignition)
-        .from('.ws-checklist span', {
+        .from('.ws-checklist small, .ws-checklist span', {
           opacity: 0, yPercent: -28, stagger: combine ? .14 : .11, duration: .14,
         }, ignition + .09)
     }
@@ -297,7 +260,7 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
             </g>
           </svg>
           <div className="ws-crt-diagram" data-effect={effect} lang="en">
-            <CrtSignal active={active} choice={choice} />
+            <CrtSignal active={active} entry={entry} />
           </div>
         </div>
         <div className="ws-receiver" data-state={active === 'telegram' ? choice : 'idle'}>
@@ -307,10 +270,11 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
             <i />
           </span>
         </div>
-        {active === 'telegram' && (
-          <div className="ws-tg-toast" aria-hidden="true" key={`tx-${pulse}-${choice}`} data-badge={broadcasts[choice].badge}>
-            <b>✈️ Telegram Bot</b><strong>{broadcasts[choice].badge}</strong>
-            <span>{broadcasts[choice][lang]}</span>
+        {report && (
+          <div className="ws-tg-toast" aria-hidden="true" key={`tx-${pulse}-${choice}`} data-badge={report.badge}>
+            <b>{report.dispatched && '✈ '}{lang === 'ko' ? 'Telegram · 가상 보고' : 'Telegram · Sample report'}</b>
+            <strong>{report.badge}</strong>
+            <span>{report[lang]}</span>
           </div>
         )}
         <div className="ws-reels">
@@ -338,7 +302,7 @@ function Console({ url, active, choice, choices, pulse, effect, lang, enhanced,
           return (
             <button key={x} type="button" className="ws-hardware ws-piano-key" data-key={i}
               style={slice([x, 409, width, 44])} title={label} aria-label={label}
-              aria-pressed={entry && choice === entry.id}
+              aria-pressed={entry && choice === entry.id} tabIndex={entry ? undefined : -1}
               onClick={entry ? () => chooseScenario(entry) : tapSpare}>
               <span className="ws-part" key={choice === entry?.id ? pulse : 0} />
             </button>
@@ -400,7 +364,7 @@ function StaticResults({ lang, ui, enhanced }) {
   )
 }
 
-export default function Workshop({ lang, href, query, update, ready: enhanced }) {
+export default function Workshop({ lang, href, query, update, ready: enhanced, legacyWorkshop }) {
   const { ui } = content
   const ko = lang === 'ko'
   const [feedback, setFeedback] = useState({ text: '', count: 0, effect: 'startup' })
@@ -455,6 +419,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
         </a>
         <h1 tabIndex={-1}>{ui.workshop[lang]}</h1>
         <p>{ui.workshopIntro[lang]}</p>
+        {legacyWorkshop && <p className="ws-update-note" role="status">{ui.updated[lang]}</p>}
       </div>
       <div className="ws-control-deck">
         <Console
@@ -466,7 +431,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
           chooseSkillDirect={chooseSkillDirect}
           url={href('art/console.webp')}
           active={module.id}
-          choice={choice.id}
+          entry={choice}
           pulse={feedback.count}
           effect={feedback.effect}
         />
@@ -490,7 +455,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
         </div>
       )}
       {enhanced && (
-        <section className="ws-demo" id={`work-${module.id}`} aria-labelledby="ws-question">
+        <section className="ws-demo" id={`work-${module.id}`} aria-labelledby="ws-question" tabIndex={-1}>
           <h2 id="ws-question">{module.question[lang]}</h2>
           <fieldset className="ws-conditions">
             <legend className="ws-sr">{ui[isSkills ? 'skillLabel' : 'exampleChoice'][lang]}</legend>
@@ -516,7 +481,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
             </div>
           </fieldset>
           <div className={`ws-result${feedback.count ? ' ws-result-changed' : ''}`} key={`result-${module.id}-${choice.id}`}>
-            <p className="ws-telemetry" lang="en">SIGNAL LOCKED · {module.id.toUpperCase()}</p>
+            <p className="ws-telemetry">{ko ? '시연' : 'DEMO'} · {ko ? module.title.ko : module.title.en.toUpperCase()}</p>
             <p className="ws-demo-kicker">{ui.demo[lang]}</p>
             <p className="ws-result-text">{result}</p>
           </div>
@@ -550,7 +515,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced })
       <StaticResults lang={lang} ui={ui} enhanced={enhanced} />
       <nav className="ws-related" aria-label={ui.related[lang]}>
         <span>{ui.related[lang]}</span>
-        <a id="related-review" href={href('projects/review/', related)}>
+        <a id="related-review" href={href('projects/review/', related, 'lab')}>
           {ko ? '상품 데이터 검수 자동화' : 'Product data review automation'}{' '}
           <span aria-hidden="true">↗</span>
         </a>

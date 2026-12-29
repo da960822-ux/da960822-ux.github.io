@@ -44,6 +44,7 @@
     }
   ],
   "skills": [
+    {"ko": "Python · 판정 규칙과 근거 검사 / LangGraph·SQLite · 독립 수정안 승인", "en": "Python · decision rules and evidence checks / LangGraph and SQLite · independent patch approval", "projectId": "review"},
     {"ko": "Python·FastAPI · 결과 파일과 승인 상태 검증", "en": "Python and FastAPI · approval tests", "projectId": "ai-office"},
     {"ko": "React·TypeScript · 녹화 세션과 결과 조회", "en": "React and TypeScript · recording and polling", "projectId": "facefit"},
     {"ko": "JavaScript·MediaPipe · 판서 복구", "en": "JavaScript and MediaPipe · stroke recovery", "projectId": "airnote"},

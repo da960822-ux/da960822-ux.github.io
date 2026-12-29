@@ -443,6 +443,7 @@ export default function Archive({ lang, href, openWorkshop }) {
             cover={cover}
             url={href(cover.id === 'workshop' ? 'workshop/' : `projects/${cover.id}/`, {
               from: 'archive',
+              ...(cover.id === 'workshop' && { module: 'structure', scenario: 'unreadable' }),
             })}
             onClick={cover.id === 'workshop' ? start : undefined}
           />

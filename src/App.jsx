@@ -7,7 +7,7 @@ import Screenings, { Preview, Showcase } from './Screenings.jsx'
 import { gsap, useGSAP, Flip, ScrollTrigger, motionQuery, countTo } from './motion.js'
 import { Pointer, useMastMotion } from './Motion.jsx'
 import './print.css'
-import { selections, suffix, links, inGroup } from './routes.mjs'
+import { selections, suffix, links, inGroup, workshopAnchorModule, hasLegacyWorkshopChoice } from './routes.mjs'
 import data from './data/portfolio.json' with { type: 'json' }
 import background from './data/background.json' with { type: 'json' }
 import { Mark, Arrow, External, number, projectMap, projectName } from './shared.jsx'
@@ -127,7 +127,7 @@ function Questions({ lang, href }) {
             href={
               id === 'airnote'
                 ? href('projects/airnote/', { from: 'questions' })
-                : href('workshop/', { from: 'questions', module: 'retry' })
+                : href('workshop/', { from: 'questions', module: 'retry', scenario: 'recheck' })
             }
           >
             <span>{copy[lang]}</span>
@@ -383,7 +383,7 @@ function Credentials({ lang, href }) {
               <a
                 id={'skills-' + id}
                 className="ink-link"
-                href={href('projects/' + id + '/', { from: 'skills' })}
+                href={href('projects/' + id + '/', { from: 'skills' }, id === 'review' ? 'execution-scope' : undefined)}
               >
                 {projectName(id, lang)}
                 <Arrow />
@@ -457,17 +457,21 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
   }, [initialPage])
   function readLocation() {
     const [hash, localSearch] = location.hash.slice(1).split('?')
-    const query = selections(
-      { page, project },
-      Object.fromEntries(new URLSearchParams(localSearch ?? location.search)),
-    )
-    const anchor = document.getElementById(hash) ? hash : ''
+    const raw = Object.fromEntries(new URLSearchParams(localSearch ?? location.search))
+    const workshopModule = page === 'workshop' ? workshopAnchorModule(hash) : undefined
+    const context = { page, project }
+    const query = selections(context, raw)
+    if (workshopModule && !query.module) Object.assign(query, selections(context, { ...raw, module: workshopModule }))
+    const anchor = workshopModule ? 'work-' + query.module : document.getElementById(hash) ? hash : ''
     if (anchor.startsWith('work-') && query.group && !inGroup(projectMap[anchor.slice(5)], query.group))
       delete query.group
+    const migrated = hasLegacyWorkshopChoice(raw, query)
+    if (migrated || (project?.id === 'review' && raw.lab && query.labCase))
+      replaceLocation(query, anchor)
     // Unpublished builds use explicit files, including on a running static preview
     // whose directory index may predate the newest project pages.
     const online = location.protocol !== 'file:' && !!document.querySelector('meta[property="og:url"]')
-    setState({ ready: true, query, anchor, online })
+    setState({ ready: true, query, anchor, online, legacyWorkshop: page === 'workshop' && migrated })
   }
   useEffect(() => {
     readLocation()
@@ -544,20 +548,23 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
     const frame = requestAnimationFrame(place)
     return () => cancelAnimationFrame(frame)
   }, [ready, anchor, page, query.from])
+  function replaceLocation(next, hash) {
+    try {
+      history.replaceState(history.state, '', location.pathname + suffix(next, hash))
+    } catch (e) {
+      if (location.protocol !== 'file:') throw e
+      history.replaceState(history.state, '', '#' + hash + (suffix(next) || '?'))
+    }
+  }
   function update(changes) {
     const next = selections({ page, project }, { ...query, ...changes })
     if (changes.condition === 'unknown') delete next.condition
     let hash = anchor
     if ('group' in changes && anchor.startsWith('work-')) hash = 'projects'
-    if ('engine' in changes && anchor.startsWith('engine-')) hash = 'engineering'
-    const url = location.pathname + suffix(next, hash)
-    try {
-      history.replaceState(history.state, '', url)
-    } catch (e) {
-      if (location.protocol !== 'file:') throw e
-      history.replaceState(history.state, '', '#' + hash + suffix(next))
-    }
-    setState({ ...state, query: next, anchor: hash })
+    if ('engine' in changes && anchor.startsWith('engine-') && anchor !== 'engine-review') hash = 'engineering'
+    if (page === 'workshop' && workshopAnchorModule(anchor) && next.module) hash = 'work-' + next.module
+    replaceLocation(next, hash)
+    setState({ ...state, query: next, anchor: hash, legacyWorkshop: false })
   }
   function openWorkshop(event, box) {
     const link = event.currentTarget
@@ -587,7 +594,8 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
       return
     }
     window.scrollTo(0, 0)
-    setState({ ...state, ready: true, query: { from: 'archive' }, anchor: '' })
+    const query = selections({ page: 'workshop' }, Object.fromEntries(new URL(url).searchParams))
+    setState({ ...state, ready: true, query, anchor: '' })
     setFlight(matchMedia(motionQuery).matches ? box : null)
     setPage('workshop')
   }
@@ -614,7 +622,7 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
         )}
         {page === 'workshop' && (
           <>
-            <Workshop {...props} />
+            <Workshop {...props} legacyWorkshop={state.legacyWorkshop} />
             <ArchiveTransition href={href} from={flight} onDone={() => setFlight(null)} />
           </>
         )}

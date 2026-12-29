@@ -35,6 +35,14 @@ test('Every career, prize and skill reference has a unique project within its se
     for (const id of group) assert(ids.has(id), id)
   }
   for (const skill of background.skills) assert(ids.has(skill.projectId), skill.ko)
+  assert.equal(background.skills.filter(({ projectId }) => projectId === 'review').length, 1)
+  for (const lang of ['ko', 'en']) {
+    const home = read('dist/' + lang + '/index.html')
+    for (const project of new Set(background.skills.map(({ projectId }) => projectId))) {
+      assert.equal(home.split('id="skills-' + project + '"').length - 1, 1)
+    }
+    assert(home.includes('from=skills#execution-scope'))
+  }
   for (const [from, present] of [
     ['career', data.career.flatMap((item) => item.projectIds)],
     ['awards', data.awards.map((item) => item.projectId)],
@@ -44,5 +52,38 @@ test('Every career, prize and skill reference has a unique project within its se
       const query = selections({ page: 'project', project }, { from })
       assert.equal(query.from, present.includes(project.id) ? from : undefined)
     }
+  }
+})
+
+test('Both languages surface LangGraph approval and retain the scope tables and Lab fallback', () => {
+  const source = read('src/rules/review.mjs')
+  const review = data.projects.find(({ id }) => id === 'review')
+  const workshop = JSON.parse(read('src/data/workshop.json'))
+  const skills = workshop.modules.find(({ id }) => id === 'skills')
+  const approval = workshop.skills.find(({ id }) => id === 'approval')
+  assert.deepEqual(review.executionScope.map(({ rows }) => rows.length), [5, 5])
+  for (const lang of ['ko', 'en']) {
+    const html = read(`dist/${lang}/projects/review/index.html`)
+    const home = read(`dist/${lang}/index.html`)
+    const workshopHtml = read(`dist/${lang}/workshop/index.html`)
+    assert(html.includes('id="execution-scope"'))
+    assert(html.includes('class="review-flow"'))
+    const scope = html.slice(html.indexOf('id="execution-scope"'))
+    const summary = scope.match(/<div class="recovery-summary">([\s\S]*?)<\/div><details>/)?.[1]
+    assert(summary, 'Recovery summary must appear before the scope tables')
+    assert.equal((summary.match(/<li>/g) || []).length, 5)
+    for (const term of ['LangGraph', 'StateGraph', 'interrupt', 'SQLite', '.patch']) assert(summary.includes(term), term)
+    assert(scope.includes('module=skills&amp;skill=approval#work-skills'))
+    assert(home.includes(review.method[lang]))
+    assert(home.includes(data.career.find(({ projectIds }) => projectIds.includes('review')).copy[lang]))
+    for (const copy of [skills.title, skills.question, approval.title, approval.source]) {
+      assert(workshopHtml.includes(copy[lang]), copy[lang])
+    }
+    assert(html.includes('class="lab-scenario-table"'))
+    assert.equal((html.match(/<th scope="row">/g) || []).length, 17)
+    assert(html.includes('<code>VERIFY_PENDING</code>'))
+    const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#x27;')
+    assert(html.includes('<pre><code>' + escape(source.trim()) + '</code></pre>'))
   }
 })

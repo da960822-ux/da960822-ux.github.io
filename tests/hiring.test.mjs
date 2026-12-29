@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 
 const json = (name) => JSON.parse(readFileSync('src/data/' + name + '.json', 'utf8'))
 const { projects } = json('portfolio')
@@ -40,5 +40,27 @@ test('Playback evidence preserves the last observed point, retry reset and expli
   for (const { actual, events, waitLog } of polling) {
     assert.equal(actual, events.at(-1))
     assert.equal(waitLog.length, events.length - 1)
+  }
+})
+
+test('The public source and both generated bundles contain no restricted identifiers', () => {
+  const restricted = [
+    ['dx', '_v2'], ['dx_', 'repair_graph'], ['DX', 'CHECK'], ['Best', ' Buy'],
+    ['Flip', 'kart'], ['Ama', 'zon'], ['12/', '28'], ['fa75', 'd07'],
+    ['monitoring_', 'corrections'], ['ai_', 'correction_details'], ['Proton', ' VPN'],
+    ['Ego', ' Lite'], ['Ra', 'lph'], ['Selenium', 'Base'], ['11:', '40'],
+    ['15:', '30'], ['57', '건'], ['97', '건'], ['형식과 ', '빈칸'],
+  ].map(parts => parts.join('').toLowerCase())
+  const folders = ['src', 'public', 'tests', 'dist']
+  for (const folder of folders) {
+    for (const entry of readdirSync(folder, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue
+      const path = entry.parentPath + '/' + entry.name
+      const contents = readFileSync(path, 'utf8').toLowerCase()
+      assert(!restricted.some(token => contents.includes(token)), path)
+      if (/\.(?:html?|css|jsx?|mjs|json|svg|map)$/i.test(entry.name)) {
+        assert(!contents.includes(String.fromCodePoint(0xfffd)), path + ' has invalid UTF-8')
+      }
+    }
   }
 })
