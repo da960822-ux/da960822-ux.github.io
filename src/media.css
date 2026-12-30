@@ -14,8 +14,37 @@
   min-width: 0;
 }
 .media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-bottom: 8px;
+}
+.media-actions .ink-link {
+  padding-inline: 2px;
+  font-size: 0.94rem;
+}
+.media-actions .media-scenes-link {
   display: none;
 }
+.media-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--olive);
+  color: var(--paper);
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+.media-play::before {
+  content: '';
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid #ffad7b;
+}
+.media-play:is(:hover,:focus-visible) { background: #43501e; }
 .media-frame {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -246,6 +275,13 @@
   font: 500 1.05rem var(--mono);
   color: #92320d;
 }
+.facefit-quote {
+  margin: 12px 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--keyword);
+  font-weight: 650;
+  line-height: 1.5;
+}
 .scene-guide p {
   color: var(--black);
   font-size: clamp(1rem, 1.24vw, 1.18rem);
@@ -441,35 +477,11 @@ html:has(.screen-viewer[open]) {
   .media-stage.is-portrait .media-frame.tall-still {
     height: min(72svh, (100vw - 2 * var(--edge)) * var(--photo-height));
   }
-  .media-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 12px;
-  }
-  .media-actions .ink-link {
-    flex: none;
-    padding-inline: 2px;
-    font-size: 0.94rem;
+  .media-actions .media-scenes-link {
+    display: inline-flex;
   }
   .media-play {
-    display: flex;
     flex: 1 1 auto;
-    min-width: 0;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 6px 12px;
-    background: var(--olive);
-    color: var(--paper);
-    font-size: 0.94rem;
-    font-weight: 650;
-  }
-  .media-play::before {
-    content: '';
-    border: 7px solid transparent;
-    border-right: 0;
-    border-left: 11px solid #ff9455;
   }
   .media-thumbs,
   .media-spread {
@@ -665,25 +677,7 @@ html:has(.screen-viewer[open]) {
     text-decoration: none;
   }
   .air-film .scene-links a[aria-current]::after { color: var(--keyword); }
-  .air-film figcaption { align-items: center; }
-  .air-play {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 10px 16px;
-    background: var(--olive);
-    color: var(--paper);
-    font-weight: 650;
-    border-radius: 6px;
-  }
-  .air-play::before {
-    content: '';
-    border: 6px solid transparent;
-    border-right: 0;
-    border-left: 9px solid #ffad7b;
-  }
-  .air-play:is(:hover,:focus-visible) { background: #43501e; }
+  .air-film .media-play { border-radius: 6px; }
 }
 @media screen and (min-width: 901px) {
   .air-film { grid-template-columns: minmax(0, 2.3fr) minmax(295px, 1fr); gap: 24px clamp(22px, 3vw, 48px); }
@@ -700,8 +694,6 @@ html:has(.screen-viewer[open]) {
   }
 }
 @media screen and (max-width: 640px) {
-  .air-film figcaption { flex-direction: column-reverse; align-items: stretch; gap: 0; }
-  .air-play { justify-content: center; }
   .goat-story a > .goat-step { min-height: 5rem; padding-right: 0; flex-direction: column; align-items: start; }
   .goat-story .media-zoom-icon { top: 3px; }
 }
@@ -709,7 +701,7 @@ html:has(.screen-viewer[open]) {
   .goat-story img { transition: transform 260ms var(--ease), box-shadow 260ms var(--ease); }
   .goat-story a:is(:hover,:focus-visible) img { transform: translateY(-4px); box-shadow: 0 12px 24px #29330b20; }
   .goat-story a:active img { transform: scale(.99); }
-  .air-film .scene-links a, .air-play { transition: background-color 160ms, box-shadow 160ms; }
-  .air-film .scene-links a::after, .air-play::before { transition: transform 180ms var(--ease); }
-  .air-film .scene-links a:is(:hover,:focus-visible)::after, .air-play:is(:hover,:focus-visible)::before { transform: translateX(3px); }
+  .air-film .scene-links a, .media-play { transition: background-color 160ms, box-shadow 160ms; }
+  .air-film .scene-links a::after, .media-play::before { transition: transform 180ms var(--ease); }
+  .air-film .scene-links a:is(:hover,:focus-visible)::after, .media-play:is(:hover,:focus-visible)::before { transform: translateX(3px); }
 }

@@ -215,13 +215,13 @@ function ReviewProcess({ lang, condition }) {
   const steps =
     lang === 'ko'
       ? [
-          ['배치 선별', '수집 품질을 먼저 검사합니다. 상세 수집이 비어 있는 배치는 후보에서 격리합니다.'],
+          ['공통 이상', '여러 상품에서 같은 값이 사라졌다면 개별 정정을 멈춥니다.'],
           ['근거 확보', '같은 상품의 원문과 확인된 기록을 확보합니다. 근거 조회는 병렬로 처리합니다.'],
           ['판정 근거 확인', '명시된 값은 규칙으로 처리합니다. 모델이 판정안을 내면 값과 인용을 원문에 대조합니다.'],
           ['값·이력 재조회', '확정 값은 한 건씩 저장합니다. 재조회에서 값과 이번 요청의 변경 이력을 대조합니다.'],
         ]
       : [
-          ['Screen the batch', 'Check collection quality first. Isolate batches with missing detail records.'],
+          ['Check for a pattern', 'Pause individual changes when the same field disappears across items.'],
           ['Gather evidence', 'Gather the source and verified records for the same product. Evidence lookup runs in parallel.'],
           ['Validate the verdict', 'Resolve explicit values by rule. Check any model-proposed value and supporting quote against the source.'],
           ['Read back value and history', 'Save confirmed corrections one at a time. Read back the value and the change record for each request.'],

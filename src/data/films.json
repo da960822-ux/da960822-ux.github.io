@@ -1,7 +1,7 @@
 {
   "batmeori": {
-    "ko": "농장주의 한마디가 수확·손질·선별·운반 네 단계의 영상으로 바뀝니다.",
-    "en": "One spoken instruction becomes four videos showing how to harvest, trim, sort and move onions.",
+    "ko": "농장주가 사투리로 한 번에 지시하면, 근로자는 양파를 캐는 장면부터 창고로 옮기는 장면까지 순서대로 보고 따라 합니다.",
+    "en": "The farmer speaks in a local dialect. Workers can follow each step on video, from digging up onions to moving them into storage.",
     "duration": 54,
     "focusAt": 24,
     "portrait": true,
@@ -66,10 +66,10 @@
     ]
   },
   "airnote": {
-    "ko": "웹캠 앞에서 손끝으로 슬라이드를 가리키고, 밑줄을 긋고, 페이지를 넘깁니다.",
-    "en": "Point to a slide, underline a phrase and turn the page with hand gestures in front of a webcam.",
+    "ko": "발표자는 청중 앞에 그대로 있습니다. 손짓 한 번에 다음 슬라이드가 열립니다.",
+    "en": "Face your audience as you point to the slide and turn the page with a gesture.",
     "duration": 106,
-    "focusAt": 43,
+    "focusAt": 52,
     "chapters": [
       {
         "at": 17,
@@ -91,11 +91,11 @@
       },
       {
         "at": 52,
-        "ko": "페이지 이동과 판서 삭제",
-        "en": "Turn pages and erase",
+        "ko": "손짓으로 페이지 넘기기",
+        "en": "Turn the page with a gesture",
         "note": {
-          "ko": "손동작으로 다음 장을 엽니다. 방금 그은 선을 3초 안에 가리키면 원형 표시가 차오르고, 다 차면 그 선이 지워집니다.",
-          "en": "A gesture turns the page. Pointing to a new mark within three seconds starts a circular timer. The mark disappears when the circle fills."
+          "ko": "발표자가 손짓을 유지하면 슬라이드가 한 장 넘어갑니다. 다음 장을 열기 위해 말을 멈추거나 키보드로 돌아갈 필요가 없습니다.",
+          "en": "Hold the gesture to advance one slide. The presenter can keep talking to the audience without going back to the keyboard."
         }
       },
       {
@@ -110,10 +110,11 @@
     ]
   },
   "facefit": {
-    "ko": "내가 녹화한 답변에서 코칭의 근거를 찾고 다시 연습할 부분을 정합니다.",
-    "en": "Review the evidence in each recorded answer and choose what to practice next.",
+    "ko": "어떤 말을 할 때 자세가 흔들렸을까요? 내 답변 영상 옆에서 코치의 피드백과 다음에 연습할 동작을 확인합니다.",
+    "en": "What were you saying when you leaned to one side? Watch your answer alongside the coach’s feedback and a suggestion to practise.",
     "duration": 93,
-    "focusAt": 55,
+    "focusAt": 75,
+    "holdAt": 76.4,
     "chapters": [
       {
         "at": 28,
@@ -162,11 +163,15 @@
       },
       {
         "at": 75,
-        "ko": "답변 탐색 기능 소개",
-        "en": "Answer review preview",
+        "ko": "몸이 흔들린 답변 구간",
+        "en": "Interview preview · When the speaker swayed",
+        "quote": {
+          "ko": "그래서 다시 자료를 준비하면서 접근했습니다.",
+          "en": "So I approached it by preparing the materials again."
+        },
         "note": {
-          "ko": "영상에서 다시 연습할 부분을 찾는 기능을 소개합니다.",
-          "en": "This segment introduces the feature for finding moments to practice in a recorded answer."
+          "ko": "코치는 자료를 다시 찾는 동안 어깨가 한쪽으로 기울고 몸이 흔들렸다고 짚습니다. 다음 답변에서는 손을 무릎 위에 두라고 제안합니다.",
+          "en": "The coach notes that one shoulder dipped and the speaker swayed while looking for the materials. For the next answer, the coach suggests resting both hands on the knees."
         }
       }
     ]

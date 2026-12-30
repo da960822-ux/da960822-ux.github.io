@@ -209,20 +209,20 @@
   #awards {
     font-size: 12px;
   }
-  #awards .tool,
+  #credentials .tool,
   #awards .award,
   #awards .record,
-  #awards .courses summary {
+  #credentials .courses summary {
     padding-block: 3px;
     line-height: 1.28;
   }
-  #awards .tool a,
+  #credentials .tool a,
   #awards .award a,
   #awards .record span,
   #awards .award p {
     font-size: 12px;
   }
-  #awards .courses {
+  #credentials .courses {
     padding-block: 6px;
     break-inside: avoid;
   }
@@ -385,11 +385,5 @@
   }
   .ws .ws-reference table {
     margin-top: 8px;
-  }
-  .ws .ws-heading h1 {
-    font-size: 28px;
-  }
-  .ws .ws-heading > p {
-    font-size: 14px;
   }
 }

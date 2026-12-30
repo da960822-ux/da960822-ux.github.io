@@ -3,6 +3,59 @@ import { PollingReplay, StrokeReplay, StrokeLimits, TargetRing } from './Replay.
 import { trace } from './data/replays.json'
 import './film-study.css'
 
+export function Presenter({ ko, ready }) {
+  const [held, setHeld] = React.useState(false)
+  const label = (k, e) => ko ? k : e
+  return (
+    <figure className="presenter" id="airnote-gesture-demo" data-held={held}>
+      <figcaption>
+        <strong>{label('슬라이드를 넘기는 손짓', 'What turns the slide?')}</strong>
+        <small>{label('동작 예시', 'Illustration')}</small>
+      </figcaption>
+      <svg viewBox="0 0 360 162" aria-hidden="true" fill="currentColor">
+        <path fill="#e2e1d6" d="M0 0h360v162H0z" />
+        <path d="M14 117H346M183 9v6" fill="none" stroke="currentColor" />
+        <rect x="100" y="14" width="157" height="93" rx="2" />
+        {[false, true].map(advance => (
+          <g className="presenter-frame" data-advance={advance} key={String(advance)}>
+            <path fill={advance ? '#ced9ab' : '#fff6dc'} d="M104 18h149v85H104z" />
+            <text x="114" y="68" fontSize="50" fontWeight="850" letterSpacing="-3">{advance ? '02' : '01'}</text>
+            <path d="M116 80h55m-55 7h35" stroke="currentColor" strokeWidth="3" />
+            {advance ? <path fill="#bf491a" d="m184 86 30-50 30 50Z" /> : <circle fill="#bf491a" cx="214" cy="61" r="25" />}
+          </g>
+        ))}
+        <path d="M19 92h62v5H19zM24 96h4v21h-4zM72 96h4v21h-4zM30 64h38l-4 23H34zM27 88h45v3H27z" />
+        <circle cx="49" cy="75" r="2" fill="#e2e1d6" />
+        <ellipse cx="293" cy="117" rx="31" ry="3" fill="#c6c4b7" />
+        <path d="m281 79-4 31-7 4v3h15l7-30 8 24-2 6h16l-6-8-5-30Z" />
+        <g fill="#913813"><rect x="284" y="38" width="12" height="14" rx="5"/><circle cx="289" cy="31" r="12"/></g>
+        <path d="M276 31q-2-13 12-15 17-1 15 19l-5 5-4-12-5-5-3 4-11 4" />
+        <path fill="#d65620" d="M281 46q10 6 17 0 10 0 13 13l5 21-8 2-5-19 2 23h-27l1-28-9 6-5-8Z" />
+        <path d="M309 82h7l-1 7q-4 5-6 0Z" fill="#913813"/>
+        <g className="presenter-arm">
+          <path d="m272 57-15 8-12-15" stroke="#d65620" fill="none" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m244 48-6-6m3 4-1-9" stroke="#913813" fill="none" strokeWidth="5" strokeLinecap="round" />
+        </g>
+        {[29,89,149,209,269,329].map((x,i) => <g key={x} transform={'translate(' + x + ' ' + (i % 2 ? 128 : 137) + ')'}>
+          <circle r="10"/><path d="M-22 25Q-21 10 0 10T22 25v9h-44Z"/>
+        </g>)}
+      </svg>
+      <div className="presenter-options" role="group" aria-label={label('손동작 선택', 'Choose a gesture')}>
+        {[label('짧은 손짓', 'Brief gesture'), label('넘기기 동작 유지', 'Hold to advance')].map((title, i) =>
+          <button type="button" key={title} disabled={!ready} aria-pressed={held === Boolean(i)} onClick={() => setHeld(Boolean(i))}>{title}</button>
+        )}
+      </div>
+      <output aria-atomic="true">
+        <b>{held ? label('한 장 넘김', 'Advance one slide') : label('현재 장 유지', 'Keep the current slide')}</b>
+        <span>{held
+          ? label('같은 동작을 계속해도 바로 다시 넘어가지 않습니다.', 'Holding the same gesture won’t advance the slides again right away.')
+          : label('설명하다 잠깐 든 손은 넘기기 명령으로 처리하지 않습니다.', 'A quick hand movement during your talk leaves the slide in place.')}</span>
+      </output>
+      <a className="ink-link" href="#airnote-gesture">{label('제스처 엔진 설계', 'Gesture engine design')} ↓</a>
+    </figure>
+  )
+}
+
 function DecisionRows({ rows }) {
   return (
     <dl className="film-decisions">

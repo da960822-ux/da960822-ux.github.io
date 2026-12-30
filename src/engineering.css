@@ -129,6 +129,19 @@
   letter-spacing: -.035em;
   color: var(--eng-paper);
 }
+.eng-gesture {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex-basis: 100%;
+  gap: 8px;
+  padding-block: 12px;
+  border-block: 1px solid var(--eng-rim);
+  text-align: center;
+  text-wrap: balance;
+}
+.eng-gesture span + span { border-inline-start: 1px solid var(--eng-rim); }
+.eng-gesture b { display: block; margin-top: 4px; color: var(--eng-paper); }
+.eng-gesture span:nth-child(2) b { color: var(--eng-sage); }
 .eng-led, .eng-chip {
   display: inline-flex;
   align-items: center;

@@ -6,7 +6,7 @@ const products = [
   ['A', 'FFVQWDDDD'],
   ['B', 'FVWDDDDDD'],
   ['C', 'FFFFVQWPD'],
-  ['D', 'FVVWDDDDD'],
+  ['D', 'FFVWDDDDD'],
   ['E', 'FFVVHHHHH'],
 ]
 const phase = {
@@ -23,7 +23,7 @@ const sequence = [
   ['A까지 저장이 확인됐습니다. C도 판정을 마치고 저장 직전의 원본과 백업을 확인합니다.', 'A is confirmed. C has passed verification and checks its original value and backup before writing.'],
   ['C의 정정 요청을 보냅니다. 응답이 끊겨도 같은 요청을 바로 다시 보내지 않습니다.', 'C is submitted. If its response is lost, the system does not repeat the request immediately.'],
   ['C의 응답이 끊겼습니다. 변경된 값과 이번 요청의 정정 이력을 함께 찾아봅니다.', 'C lost its response. The reviewer checks the value and the change history for this request.'],
-  ['C의 값과 정정 이력이 모두 맞습니다. 네 건의 저장을 확인하고 E 한 건은 보류로 남깁니다.', 'C’s value and change record match. Four writes are confirmed and E remains on hold.'],
+  ['4건은 저장까지 확인했습니다. E는 다른 옵션의 후기 수를 인용해 원래 값을 지켰습니다. 담당자는 E의 해당 옵션만 다시 확인하면 됩니다.', 'Four updates are confirmed. E cited another variant. The reviewer needs to check the count for E’s own variant.'],
 ]
 
 export default function ReviewRun({ lang, ready }) {
@@ -44,21 +44,19 @@ export default function ReviewRun({ lang, ready }) {
   return <section className="review-run" id="parallel-run" aria-labelledby="run-title" tabIndex={-1}>
     <div className="run-intro">
       <span>{en ? 'SIMULATION  /  FIVE PRODUCTS' : '가상 시연  /  상품 5건'}</span>
-      <h2 id="run-title">{en ? 'What if C takes longer?' : 'C의 응답이 늦어도 B는 먼저 저장됩니다'}</h2>
-      <p>{en ? 'Up to five source lookups and five model calls can run in parallel. One writer handles verified changes. The steps show order, not measured speed.' : '원문 조회와 AI 호출은 각각 최대 5개까지 동시에 진행합니다. 저장은 한 번에 한 건만 처리합니다. 아래 순서는 이해를 돕기 위한 예시이며 실제 처리 시간을 나타내지 않습니다.'}</p>
+      <h2 id="run-title">{en ? 'Why does only E need a reviewer?' : '다섯 건 중 E만 사람에게 넘긴 이유'}</h2>
+      <p>{en ? 'C is slow and E has conflicting evidence. Play the sequence to see why only one needs review. Timing is illustrative.' : 'C는 응답이 늦고 E는 인용한 근거가 다릅니다. 어떤 차이로 한 건만 보류되는지 재생해 보세요. 시간은 시연용입니다.'}</p>
       {ready && <div className="run-controls">
         <button type="button" onClick={() => {
           if (at === end) seek(0)
           play(!running)
         }}>{running ? (en ? 'Pause' : '일시정지') : at === end ? (en ? 'Replay' : '다시 재생') : (en ? 'Play' : '순서 재생')}</button>
-        <button type="button" disabled={!at} onClick={() => go(at - 1)}>{en ? 'Back' : '이전'}</button>
-        <button type="button" disabled={at === end} onClick={() => go(at + 1)}>{en ? 'Next' : '다음'}</button>
       </div>}
     </div>
     <div className="run-board">
       <div className="run-meta">
         <span>{en ? 'Event' : '처리 순서'} {at + 1} / {sequence.length}</span>
-        <strong>{en ? 'Confirmed' : '저장 확인'} {confirmed} / 5</strong>
+        <strong>{en ? 'Confirmed' : '저장 확인'} {confirmed} / 5{products.some(([, steps]) => steps[at] === 'H') && (en ? ' · 1 held' : ' · 보류 1건')}</strong>
       </div>
       {products.map(([name, steps]) => <div key={name} className="run-lane" data-phase={steps[at]}>
         <b>{name}</b>

@@ -1,12 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { links, selections, hasLegacyWorkshopChoice, workshopAnchorModule } from '../src/routes.mjs'
+import { inGroup, links, selections, hasLegacyWorkshopChoice, workshopAnchorModule } from '../src/routes.mjs'
 import { readFileSync, readdirSync } from 'node:fs'
 const data = JSON.parse(readFileSync('src/data/portfolio.json', 'utf8'))
 const lab = JSON.parse(readFileSync('src/data/workshop.json', 'utf8'))
-const workshop = { page: 'workshop' }
 const home = { page: 'home' }
 const detail = (id) => ({ page: 'project', project: data.projects.find((p) => p.id === id) })
+
+const reviewRoute = detail('review')
 
 test('The project page opens with local screens or a fictional demo, and only real films use a player', () => {
   const screens = JSON.parse(readFileSync('src/data/screens.json', 'utf8'))
@@ -41,7 +42,8 @@ test('The project page opens with local screens or a fictional demo, and only re
       assert.equal(html.includes('<video'), !!films[id])
       if (!films[id]) continue
       assert.equal((html.match(/<track /g) || []).length, 2)
-      assert(html.includes(path + (id === 'airnote' ? 'gesture.webp' : 'poster.webp')) && html.includes(path + 'demo.mp4'))
+      assert(html.includes(path + 'scene.webp') && html.includes(path + 'demo.mp4#t=' + films[id].focusAt))
+      assert(readFileSync('dist/' + path + 'scene.webp').length > 100)
       assert.equal(selections(detail(id), { from: 'featured' }).from, 'featured')
       if (id === 'batmeori') {
         assert.equal((html.match(/id="farm-history"/g) || []).length, 1)
@@ -67,7 +69,7 @@ test('Workshop origin survives a round trip, and case parameters stay in their o
     scenario: 'stop',
   })
   assert.equal(r.via, 'questions')
-  assert.deepEqual(selections(workshop, { ...r, from: r.via }), {
+  assert.deepEqual(selections(reviewRoute, { ...r, from: r.via }), {
     from: 'questions',
     module: 'retry',
     scenario: 'stop',
@@ -91,7 +93,18 @@ test('All 16 projects and every case study are present in both static locales', 
       assert(html.includes('class="deep-evidence"'), p.id)
       assert(html.includes('lang="' + lang + '"'))
     }
-    assert.equal((page('workshop/').match(/<td>/g) || []).length, 18)
+    const review = page('projects/review/')
+    const legacy = page('workshop/')
+    assert(legacy.includes("location.replace('../projects/review/'"))
+    assert(legacy.includes('location.search + location.hash'))
+    assert(legacy.includes('../projects/review/index.html'))
+    assert(!legacy.includes('id="site"'))
+    assert(!legacy.includes('class="ws-reference"'))
+    assert.equal((review.match(/<h1\b/g) || []).length, 1)
+    assert.equal((review.match(/id="system-atlas"/g) || []).length, 1)
+    assert.equal((review.match(/class="review-chapter"/g) || []).length, 5)
+    const examples = review.slice(review.indexOf('class="ws-reference"'), review.indexOf('id="parallel-run"'))
+    assert.equal((examples.match(/<td>/g) || []).length, 18)
   }
   for (const group in data.groups) assert.equal(data.projects.filter((p) => p.group === group).length, 4)
 })
@@ -115,14 +128,14 @@ test('Workshop cases survive a return through the monitoring section', () => {
       assert(choice.crt.length >= 2 && choice.crt.length <= 4)
       const q = { module: mod.id, [skills ? 'skill' : 'scenario']: choice.id }
       const retained = selections(detail('review'), { from: 'workshop', origin: 'monitoring', ...q })
-      assert.equal(retained.origin, 'monitoring')
-      assert.deepEqual(selections(workshop, retained), q)
+      assert(!('origin' in retained))
+      assert.deepEqual(selections(reviewRoute, { ...retained, from: retained.via }), q)
     }
   }
 })
 
 test('Invalid selections cannot leak across routes or redirect to another site', () => {
-  assert.deepEqual(selections(workshop, { module: 'skills', scenario: 'stop', skill: 'replay' }), {
+  assert.deepEqual(selections(reviewRoute, { module: 'skills', scenario: 'stop', skill: 'replay' }), {
     module: 'skills',
     skill: 'replay',
   })
@@ -194,14 +207,14 @@ test('Workshop legacy choices resolve to canonical scenarios and are distinguish
     for (const [old, next] of Object.entries(aliases)) {
       const key = module === 'skills' ? 'skill' : 'scenario'
       const raw = { module, [key]: old }
-      const current = selections(workshop, raw)
+      const current = selections(reviewRoute, raw)
       assert.deepEqual(current, { module, [key]: next })
       assert.equal(hasLegacyWorkshopChoice(raw, current), old !== next)
-      assert.deepEqual(selections(workshop, current), current)
+      assert.deepEqual(selections(reviewRoute, current), current)
     }
     assert.equal(workshopAnchorModule('work-' + module), module)
     for (const invalid of ['toString', 'constructor', '__proto__']) {
-      assert.deepEqual(selections(workshop, { module, scenario: invalid, skill: invalid }), { module })
+      assert.deepEqual(selections(reviewRoute, { module, scenario: invalid, skill: invalid }), { module })
     }
   }
   assert.equal(workshopAnchorModule('work-review'), undefined)
@@ -223,13 +236,22 @@ test('Review accepts only the five named Lab cases and maps every old bit combin
 test('Homepage proof links return to their trigger and preserve review stage on language change', () => {
   for (const lang of ['ko', 'en']) {
     const home = readFileSync('dist/' + lang + '/index.html', 'utf8')
-    assert(home.includes('id="intro-workshop" href="../' + lang + '/workshop/index.html?from=intro"'))
-    assert.equal(selections(workshop, { from: 'intro' }).from, 'intro')
-    for (const id of ['review', 'recommendations']) {
-      assert(home.includes('id="intro-' + id + '"'))
-      assert(home.includes('projects/' + id + '/index.html?from=intro'))
-      assert.equal(selections(detail(id), { from: 'intro' }).from, 'intro')
+    assert(home.includes('id="intro-workshop" href="../' + lang + '/projects/review/index.html?from=intro"'))
+    assert.equal((home.match(/class="ar-promise"/g) || []).length, 4)
+    assert.equal((home.match(/class="ar-story"/g) || []).length, 4)
+    assert(home.includes('data-story="workshop" data-active="true"'))
+    const intro = home.slice(home.indexOf('id="archive"'), home.indexOf('id="career"'))
+    assert.doesNotMatch(intro.replace(/<[^>]*>/g, ''), /77%|3배|3×/)
+    assert(home.includes('projects/review/index.html?from=intro#review-console'))
+    for (const id of ['batmeori', 'airnote', 'facefit']) {
+      assert(home.includes('id="featured-' + id + '" class="film-poster"'))
     }
+    assert(!home.includes('/workshop/index.html'))
+    assert(home.includes('/projects/review/index.html?from=archive'))
+    assert.equal(selections(reviewRoute, { from: 'intro' }).from, 'intro')
+    assert(home.includes('id="career-recommendations"'))
+    assert(home.includes('projects/recommendations/index.html?from=career'))
+    assert.equal(selections(detail('recommendations'), { from: 'intro' }).from, 'intro')
   }
   for (const stage of ['batch', 'parallel', 'check', 'write']) {
     assert.deepEqual(selections(detail('review'), { stage }), { stage })
@@ -241,20 +263,54 @@ test('Homepage proof links return to their trigger and preserve review stage on 
 test('Workshop stations link to real sections and scenarios and survive the return route', async () => {
   const { stations } = await import('../src/data/atlas.mjs')
   const review = readFileSync('dist/ko/projects/review/index.html', 'utf8')
-  const page = readFileSync('dist/ko/workshop/index.html', 'utf8')
   assert.equal(new Set(stations.map(([id]) => id)).size, 12)
-  assert.equal((page.match(/class="run-lane"/g) || []).length, 5)
-  assert.deepEqual(selections(workshop, { station: 'invalid' }), {})
+  assert.equal((review.match(/class="run-lane"/g) || []).length, 5)
+  assert.deepEqual(selections(reviewRoute, { station: 'invalid' }), {})
   for (const [station, , , , , , anchor, sample] of stations) {
     assert(review.includes('id="' + anchor + '"'), anchor)
-    assert(page.includes('value="' + station + '"'), station)
+    assert(review.includes('value="' + station + '"'), station)
     const query = { station }
     if (sample) {
       query.module = sample[0]
       query[sample[0] === 'skills' ? 'skill' : 'scenario'] = sample[1]
     }
     const via = selections(detail('review'), { ...query, from: 'workshop', origin: 'atlas' })
-    assert.equal(via.origin, 'atlas')
-    assert.deepEqual(selections(workshop, via), query)
+    assert(!('origin' in via))
+    assert.deepEqual(selections(reviewRoute, { ...via, from: via.via }), query)
+  }
+})
+
+test('Home highlights the four selected projects and keeps older work reachable', () => {
+  assert.deepEqual(data.projects.slice(0, 4).map(p => p.id), ['review', 'batmeori', 'airnote', 'facefit'])
+  assert.deepEqual(data.projects.filter(p => inGroup(p, 'highlights')).map(p => p.id), ['review', 'batmeori', 'airnote', 'facefit'])
+  assert.equal(data.projects.filter(p => inGroup(p, 'core')).length, 8)
+  for (const id of ['review', 'batmeori', 'airnote', 'facefit'])
+    assert.equal(selections(detail(id), { from: 'projects', group: 'highlights' }).group, 'highlights')
+  assert.equal(selections(detail('goat'), { from: 'projects', group: 'highlights' }).group, undefined)
+  assert(data.projects.every(p => inGroup(p, 'all')))
+  assert.deepEqual(selections(home, { group: 'all' }), { group: 'all' })
+  assert.deepEqual(selections(detail('facefit'), { from: 'archive' }), { from: 'archive' })
+  assert.deepEqual(selections(detail('goat'), { from: 'archive' }), {})
+  for (const lang of ['ko', 'en']) {
+    const html = readFileSync('dist/' + lang + '/index.html', 'utf8')
+    assert(html.includes('projects/facefit/index.html?from=archive'))
+    assert(!html.includes('id="cover-goat"'))
+    assert(html.includes('id="career-goat"'))
+    assert(html.includes(data.projects[0].status[lang]))
+    for (const id of ['career', 'awards']) {
+      assert(html.indexOf('id="' + id + '"') < html.indexOf('id="featured"'))
+    }
+  }
+})
+
+test('The unified review page accepts each demo choice without losing its home origin', () => {
+  for (const from of ['archive', 'questions', 'intro', 'projects']) {
+    for (const group of lab.modules) {
+      const key = group.id === 'skills' ? 'skill' : 'scenario'
+      for (const item of group.id === 'skills' ? lab.skills : group.choices) {
+        const q = { from, module: group.id, [key]: item.id, station: 'handoff' }
+        assert.deepEqual(selections(detail('review'), q), q)
+      }
+    }
   }
 })

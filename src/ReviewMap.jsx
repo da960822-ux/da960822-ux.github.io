@@ -3,18 +3,18 @@ import { Arrow, number } from './shared.jsx'
 import './review-map.css'
 
 const stages = [
-  ['batch', '배치 확인', 'Intake', '수집부터 잘못됐다면', 'When collection fails',
-    '상세 정보가 통째로 비어 있거나 접속 실패가 몰린 배치는 격리합니다. 개별 상품의 판정도 멈춥니다.',
-    'I set aside batches with missing detail or concentrated access failures before judging individual products.'],
-  ['parallel', '병렬 조회', 'Parallel', '상품마다 근거를 따로', 'Independent evidence',
-    '서로 다른 상품의 원문은 동시에 확인합니다. 같은 상품을 두 번 조회하지 않도록 작업을 나눴습니다.',
-    'Different products can be checked at the same time. I keep two workers from looking up the same product at once.'],
-  ['check', '판정 검증', 'Verify', '근거가 모호하다면', 'When evidence is unclear',
-    '모델이 인용한 문장이 같은 상품과 옵션의 원문에 있는지 대조합니다. 확인할 수 없으면 기존 값을 남깁니다.',
-    'I match the quoted evidence to the same product and variant. If the source cannot support the verdict, I keep the original value.'],
-  ['write', '건별 저장', 'Write', '응답이 끊겼다면', 'A lost response',
-    '검증을 마친 건만 한 줄로 모아 저장합니다. 응답이 끊기면 다시 쓰기 전에 값과 이번 요청의 변경 이력을 함께 확인합니다.',
-    'One writer handles verified results. If the response is lost, I check both the value and the change record for this request before any retry.'],
+  ['batch', '이상 감지', 'Detect', '여러 상품의 정보가 한꺼번에 사라졌다면', 'Several fields disappear at once',
+    '개별 정정을 멈춥니다. 같은 시점에 사라진 항목을 모아 정보가 표시되는 구조가 달라졌는지 확인합니다.',
+    'Pause individual corrections. Compare affected items to check for a shared change in how information appears.'],
+  ['parallel', '근거 확인', 'Check evidence', '명확한 숫자에는 규칙을 적용합니다', 'Clear numbers follow a rule',
+    '여러 상품을 동시에 검토합니다. ‘후기 0건’처럼 뜻이 분명하면 AI를 거치지 않고, 문맥을 읽어야 할 때만 AI에게 근거를 요청합니다.',
+    'Items are checked in parallel. An explicit zero needs only a rule. AI supplies evidence when the wording needs interpretation.'],
+  ['check', 'AI 판단 검증', 'Verify AI', 'AI가 찾은 24건은 누구의 후기일까요?', 'Whose 24 reviews did the AI find?',
+    'AI가 인용한 문구가 같은 상품의 같은 옵션에 있는지 대조합니다. 다른 옵션의 24건이라면 빈칸을 지키고 담당자에게 그 이유를 넘깁니다.',
+    'Check the quote against the exact product and variant. If the count belongs to another option, keep the blank and explain the mismatch to a reviewer.'],
+  ['write', '정정 또는 인계', 'Apply or refer', '담당자가 이어서 볼 지점을 남깁니다', 'Give the reviewer a starting point',
+    '근거가 맞으면 정정한 값과 변경 이력을 확인합니다. 확정할 수 없다면 어떤 근거를 제외했고 무엇을 더 확인할지 남깁니다.',
+    'Verify each correction against its change record. For unresolved items, document the rejected evidence and what still needs checking.'],
 ]
 
 // The same projection keeps all four devices on one plane.
@@ -77,11 +77,11 @@ function Device({ id }) {
 
 export default function ReviewMap({ lang, query, update, ready }) {
   const en = lang === 'en' ? 1 : 0
-  const selected = query.stage || 'parallel'
+  const selected = query.stage || 'check'
   const stage = stages.find(s => s[0] === selected)
   return <section className="review-map" aria-labelledby="review-map" data-stage={selected}>
     <div className="map-heading">
-      <h2 id="review-map" tabIndex={-1}>{en ? 'Parallel checks, one writer' : '조회는 동시에, 저장은 한 건씩'}</h2>
+      <h2 id="review-map" tabIndex={-1}>{en ? 'When should a person take over?' : '어디까지 자동으로 고칠까요?'}</h2>
       {ready && <span>{en ? 'Select a stage to inspect the rule' : '단계를 선택하면 처리 기준이 보입니다'}</span>}
     </div>
     <fieldset className="map-track" disabled={!ready}>
@@ -103,7 +103,7 @@ export default function ReviewMap({ lang, query, update, ready }) {
         <strong>{stage[3 + en]}</strong>
         <p>{stage[5 + en]}</p>
       </div>
-      <a className="ink-link" href="#lab">{en ? 'Try a simulated case' : '가상 데이터로 판정 실험'} <Arrow /></a>
+      <a className="ink-link" href="#review-records">{en ? 'See a handoff' : '담당자 인계 예시 보기'} <Arrow /></a>
     </div>
   </section>
 }

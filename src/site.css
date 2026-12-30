@@ -55,10 +55,6 @@ html:lang(en) body {
   word-break: normal;
   letter-spacing: 0;
 }
-body[data-page='workshop'] {
-  color: var(--olive);
-  background: var(--paper);
-}
 fieldset {
   min-inline-size: 0;
   padding: 0;
@@ -458,6 +454,44 @@ a:is(:hover, :focus-visible) .arrow {
 .tool a,
 .award a {
   font-size: 1.03rem;
+}
+.work-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 1.25em;
+  color: #9a3914;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+.work-result span { text-wrap: balance; }
+.year-row .work-result { margin-top: 10px; }
+.folio-role .work-result { display: grid; gap: 3px; }
+@media screen and (min-width: 1150px) {
+  .career-overview {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: start;
+    gap: clamp(42px, 5vw, 98px);
+  }
+  .career-overview .year-row {
+    grid-template-columns: 8rem 1fr;
+    gap: 6px 18px;
+    padding-block: 19px;
+  }
+  .career-overview .year-row h3 { font-size: 1.23rem; margin-bottom: 5px; }
+  .career-overview .year-row p, .career-overview .award p { font-size: 1rem; line-height: 1.5; }
+  .career-overview .quick {
+    grid-column: 2;
+    flex-flow: row wrap;
+    gap: 0 16px;
+    margin-top: 0;
+  }
+  .career-overview .quick a, .career-overview .award a { font-size: .94rem; }
+  .career-overview .records { display: block; padding-block: 19px; }
+  .career-overview .records h3 { margin-bottom: 14px; font-size: 1.23rem; }
+  .career-overview .award { grid-template-columns: 3rem 1fr auto; gap: 10px; }
+  .career-overview .award + .award { margin-top: 16px; }
+  .career-overview .award a { max-width: 10rem; }
 }
 .degree {
   border-top: 1px solid var(--rule);
@@ -930,7 +964,7 @@ a:is(:hover, :focus-visible) .arrow {
 }
 @media screen and (max-width: 560px) {
   .mast nav { font-size: clamp(.78rem, 2.65vw, .98rem); }
-  .mast nav .arrow, .mast .nav-count { display: none; }
+  .mast nav .arrow { display: none; }
   .mast nav .ink-link { min-width: 0; }
 }
 @media screen and (max-width: 370px) {
@@ -961,7 +995,6 @@ a:is(:hover, :focus-visible) .arrow {
   #contact,
   .skip,
   .ar-cta,
-  .ws-return,
   .case-reset,
   .case-choices {
     display: none !important;
@@ -1050,3 +1083,40 @@ a:is(:hover, :focus-visible) .arrow {
   .contact-email button svg { transition: transform 100ms; }
 }
 @keyframes copy-note { from { transform: translateY(5px); opacity: .5; } }
+
+.more-examples { margin-top: clamp(32px, 4vw, 66px); }
+.more-examples > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  padding-block: 22px;
+  border-block: 1px solid var(--rule);
+  list-style: none;
+  cursor: pointer;
+}
+.more-examples > summary::-webkit-details-marker { display: none; }
+.more-examples > summary span:first-child { font-weight: 720; font-size: clamp(1.2rem, 1.6vw, 1.65rem); }
+.more-examples > summary span + span { color: var(--muted); }
+.more-examples > summary b { margin-left: auto; font-size: 1.85rem; line-height: 1; }
+.more-examples > summary:is(:hover, :focus-visible) { color: var(--keyword); }
+.more-examples[open] > summary b { transform: rotate(45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .more-examples > summary b { transition: transform .24s var(--ease); }
+}
+@media (max-width: 760px) {
+  .more-examples > summary { display: grid; grid-template-columns: 1fr auto; }
+  .more-examples > summary b { grid-area: 1 / 2 / 3; }
+}
+@media print {
+  .more-examples > summary { display: none; }
+  .more-examples::details-content { display: block; content-visibility: visible; }
+}
+
+.work-result small {
+  display: block;
+  font-size: .89rem;
+  font-weight: 520;
+  color: var(--muted);
+  line-height: 1.48;
+  word-break: keep-all;
+}

@@ -114,16 +114,15 @@ function StationArt({ id }) {
   </svg>
 }
 
-export default function SystemAtlas({ lang, href, ready, onExplore, query, update }) {
-  const active = query.station || 'observe'
+export default function SystemAtlas({ lang, ready, onExplore, query, update }) {
+  const active = query.station || 'handoff'
   const en = Number(lang === 'en')
   const [, , , title, role, description, anchor, scenario] = stations.find(([id]) => id === active)
-  const reviewLink = href('projects/review/', { ...query, from: 'workshop', origin: 'atlas', station: active, via: query.from }, anchor)
-  const direction = en ? ['Review flow', 'Human handoff', 'Records & recovery'] : ['정기 검수 흐름', '담당자 인계', '기록과 복구']
+  const direction = en ? ['Review flow', 'Human handoff', 'Records & retesting'] : ['정기 검수 흐름', '담당자 인계', '기록과 재검증']
 
   return <section className="system-atlas" aria-labelledby="atlas-title">
     <div className="atlas-bar">
-      <h2 id="atlas-title">{en ? 'System map' : '시스템 도면'}</h2>
+      <h2 id="atlas-title">{en ? 'Review and handoff' : '자동 검수와 담당자 인계'}</h2>
       <ul className="atlas-legend">
         {direction.map((name, index) => <li key={name} data-line={index}>{name}</li>)}
       </ul>
@@ -155,7 +154,7 @@ export default function SystemAtlas({ lang, href, ready, onExplore, query, updat
           </g>
         </svg>
         <div className="atlas-board-label atlas-board-label--main" aria-hidden="true">{en ? 'Scheduled review' : '정기 검수'}</div>
-        <div className="atlas-board-label atlas-board-label--side" aria-hidden="true">{en ? 'Separate monitoring' : '별도 감시와 복구'}</div>
+        <div className="atlas-board-label atlas-board-label--side" aria-hidden="true">{en ? 'Review and improve' : '사람의 판단과 개선'}</div>
         <div className="atlas-board-label atlas-board-label--records" aria-hidden="true">{en ? 'Evidence and records' : '근거와 운영 기록'}</div>
         <fieldset className="atlas-stations" disabled={!ready}>
           <legend>{en ? 'Choose a stage to see its role' : '단계를 선택해 담당 역할 보기'}</legend>
@@ -174,7 +173,7 @@ export default function SystemAtlas({ lang, href, ready, onExplore, query, updat
           <div key={active} className="atlas-copy">
             <h3>{title[en]}</h3>
             <dl>
-              <div><dt>{en ? 'Owner' : '담당'}</dt><dd>{role[en]}</dd></div>
+              <div><dt>{en ? 'Role' : '역할'}</dt><dd>{role[en]}</dd></div>
               <div><dt>{en ? 'What it does' : '처리 방식'}</dt><dd>{description[en]}</dd></div>
             </dl>
           </div>
@@ -182,12 +181,17 @@ export default function SystemAtlas({ lang, href, ready, onExplore, query, updat
         <div className="atlas-actions">
           {['observe', 'save'].includes(active) && <a href="#parallel-run">{en ? 'Play five products' : '상품 5건 처리 순서 보기'} ↓</a>}
           {scenario && ready && onExplore && <button type="button" onClick={() => onExplore(...scenario)}>
-            {en ? 'Try the scenario' : '가상 예시 열기'}
+            {({
+              discover: ['일괄 보류 사례', 'Pause a batch'], verify: ['같은 옵션 확인', 'Check a matching variant'],
+              monitor: ['표시 위치가 바뀐 사례', 'Inspect a moved field'], handoff: ['인계 기록 확인', 'Inspect the handoff'],
+              recover: ['수정안 전후 비교', 'Compare fixes'], report: ['중복 보고 방지', 'Check for duplicates'],
+              replay: ['위치 변경 재검증', 'Retest moved field'],
+            })[active][en]}
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v11m-5-5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
           </button>}
-          <a href={reviewLink}>{en ? 'Read project details' : '프로젝트 상세 보기'}
+          {(!ready || (!scenario && !['observe', 'save'].includes(active))) && <a href={'#' + anchor}>{en ? 'See the reasoning' : '설계 근거 보기'}
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 13 13 3m-7 0h7v7" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
-          </a>
+          </a>}
         </div>
       </aside>
     </div>

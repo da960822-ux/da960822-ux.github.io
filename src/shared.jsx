@@ -3,6 +3,15 @@ import data from './data/portfolio.json' with { type: 'json' }
 
 export const number = (n) => String(n).padStart(2, '0')
 export const projectMap = Object.fromEntries(data.projects.map((p) => [p.id, p]))
+export function ReviewResults({ lang }) {
+  const { status, development } = projectMap.review
+  return <strong className="work-result">
+    <span>{lang === 'ko' ? '30일간 ' : 'Over 30 days · '}{status[lang]}</span>
+    <span>{development[lang]}</span>
+    <small>{lang === 'ko' ? '자동화 전후 동일 기간의 팀 개발 업무량 비교' : 'Development work completed over equal periods before and after automation'}</small>
+  </strong>
+}
+
 export function projectName(id, lang) {
   if (id === 'history-match') return lang === 'ko' ? '5·18 인물 매칭' : 'May 18 archive'
   if (id === 'electricity') return lang === 'ko' ? '전력사용량 예측' : 'Energy forecasts'

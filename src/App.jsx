@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import './site.css'
 import Archive, { ArchiveTransition } from './Archive.jsx'
-import Workshop from './Workshop.jsx'
 import Engineering from './Engineering.jsx'
 import Screenings, { Preview, Showcase } from './Screenings.jsx'
 import { gsap, useGSAP, Flip, ScrollTrigger, motionQuery, countTo } from './motion.js'
@@ -10,7 +9,7 @@ import './print.css'
 import { selections, suffix, links, inGroup, workshopAnchorModule, hasLegacyWorkshopChoice } from './routes.mjs'
 import data from './data/portfolio.json' with { type: 'json' }
 import background from './data/background.json' with { type: 'json' }
-import { Mark, Arrow, External, number, projectMap, projectName } from './shared.jsx'
+import { Mark, Arrow, External, number, projectMap, projectName, ReviewResults } from './shared.jsx'
 
 const { profile, career, groups, projects, awards, degree } = data
 
@@ -20,31 +19,34 @@ function Header({ lang, href, page, id, anchor, query }) {
   const ko = lang === 'ko'
   const name = ko ? profile.name : 'Yeonseok Jeong'
   const next = ko ? 'en' : 'ko'
-  const nextPage = page === 'workshop' ? 'workshop/' : id ? 'projects/' + id + '/' : ''
+  const nextPage = id ? 'projects/' + id + '/' : ''
   const jump = (target) => (page === 'home' ? '#' + target : href('', {}, target))
   const [current, setCurrent] = useState('')
-  const swap = href(nextPage, query, page === 'project' ? current : anchor, next)
+  const hash = page === 'project' ? current : anchor
+  const swap = href(nextPage, query, hash, next)
   useEffect(() => {
     if (page !== 'home' && page !== 'project') {
       setCurrent('')
       return
     }
     const sections = Array.from(document.querySelectorAll(
-      page === 'project' ? 'main [id][tabindex="-1"]' : 'main > section[id]',
+      page === 'project' ? 'main [id][tabindex="-1"]' : 'main > section[id], .career-overview > section[id]',
     ))
     function watch() {
       // On short screens, demo anchors can land 110px below the sticky mast.
       const guide = page === 'project' ? Math.max(innerHeight * .3, header.current.offsetHeight + 112) : innerHeight * .3
-      const active = sections.filter((s) => s.getBoundingClientRect().top <= guide).at(-1)
+      const visible = id === 'review' ? sections.filter(s => s.isConnected && s.getClientRects().length) : sections
+      const active = visible.filter(s => s.getBoundingClientRect().top <=
+        (s.classList.contains('ws-demo') ? Math.max(guide, 330) : guide)).at(-1)
       if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
-        const last = page === 'project' && location.hash !== '#contact' ? sections.at(-1)?.id : 'contact'
+        const last = page === 'project' && location.hash !== '#contact' ? visible.at(-1)?.id : 'contact'
         setCurrent(last)
       } else setCurrent(active?.id)
     }
     watch()
     window.addEventListener('scroll', watch, { passive: true })
     return () => window.removeEventListener('scroll', watch)
-  }, [page])
+  }, [page, id, query.module, anchor])
   const language = (code) =>
     code === lang ? (
       <span aria-current="true">{code.toUpperCase()}</span>
@@ -78,14 +80,18 @@ function Header({ lang, href, page, id, anchor, query }) {
         <a
           className="ink-link"
           data-magnetic=""
+          aria-current={['career', 'awards'].includes(current) ? 'location' : undefined}
+          href={jump('career')}
+        >
+          <span>{ko ? '경력·수상' : 'Career'}</span>
+        </a>
+        <a
+          className="ink-link"
+          data-magnetic=""
           aria-current={current === 'featured' ? 'location' : undefined}
           href={jump('featured')}
         >
           <span>{ko ? '시연 영상' : 'Demos'}</span>
-        </a>
-        <a className="ink-link" data-magnetic="" href={jump('engineering')}
-          aria-current={current === 'engineering' ? 'location' : undefined}>
-          <span>{ko ? '구현' : 'Code'}</span>
         </a>
         <a
           className="ink-link"
@@ -93,19 +99,11 @@ function Header({ lang, href, page, id, anchor, query }) {
           aria-current={current === 'projects' ? 'location' : undefined}
           href={jump('projects')}
         >
-          <span>{ko ? '프로젝트' : 'Projects'}<span className="nav-count"> 16</span></span>
+          <span>{ko ? '프로젝트' : 'Projects'}</span>
         </a>
-        <a
-          className="ink-link"
-          data-magnetic=""
-          aria-current={current === 'career' ? 'location' : undefined}
-          href={jump('career')}
-        >
-          <span>{ko ? '연혁' : 'Career'}</span>
-        </a>
-        <a className="ink-link" data-magnetic="" href={href('workshop/')}
-          aria-current={page === 'workshop' ? 'page' : undefined}>
-          <span>{ko ? '작업실' : 'Workshop'}</span>
+        <a className="ink-link" data-magnetic="" href={jump('engineering')}
+          aria-current={current === 'engineering' ? 'location' : undefined}>
+          <span>{ko ? '구현' : 'Code'}</span>
         </a>
         <a className="ink-link" data-magnetic="" href="#contact"
           aria-current={current === 'contact' ? 'location' : undefined}>
@@ -135,7 +133,7 @@ function Questions({ lang, href }) {
             href={
               id === 'airnote'
                 ? href('projects/airnote/', { from: 'questions' })
-                : href('workshop/', { from: 'questions', module: 'retry', scenario: 'recheck' })
+                : href('projects/review/', { from: 'questions', module: 'retry', scenario: 'recheck' }, 'work-retry')
             }
           >
             <span>{copy[lang]}</span>
@@ -187,8 +185,8 @@ function Career({ lang, href }) {
     return () => media.revert()
   }, { scope: chapter })
   return (
-    <section id="career" className="chapter wrap" ref={chapter}>
-      <h2>{ko ? '연혁' : 'Career'}</h2>
+    <section id="career" className="chapter" ref={chapter}>
+      <h2>{ko ? '경력과 활동' : 'Experience'}</h2>
       {career.map(({ period, kind, title, copy, projectIds }) => (
         <article key={period} className="year-row">
           <i className="career-rule" aria-hidden="true" />
@@ -200,6 +198,7 @@ function Career({ lang, href }) {
           <div>
             <h3>{title[lang]}</h3>
             <p>{copy[lang]}</p>
+            {kind === 'work' && <ReviewResults lang={lang} />}
           </div>
           <div className="quick">
             {projectIds.map((id) => (
@@ -216,20 +215,20 @@ function Career({ lang, href }) {
           </div>
         </article>
       ))}
-      <p className="degree">{degree[lang]}</p>
     </section>
   )
 }
 
 function Index({ lang, root, href, query, update, ready }) {
   const ko = lang === 'ko'
-  const group = query.group || ''
+  const group = query.group || (ready ? 'highlights' : 'all')
   const count = projects.filter((p) => inGroup(p, group)).length
   const coreCount = projects.filter((p) => p.tier === 'core').length
   const awardMap = new Map(awards.map(({ projectId, award }) => [projectId, award]))
   const filters = {
-    '': ko ? '전체' : 'All',
-    core: ko ? '핵심 구현 ' + coreCount : 'Core ' + coreCount,
+    highlights: ko ? '대표 4' : 'Featured 4',
+    core: ko ? '주요 ' + coreCount : 'Selected ' + coreCount,
+    all: ko ? '전체 ' + projects.length : 'All ' + projects.length,
     ...Object.fromEntries(Object.entries(groups).map(([id, labels]) => [id, labels[lang]])),
   }
   const entries = useRef(null)
@@ -313,7 +312,7 @@ function Index({ lang, root, href, query, update, ready }) {
               <div className="entry-name">
                 <div className="entry-badges">
                   <span className={`project-tier ${p.tier}`}>
-                    {p.tier === 'core' ? (ko ? '핵심 구현' : 'Core') : (ko ? '기획·분석 아카이브' : 'Archive')}
+                    {i < 4 ? (ko ? '대표 프로젝트' : 'Featured') : p.tier === 'core' ? (ko ? '주요 프로젝트' : 'Selected') : (ko ? '기획·분석 아카이브' : 'Archive')}
                   </span>
                   {['review', 'recommendations'].includes(p.id) && <span className="project-tier prod">{ko ? '실무 구축' : 'Production'}</span>}
                   {awardMap.has(p.id) && <span className="project-tier award">{awardMap.get(p.id)[lang]}</span>}
@@ -338,18 +337,13 @@ function Index({ lang, root, href, query, update, ready }) {
   )
 }
 
-function Credentials({ lang, href }) {
+function Awards({ lang, href }) {
   const ko = lang === 'ko'
-  const tools = new Map()
-  for (const skill of background.skills) {
-    if (!tools.has(skill.projectId)) tools.set(skill.projectId, [])
-    tools.get(skill.projectId).push(skill)
-  }
   return (
-    <section className="chapter wrap" id="awards">
-      <h2>{ko ? '수상과 기술' : 'Awards & skills'}</h2>
+    <section className="chapter" id="awards">
+      <h2>{ko ? '수상 내역' : 'Awards'}</h2>
       <div className="records">
-        <h3>{ko ? '프로젝트 수상' : 'Project awards'}</h3>
+        <h3>{ko ? '프로젝트 수상 ' + awards.length + '건' : awards.length + ' project awards'}</h3>
         <div>
           {awards.map(({ year, projectId: id, award, event }) => (
             <div className="award" key={id}>
@@ -381,6 +375,20 @@ function Credentials({ lang, href }) {
           ))}
         </div>
       </div>
+    </section>
+  )
+}
+
+function Credentials({ lang, href }) {
+  const ko = lang === 'ko'
+  const tools = new Map()
+  for (const skill of background.skills) {
+    if (!tools.has(skill.projectId)) tools.set(skill.projectId, [])
+    tools.get(skill.projectId).push(skill)
+  }
+  return (
+    <section className="chapter wrap" id="credentials">
+      <h2>{ko ? '기술과 교육' : 'Skills & education'}</h2>
       <div className="records" id="skills">
         <h3>{ko ? '기술과 활용 사례' : 'Tools in use'}</h3>
         <div>
@@ -402,6 +410,7 @@ function Credentials({ lang, href }) {
           ))}
         </div>
       </div>
+      <p className="degree">{degree[lang]}</p>
       <details className="courses">
         <summary>{ko ? '교육과 자격' : 'Courses & credentials'}</summary>
         {background.courses.map((c) => (
@@ -482,18 +491,15 @@ function Footer({ lang, href, page }) {
   )
 }
 
-export default function App({ Project, page: initialPage, id, lang, root: initialRoot }) {
-  const [page, setPage] = useState(initialPage)
+export default function App({ Project, page, id, lang, root }) {
+  const [examplesOpen, setExamplesOpen] = useState(false)
   const [flight, setFlight] = useState(null)
-  const rootUrl = useRef(null)
-  const restoring = useRef(false)
-  const root = page === initialPage ? initialRoot : rootUrl.current
   const project = projectMap[id]
   const [state, setState] = useState({ ready: false, query: {}, anchor: '', online: false })
   const { query, ready, anchor, online } = state
   const href = links({ root, lang, page }, online)
   useEffect(() => {
-    if (initialPage !== 'workshop' || location.protocol !== 'file:') return
+    if (id !== 'review') return
     try {
       const key = 'portfolio-cover'
       const box = JSON.parse(sessionStorage.getItem(key))
@@ -502,32 +508,46 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
           performance.getEntriesByType('navigation')[0]?.type === 'navigate' &&
           !matchMedia('(prefers-reduced-motion: reduce)').matches) setFlight(box)
     } catch { /* Static files can be opened with storage disabled. */ }
-  }, [initialPage])
+  }, [id])
   function readLocation() {
-    const [hash, localSearch] = location.hash.slice(1).split('?')
+    const [fragment, localSearch] = location.hash.slice(1).split('?')
+    const aliases = {
+      'review-workshop': 'system-atlas', 'review-improve': 'selector-repair',
+      'related-review': 'lab', 'related-monitoring': 'monitoring',
+    }
+    const hash = id === 'review' && Object.hasOwn(aliases, fragment) ? aliases[fragment] : fragment
     const raw = Object.fromEntries(new URLSearchParams(localSearch ?? location.search))
-    const workshopModule = page === 'workshop' ? workshopAnchorModule(hash) : undefined
+    const workshopModule = id === 'review' ? workshopAnchorModule(hash) : undefined
     const context = { page, project }
     const query = selections(context, raw)
     if (workshopModule && !query.module) Object.assign(query, selections(context, { ...raw, module: workshopModule }))
-    const anchor = workshopModule ? 'work-' + query.module : document.getElementById(hash) ? hash : ''
-    if (anchor.startsWith('work-') && query.group && !inGroup(projectMap[anchor.slice(5)], query.group))
-      delete query.group
+    const anchor = workshopModule ? 'work-' + query.module
+      : document.getElementById(hash) ? hash
+      : id === 'review' && query.module ? 'work-' + query.module : ''
+    if (page === 'home' && anchor.startsWith('work-')) {
+      const target = projectMap[anchor.slice(5)]
+      if (target && !inGroup(target, query.group || 'highlights'))
+        query.group = target.tier === 'core' ? 'core' : 'all'
+    }
     const migrated = hasLegacyWorkshopChoice(raw, query)
     if (migrated || (project?.id === 'review' && raw.lab && query.labCase))
       replaceLocation(query, anchor)
     // Unpublished builds use explicit files, including on a running static preview
     // whose directory index may predate the newest project pages.
     const online = location.protocol !== 'file:' && !!document.querySelector('meta[property="og:url"]')
-    setState({ ready: true, query, anchor, online, legacyWorkshop: page === 'workshop' && migrated })
+    setState({ ready: true, query, anchor, online, legacyWorkshop: id === 'review' && migrated })
   }
   useEffect(() => {
     readLocation()
     function remember(event) {
       const link = event.target.closest('a[id]')
       if (link && !event.defaultPrevented && !event.button && !event.metaKey &&
-          !event.ctrlKey && !event.altKey && !event.shiftKey)
-        history.replaceState({ ...history.state, focus: link.id, scrollY: window.scrollY }, '')
+          !event.ctrlKey && !event.altKey && !event.shiftKey) {
+        const focus = link.dataset.return || link.id
+        // A second trip from the archive must not restore the previous folder's hash.
+        const origin = focus.startsWith('cover-') || focus === 'intro-workshop'
+        history.replaceState({ ...history.state, focus, scrollY: window.scrollY }, '', origin ? '#' + focus : undefined)
+      }
     }
     function restoreFocus(event) {
       if (event.persisted && history.state?.focus)
@@ -537,14 +557,6 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
     let previousHash = location.hash
     let focusFrame
     function onPop() {
-      if (initialPage === 'home') {
-        // Native fragment navigation creates a history entry without the folder state.
-        const destination = history.state?.portfolioPage ??
-          (location.pathname.endsWith('/workshop/') || location.pathname.endsWith('/workshop/index.html') ? 'workshop' : 'home')
-        restoring.current = destination !== page
-        setFlight(null)
-        setPage(destination)
-      }
       if (page === 'project') {
         const from = previousHash
         previousHash = location.hash
@@ -581,27 +593,13 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
     }
   }, [page])
   useEffect(() => {
-    if (initialPage !== 'home') return
-    document.body.dataset.page = page
-    document.title = page === 'workshop'
-      ? (lang === 'ko' ? '자동화 작업실' : 'Automation workshop') + ' — ' + (lang === 'ko' ? profile.name : 'Yeonseok Jeong')
-      : (lang === 'ko' ? profile.name : 'Yeonseok Jeong') + ' — ' + profile.header[lang]
-  }, [page, lang, initialPage])
-  useEffect(() => {
     if (!ready) return
-    if (restoring.current) {
-      const frame = requestAnimationFrame(() => {
-        restoring.current = false
-        if (page === 'home' && history.state?.focus) {
-          window.scrollTo(0, history.state.scrollY || 0)
-          document.getElementById(history.state.focus)?.focus({ preventScroll: true })
-        } else if (page === 'workshop') {
-          document.querySelector('main h1')?.focus({ preventScroll: true })
-        }
-      })
-      return () => cancelAnimationFrame(frame)
-    }
-    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    if (page === 'project') window.dispatchEvent(new Event('portfolio:route'))
+    const restored = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+    const target = document.getElementById(anchor)
+    const chapter = target?.closest('details.review-chapter, details.more-examples')
+    if (chapter && !chapter.open) chapter.open = true
+    if (restored && !target) {
       if (document.activeElement === document.body) {
         const saved = history.state?.focus && document.getElementById(history.state.focus)
         const heading = page !== 'home' && query.from ? document.querySelector('main h1') : null
@@ -610,15 +608,19 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
       }
       return
     }
-    const target = document.getElementById(anchor)
     if (!target) {
       if (page !== 'home' && query.from && document.activeElement === document.body)
         document.querySelector('main h1')?.focus({ preventScroll: true })
       return
     }
     const place = () => {
-      if (document.activeElement !== document.body && document.activeElement !== target) return
-      target.scrollIntoView({ block: anchor.startsWith('cover-') ? 'center' : 'start' })
+      const fromIntro = anchor.startsWith('featured-') && document.activeElement.matches('.ar-show')
+      if (!chapter && !fromIntro && document.activeElement !== document.body && document.activeElement !== target) return
+      if (anchor.startsWith('cover-') || anchor.startsWith('intro-')) {
+        document.getElementById('archive').scrollIntoView({ block: 'start' })
+      } else {
+        target.scrollIntoView({ block: 'start' })
+      }
       target.focus({ preventScroll: true })
     }
     const frame = requestAnimationFrame(place)
@@ -638,42 +640,19 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
     let hash = destination ?? anchor
     if ('group' in changes && anchor.startsWith('work-')) hash = 'projects'
     if ('engine' in changes && anchor.startsWith('engine-') && anchor !== 'engine-review') hash = 'engineering'
-    if (page === 'workshop' && workshopAnchorModule(hash) && next.module) hash = 'work-' + next.module
+    if (id === 'review' && next.module && ('module' in changes || 'skill' in changes || 'scenario' in changes) && !destination)
+      hash = 'work-' + next.module
     replaceLocation(next, hash)
     setState({ ...state, query: next, anchor: hash, legacyWorkshop: false })
   }
   function openWorkshop(event, box) {
     const link = event.currentTarget
-    // Chromium prevents history.pushState from changing the path of a file URL.
-    if (location.protocol === 'file:') {
-      if (!matchMedia(motionQuery).matches) return
-      try {
-        sessionStorage.setItem('portfolio-cover', JSON.stringify({
-          ...box, to: link.href, screen: innerWidth, time: Date.now()
-        }))
-      } catch { /* Follow the regular file link. */ }
-      return
-    }
-    event.preventDefault()
-    const url = link.href
+    if (!matchMedia(motionQuery).matches) return
     try {
-      rootUrl.current = new URL(initialRoot, location.href).href
-      // A stale section fragment would scroll the restored page past the focused cover.
-      history.replaceState(
-        { ...history.state, portfolioPage: 'home', focus: link.id, scrollY: window.scrollY },
-        '',
-        location.pathname + location.search,
-      )
-      history.pushState({ portfolioPage: 'workshop' }, '', url)
-    } catch {
-      location.assign(url)
-      return
-    }
-    window.scrollTo(0, 0)
-    const query = selections({ page: 'workshop' }, Object.fromEntries(new URL(url).searchParams))
-    setState({ ...state, ready: true, query, anchor: '' })
-    setFlight(matchMedia(motionQuery).matches ? box : null)
-    setPage('workshop')
+      sessionStorage.setItem('portfolio-cover', JSON.stringify({
+        ...box, to: link.href, screen: innerWidth, time: Date.now()
+      }))
+    } catch { /* The link still works if storage is disabled. */ }
   }
   const props = { lang, root, href, query, update, ready }
   return (
@@ -687,22 +666,30 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
         {page === 'home' && (
           <>
             <Archive {...props} openWorkshop={openWorkshop} />
+            <div className="career-overview wrap">
+              <Career {...props} />
+              <Awards {...props} />
+            </div>
             <Screenings {...props} />
-            <Questions {...props} />
             <Index {...props} />
             <Engineering {...props} />
-            <Showcase {...props} />
-            <Career {...props} />
+            <details className="more-examples" onToggle={event => {
+              setExamplesOpen(event.currentTarget.open)
+              ScrollTrigger.refresh(true)
+            }}>
+              <summary className="wrap">
+                <span>{lang === 'ko' ? '세 가지 구현 사례 더 보기' : 'Three more implementation examples'}</span>
+                <span>{lang === 'ko' ? '검수 기준 · AI 추천 비교 · 작업 영상 매칭' : 'Review rules · AI recommendations · Video matching'}</span>
+                <b aria-hidden="true">+</b>
+              </summary>
+              <Showcase {...props} ready={ready && examplesOpen} />
+            </details>
+            <Questions {...props} />
             <Credentials {...props} />
           </>
         )}
-        {page === 'workshop' && (
-          <>
-            <Workshop {...props} legacyWorkshop={state.legacyWorkshop} />
-            <ArchiveTransition href={href} from={flight} onDone={() => setFlight(null)} />
-          </>
-        )}
-        {page === 'project' && <Project {...props} project={project} />}
+        {page === 'project' && <Project {...props} project={project} legacyWorkshop={state.legacyWorkshop} />}
+        {id === 'review' && <ArchiveTransition href={href} from={flight} onDone={() => setFlight(null)} />}
         {page === 'error' && (
           <section className="missing wrap">
             <span className="date">404</span>

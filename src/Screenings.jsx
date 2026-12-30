@@ -24,7 +24,7 @@ export function Preview({ id, root, href }) {
   }
   return (
     <div className={'entry-sample' + (still.width < still.height ? ' vertical' : '')} aria-hidden="true">
-      <img loading="lazy" decoding="async" src={href('art/media/' + id + '/' + still.file)} alt="" />
+      <img loading="lazy" decoding="async" src={href('art/media/' + id + '/' + (film ? 'scene.webp' : still.file))} alt="" />
       {film && <span className="preview-length">▶ {timecode(film.duration)}</span>}
     </div>
   )
@@ -35,6 +35,9 @@ function Film({ id, href, lang, active, ready }) {
   const clip = films[id]
   const name = projectName(id, lang)
   const file = (name) => href('art/media/' + id + '/' + name)
+  const movie = file('demo.mp4')
+  const highlight = movie + '#t=' + clip.focusAt
+  const poster = file('scene.webp')
   const title = name + (ko ? ' 시연 영상' : ' demo')
   const dialog = useRef(null)
   const player = useRef(null)
@@ -53,6 +56,19 @@ function Film({ id, href, lang, active, ready }) {
     }
     poster.style.setProperty('--film-seek', fraction * 100 + '%')
   }
+  function play(at) {
+    const video = player.current
+    if (video.error || video.readyState === 0) {
+      const source = at === 0 ? movie : highlight
+      if (video.getAttribute('src') !== source) video.src = source
+      else if (video.error) video.load()
+    } else {
+      video.currentTime = at
+    }
+    video.play().catch(() => {
+      /* Native controls remain available. */
+    })
+  }
   function watch(event) {
     if (
       event.button ||
@@ -65,29 +81,26 @@ function Film({ id, href, lang, active, ready }) {
       return
     event.preventDefault()
     dialog.current.showModal()
-    if (failed) player.current.load()
-    if (id === 'batmeori') player.current.currentTime = clip.focusAt
-    player.current.play().catch(() => {
-      /* Native controls remain available. */
-    })
+    play(clip.focusAt)
   }
   return (
     <article className={'projection' + (clip.portrait ? ' is-portrait' : '')}
       id={'film-' + id} data-film={id} inert={ready && !active}>
       <a
+        id={'featured-' + id}
         className="film-poster"
-        href={file('demo.mp4')}
+        href={highlight}
         onClick={watch}
         onPointerMove={clip.comparisons?.length ? scrub : undefined}
         onPointerLeave={(event) => event.currentTarget.removeAttribute('data-scrub')}
-        aria-label={ko ? title + ' 재생' : 'Play ' + title}
+        aria-label={ko ? title + ' ' + timecode(clip.focusAt) + '부터 재생' : 'Play ' + title + ' from ' + timecode(clip.focusAt)}
         aria-haspopup="dialog"
       >
         <div className="film-frame" ref={frames}>
           {clip.comparisons?.map((side) => (
             <img className="film-side" key={side.file} loading="lazy" alt="" src={file(side.file)} />
           ))}
-          <img className="film-still" loading="lazy" alt="" src={file('poster.webp')} />
+          <img className="film-still" loading="lazy" alt="" src={poster} />
         </div>
         {clip.comparisons?.length > 0 && <span className="film-scrub" aria-hidden="true">
           {Array.from({ length: clip.comparisons.length + 1 }, (_, index) => <i key={index} />)}
@@ -98,10 +111,10 @@ function Film({ id, href, lang, active, ready }) {
             <path d="M8 4 24 14 8 24Z" fill="currentColor" />
           </svg>
         </span>
-        <span className="film-length">{timecode(clip.duration)}</span>
+        <span className="film-length">{ko ? timecode(clip.focusAt) + '부터 재생' : 'Play from ' + timecode(clip.focusAt)}</span>
       </a>
       <h3>
-        <a id={'featured-' + id} href={href('projects/' + id + '/', { from: 'featured' })}>
+        <a href={href('projects/' + id + '/', { from: 'featured' })}>
           {name} <Arrow />
         </a>
       </h3>
@@ -110,7 +123,10 @@ function Film({ id, href, lang, active, ready }) {
         className="film-theatre"
         aria-label={title}
         ref={dialog}
-        onClose={() => player.current.pause()}
+        onClose={event => {
+          // A queued close may arrive after the same film has reopened.
+          if (!event.currentTarget.open) player.current.pause()
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current.close()
         }}
@@ -127,10 +143,10 @@ function Film({ id, href, lang, active, ready }) {
             playsInline
             preload="none"
             ref={player}
-            poster={file('poster.webp')}
+            poster={poster}
             onError={() => setFailed(true)}
             onPlaying={() => setFailed(false)}
-            src={file('demo.mp4')}
+            src={highlight}
             aria-label={title}
           >
             <Captions id={id} lang={lang} />
@@ -138,6 +154,9 @@ function Film({ id, href, lang, active, ready }) {
           {failed && <p className="film-error" role="status">
             {ko ? '영상을 열 수 없습니다. 아래 링크에서 실제 화면과 장면별 설명을 볼 수 있습니다.' : 'Video unavailable. Open the project below for stills and scene notes.'}
           </p>}
+          {!failed && <button className="ink-link" type="button" onClick={() => play(0)}>
+            {ko ? '처음부터 보기' : 'Play from start'}
+          </button>}
           <a className="ink-link" href={href('projects/' + id + '/', { from: 'featured' })}>
             {ko ? name + ' 장면별 재생과 담당 역할' : 'View scenes and my role'} <Arrow />
           </a>
@@ -200,15 +219,21 @@ export default function Screenings({ lang, href, ready }) {
       ScrollTrigger.refresh(true)
     }
     selectFilmForHash()
+    // The browser emits popstate before hashchange. Enable the poster in
+    // the same render as the route so the focus request can reach it.
+    window.addEventListener('popstate', selectFilmForHash)
     window.addEventListener('hashchange', selectFilmForHash)
-    return () => window.removeEventListener('hashchange', selectFilmForHash)
+    return () => {
+      window.removeEventListener('popstate', selectFilmForHash)
+      window.removeEventListener('hashchange', selectFilmForHash)
+    }
   }, [])
   return (
     <section className="screenings wrap" id="featured" aria-labelledby="film-title" ref={section}>
       <div className="index-header">
-        <h2 id="film-title">{lang === 'ko' ? '시연 녹화본' : 'Recorded demos'}</h2>
+        <h2 id="film-title">{lang === 'ko' ? '대표 프로젝트 시연' : 'Featured demos'}</h2>
         <a className="ink-link" href="#projects">
-          {lang === 'ko' ? '프로젝트 전체 보기' : 'All projects'} <Arrow />
+          {lang === 'ko' ? '프로젝트 목록' : 'Project index'} <Arrow />
         </a>
       </div>
       <fieldset className="film-select">
@@ -217,7 +242,11 @@ export default function Screenings({ lang, href, ready }) {
           <label key={id}>
             <input className="sr-only" type="radio" name="portfolio-film" id={'select-film-' + id}
               autoComplete="off" defaultChecked={index === 0} aria-controls={'film-' + id}
-              onChange={() => setActive(id)} />
+              onChange={() => {
+                setActive(id)
+                if (location.hash.startsWith('#featured-'))
+                  history.replaceState(history.state, '', '#featured-' + id)
+              }} />
             <span><b aria-hidden="true">{number(index + 1)}</b> {projectName(id, lang)}</span>
           </label>
         ))}
@@ -315,8 +344,8 @@ export function Showcase({ lang, href, ready }) {
   return (
     <section className="showcase wrap" id="showcase" aria-labelledby="showcase-title" ref={section}>
       <div className="showcase-intro">
-        <h2 id="showcase-title">{ko ? '업무 판단 예시' : 'Decisions in practice'}</h2>
-        <p>{ko ? '상품 데이터 검수와 AI 추천 비교에 어떤 기준을 썼는지, 농장주의 말이 어떻게 작업 영상으로 바뀌는지 보여드립니다.' : 'Explore how I checked a review count, counted recommendations and matched spoken instructions to task videos.'}</p>
+        <h2 id="showcase-title">{ko ? '작은 차이가 바꾸는 결과' : 'Small distinctions that matter'}</h2>
+        <p>{ko ? '후기 수를 0건으로 표시해도 될 때와 담당자가 다시 확인해야 할 때는 어떻게 다를까요?' : 'When is it safe to display zero reviews, and when does a person need to check?'}</p>
       </div>
       <article className="showcase-row" aria-labelledby="showcase-review-title">
         <h3 id="showcase-review-title">{ko ? '빈칸과 0건은 다릅니다' : 'A blank is not zero'}</h3>
@@ -332,7 +361,7 @@ export function Showcase({ lang, href, ready }) {
           </div>
           {replay}
         </div>
-        <div className="showcase-copy"><p>{ko ? '원문을 읽지 못하면 빈칸을 보존합니다. 0건이 명시돼 있으면 정정 후보를 만들고 다음 검사로 넘깁니다.' : 'If the source cannot be read, the field stays blank. An explicit zero becomes a correction candidate and moves to the next check.'}</p><a id="showcase-review" href={href('projects/review/', { from: 'showcase' }, 'review-demo')}>{ko ? '검수 과정 보기' : 'Explore the review'} <Arrow /></a></div>
+        <div className="showcase-copy"><p>{ko ? '확인하지 못한 숫자를 0으로 채우면 후기가 있는 상품도 없는 것처럼 보입니다. 원문에 0건이라고 적힌 경우에만 정정을 검토합니다.' : 'A guess could make a product with reviews look like it has none. Only an explicit zero in the source qualifies for correction.'}</p><a id="showcase-review" href={href('projects/review/', { from: 'showcase' }, 'review-demo')}>{ko ? '검수 과정 보기' : 'Explore the review'} <Arrow /></a></div>
       </article>
       <article className="showcase-row" aria-labelledby="showcase-recommendations-title">
         <h3 id="showcase-recommendations-title">{ko ? '첫 답변만 보면 놓치는 차이' : 'What the first answer misses'}</h3>
@@ -345,7 +374,7 @@ export function Showcase({ lang, href, ready }) {
           </div>
           {replay}
         </div>
-        <div className="showcase-copy"><p>{ko ? '가상 응답에서 첫 추천은 모두 M1입니다. 네 번씩 비교하면 집에서는 네 번, 출퇴근길에는 한 번만 M1을 추천합니다.' : 'Both sample scenarios start with M1. Across four answers, M1 appears four times for home use and once for commuting.'}</p><a id="showcase-recommendations" href={href('projects/recommendations/', { from: 'showcase' })}>{ko ? '응답 비교 보기' : 'Explore the comparison'} <Arrow /></a></div>
+        <div className="showcase-copy"><p>{ko ? '첫 답변만 보면 집에서도 출퇴근길에도 M1을 권합니다. 같은 질문을 네 번씩 해 보니 출퇴근용으로 M1을 권한 건 한 번뿐입니다.' : 'Both sample scenarios start with M1. Across four answers, M1 appears four times for home use and once for commuting.'}</p><a id="showcase-recommendations" href={href('projects/recommendations/', { from: 'showcase' })}>{ko ? '응답 비교 보기' : 'Explore the comparison'} <Arrow /></a></div>
       </article>
       <article className="showcase-row" aria-labelledby="showcase-batmeori-title">
         <h3 id="showcase-batmeori-title">{ko ? '농장주가 말하면 근로자는 영상으로 보고 따라 합니다' : 'A spoken instruction becomes four videos to follow'}</h3>

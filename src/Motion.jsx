@@ -199,7 +199,7 @@ export function Pointer({ page }) {
             lightY(localY * tiltBox.height / 2)
           }
         }
-        if (target.closest('.film-poster, .media-play, video')) {
+        if (target.closest('.film-poster, video')) {
           const mode = x > innerWidth - 118 ? 'left' : 'right'
           if (play.dataset.side !== mode) play.dataset.side = mode
           play.dataset.edge = y < 46 ? 'top' : y > innerHeight - 46 ? 'bottom' : ''
@@ -217,6 +217,7 @@ export function Pointer({ page }) {
       window.addEventListener('pointermove', scope.add(null, move), options)
       document.documentElement.addEventListener('pointerleave', hide, options)
       window.addEventListener('scroll', () => {
+        if (magnetic || tilt) reset()
         if (el.dataset.mode === 'preview') el.dataset.mode = 'link'
       }, options)
       for (const name of ['resize', 'blur', 'pagehide', 'popstate', 'pointercancel', 'keydown']) {

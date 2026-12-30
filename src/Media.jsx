@@ -24,7 +24,7 @@ function time(seconds) {
 }
 
 function intercept(event) {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false
+  if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false
   event.preventDefault()
   return true
 }
@@ -114,25 +114,27 @@ function Viewer({ images, index, lang, src, select, close }) {
   )
 }
 
-export default function Media({ id, lang, href, ready }) {
+export default function Media({ id, lang, href, ready, children }) {
   const ko = lang === 'ko'
   const images = screens[id]
   const film = films[id]
   const [index, select] = useState(film ? -1 : 0)
   const [open, setOpen] = useState(false)
-  const [chapter, setChapter] = useState(null)
+  const [chapter, setChapter] = useState(film?.focusAt)
   const [failed, setFailed] = useState(false)
   const air = id === 'airnote'
   const goat = id === 'goat'
   const scenes = air ? airScenes : film?.chapters
-  const detail = scenes?.find((scene) => scene.at === (chapter ?? film.focusAt)) ?? scenes?.[0]
+  const detail = scenes?.find((scene) => scene.at === chapter)
   const stage = useRef(null)
   const video = useRef(null)
+  const holdAt = useRef(null)
   const trigger = useRef(null)
   const image = images[index]
   const src = (file) => href('art/media/' + id + '/' + file)
   const movie = src('demo.mp4')
-  const poster = src(air ? 'gesture.webp' : 'poster.webp')
+  const highlight = film && movie + '#t=' + film.focusAt
+  const poster = src('scene.webp')
   const expand = ko ? '크게 보기' : 'Enlarge'
   const demo = ko ? '시연 영상' : 'Video demo'
   const spread = !film && images.length >= 3 && images.every((item) => item.width < item.height)
@@ -163,17 +165,21 @@ export default function Media({ id, lang, href, ready }) {
     select(i)
     reveal(event.detail === 0)
   }
-  function play(event, at) {
+  function play(event, at, hold = null) {
     if (!intercept(event)) return
     select(-1)
     const player = video.current
-    if (failed || player.error) player.load()
-    if (at != null) {
-      setChapter(at || null)
+    holdAt.current = hold
+    setChapter(at || undefined)
+    if (player.error || player.readyState === 0) {
+      const source = at === 0 ? movie : movie + '#t=' + at
+      if (player.getAttribute('src') !== source) player.src = source
+      else if (player.error) player.load()
+    } else {
       player.currentTime = at
     }
     player.play().catch((error) => {
-      if (error.name !== 'AbortError') setFailed(true)
+      if (error.name === 'NotSupportedError') setFailed(true)
     })
     reveal(event.detail === 0)
   }
@@ -232,10 +238,15 @@ export default function Media({ id, lang, href, ready }) {
       <figure ref={stage} className={'media-stage' + (portrait ? ' is-portrait' : '')}>
         {!image && !failed && (
           <div className="media-actions">
-            <a href={movie} className="media-play" onClick={(e) => play(e, 0)}>
-              {ko ? '시연 영상 처음부터 재생' : 'Play from start'}
+            <a href={film.holdAt ? highlight + ',' + film.holdAt : highlight}
+              className="media-play" onClick={(e) => play(e, film.focusAt, film.holdAt)}>
+              {film.holdAt ? (ko ? time(film.focusAt) + ' 자세 피드백 보기' : 'See posture feedback at ' + time(film.focusAt))
+                : ko ? time(film.focusAt) + '부터 재생' : 'Play from ' + time(film.focusAt)}
             </a>
-            <a href="#scene-heading" className="ink-link">
+            <a href={movie} className="ink-link" onClick={(e) => play(e, 0)}>
+              {ko ? '처음부터 보기' : 'Play from start'}
+            </a>
+            <a href="#scene-heading" className="ink-link media-scenes-link">
               {ko ? '장면 선택' : 'Scenes'}
             </a>
           </div>
@@ -260,12 +271,23 @@ export default function Media({ id, lang, href, ready }) {
               playsInline
               preload="metadata"
               poster={poster}
-              src={movie}
+              src={highlight}
               onError={() => setFailed(true)}
               onPlaying={() => setFailed(false)}
+              onSeeked={(event) => {
+                const at = event.currentTarget.currentTime
+                if (holdAt.current != null && (at < film.focusAt || at > holdAt.current)) holdAt.current = null
+              }}
               onTimeUpdate={(event) => {
-                const t = event.currentTarget.currentTime
-                setChapter(scenes.filter((scene) => scene.at <= t).at(-1)?.at)
+                const player = event.currentTarget
+                if (player.seeking || player.readyState < 2) return
+                if (holdAt.current != null && player.currentTime >= holdAt.current) {
+                  const at = holdAt.current
+                  holdAt.current = null
+                  player.pause()
+                  player.currentTime = at
+                }
+                setChapter(scenes.filter((scene) => scene.at <= player.currentTime).at(-1)?.at)
               }}
             >
               <Captions id={id} lang={lang} />
@@ -295,11 +317,6 @@ export default function Media({ id, lang, href, ready }) {
               ? (ko ? '영상을 열 수 없습니다. 아래 정지 화면과 장면 설명을 확인하세요.' : 'Video unavailable. See the stills and scene notes below.')
               : film[lang]}
           </p>
-          {air && !image && !failed && (
-            <a className="air-play" href={movie + '#t=' + film.focusAt} onClick={(e) => play(e, film.focusAt)}>
-              {ko ? '제스처부터 재생' : 'Play gestures'}
-            </a>
-          )}
           {image ? (
             <a href={src(image.file)} onClick={(e) => enlarge(e, index)} className="ink-link">
               <svg
@@ -324,6 +341,7 @@ export default function Media({ id, lang, href, ready }) {
           )}
         </figcaption>
       </figure>
+      {children}
       {film && (
         <section className="scene-guide" aria-labelledby="scene-heading">
           <div className="scene-head">
@@ -336,11 +354,12 @@ export default function Media({ id, lang, href, ready }) {
           </div>
           {ready && !failed && (
             <div className="scene-note" id="scene-note">
-              <h3 key={detail.at}>
-                <span>{time(detail.at)}</span>
-                {detail[lang]}
+              <h3 key={chapter}>
+                <span>{time(chapter ?? 0)}</span>
+                {detail ? detail[lang] : ko ? '시연 영상 시작' : 'Demo introduction'}
               </h3>
-              <p>{detail.note[lang]}</p>
+              {detail?.quote && <blockquote className="facefit-quote">“{detail.quote[lang]}”</blockquote>}
+              {detail && <p>{detail.note[lang]}</p>}
             </div>
           )}
           <div className="media-chapters scene-links">
@@ -362,7 +381,7 @@ export default function Media({ id, lang, href, ready }) {
                     {scene[lang]}
                   </a>
                 )}
-                <p>{scene.note[lang]}</p>
+                <p>{scene.quote && <>“{scene.quote[lang]}” </>}{scene.note[lang]}</p>
               </div>
             ))}
           </div>
@@ -373,10 +392,10 @@ export default function Media({ id, lang, href, ready }) {
           <h2 id="project-screens" tabIndex={-1}>{ko ? '프로젝트 화면' : 'Project screens'}</h2>
           <div className="media-thumbs">
             {film && (
-              <a href={movie} aria-current={!image && !failed || undefined} onClick={(e) => play(e, air && !failed ? 0 : undefined)}>
-                <img loading="lazy" src={src('poster.webp')} alt="" />
+              <a href={highlight} aria-current={!image && !failed || undefined} onClick={(e) => play(e, film.focusAt)}>
+                <img loading="lazy" src={poster} alt="" />
                 <span>
-                  {failed ? (ko ? '영상 다시 재생' : 'Retry playback') : air ? (ko ? '처음부터 재생' : 'Play from start') : demo}
+                  {failed ? (ko ? '영상 다시 재생' : 'Retry playback') : demo}
                   <small>▶ {time(film.duration)}</small>
                 </span>
               </a>

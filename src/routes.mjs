@@ -17,8 +17,13 @@ const legacyLab = {
   '100': 'verify', '101': 'confirmed', '110': 'conflict', '111': 'conflict',
 }
 
+function isHighlight(project) {
+  return project?.id === 'review' || data.featured.includes(project?.id)
+}
+
 export function inGroup(project, group) {
-  return !group || (group === 'core' ? project?.tier === 'core' : project?.group === group)
+  if (group === 'highlights') return isHighlight(project)
+  return !group || group === 'all' || (group === 'core' ? project?.tier === 'core' : project?.group === group)
 }
 
 export function selections({ page, project }, raw) {
@@ -27,7 +32,7 @@ export function selections({ page, project }, raw) {
     if (valid.includes(raw[key])) out[key] = raw[key]
   }
   if (page === 'home') {
-    pick('group', [...Object.keys(data.groups), 'core'])
+    pick('group', [...Object.keys(data.groups), 'highlights', 'core', 'all'])
     pick('engine', ['ai-office', 'airnote', 'facefit'])
   }
   if (page === 'project') {
@@ -35,21 +40,20 @@ export function selections({ page, project }, raw) {
     if (data.career.some((entry) => entry.projectIds.includes(project.id))) pick('from', ['career'])
     if (data.awards.some((entry) => entry.projectId === project.id)) pick('from', ['awards'])
     if (background.skills.some((entry) => entry.projectId === project.id)) pick('from', ['skills'])
-    if (['airnote', 'goat', 'batmeori'].includes(project.id)) pick('from', ['archive'])
+    if (project.id === 'review' || data.covers.includes(project.id)) pick('from', ['archive'])
     if (['review', 'recommendations'].includes(project.id)) pick('from', ['intro'])
-    if (project.id === 'airnote') pick('from', ['questions'])
+    if (['review', 'airnote'].includes(project.id)) pick('from', ['questions'])
     if (['airnote', 'facefit', 'batmeori'].includes(project.id)) pick('from', ['featured'])
     if (['ai-office', 'airnote', 'facefit', 'review'].includes(project.id)) pick('from', ['engineering'])
     if (['review', 'recommendations', 'batmeori'].includes(project.id)) pick('from', ['showcase'])
     if (['review', 'recommendations', 'ai-office', 'dto'].includes(project.id)) pick('from', ['workshop'])
     if (!out.from || out.from === 'projects') {
-      pick('group', [project.group, ...(project.tier === 'core' ? ['core'] : [])])
+      pick('group', [project.group, 'all', ...(isHighlight(project) ? ['highlights'] : []), ...(project.tier === 'core' ? ['core'] : [])])
     }
     if (project.id === 'review') {
       pick('stage', ['batch', 'parallel', 'check', 'write'])
       pick('condition', ['unknown', 'explicit-zero', 'equal', 'unconfirmed'])
       pick('panel', ['partial', 'recovered'])
-      if (out.from === 'workshop') pick('origin', ['monitoring', 'atlas'])
       pick('labCase', Object.keys(reviewCases))
       if (!out.labCase && typeof raw.lab === 'string' && Object.hasOwn(legacyLab, raw.lab))
         out.labCase = legacyLab[raw.lab]
@@ -65,8 +69,7 @@ export function selections({ page, project }, raw) {
       out.lab = raw.lab
     }
   }
-  if (page === 'workshop') pick('from', ['archive', 'questions', 'intro'])
-  if (page === 'workshop' || out.from === 'workshop') {
+  if (project?.id === 'review' || out.from === 'workshop') {
     if (out.from === 'workshop') pick('via', ['archive', 'questions', 'intro'])
     pick('station', stations.map(([id]) => id))
     pick('module', Object.keys(scenarios))

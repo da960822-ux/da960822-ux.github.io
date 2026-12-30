@@ -4,11 +4,23 @@ import {
   createWorkshopVfx, impact, boot, transmission, combineImpacts, combineBoot, burstDuration,
 } from './workshopVfx.js'
 import ReviewRun from './ReviewRun.jsx'
+import HandoffReport, { handoffText } from './HandoffReport.jsx'
 import SystemAtlas from './SystemAtlas.jsx'
 import content from './data/workshop.json' with { type: 'json' }
 import './workshop.css'
 
 const { modules, skills } = content
+const firstChoice = { retry: 'fast', structure: 'changed', telegram: 'partial-run', skills: 'approval' }
+
+function outcome(entry, lang) {
+  return entry.tasks ? handoffText(entry, lang) : (entry.sample ?? entry.result)[lang]
+}
+
+const walkthrough = [
+  ['retry', 'fast', '명확한 값 자동 판정', 'Check an explicit value'],
+  ['retry', 'stop', '잘못된 인용 차단', 'Stop a wrong citation'],
+  ['telegram', 'partial-run', '담당자 인계', 'Hand off to a reviewer'],
+]
 const reelRates = { retry: 1.8, structure: 1, telegram: 1.45, skills: .7 }
 const broadcasts = {
   pending: { badge: 'WAIT', ko: '마감 기록 확인 중', en: 'Checking closeout records' },
@@ -277,7 +289,7 @@ function Console({ url, active, entry, choices, pulse, effect, lang, enhanced,
         </div>
         {report && (
           <div className="ws-tg-toast" aria-hidden="true" key={`tx-${pulse}-${choice}`} data-badge={report.badge}>
-            <b>{report.dispatched && '✈ '}{lang === 'ko' ? 'Telegram · 가상 보고' : 'Telegram · Sample report'}</b>
+            <b>{report.dispatched && '✈ '}{lang === 'ko' ? '가상 보고' : 'Sample report'}</b>
             <strong>{report.badge}</strong>
             <span>{report[lang]}</span>
           </div>
@@ -287,14 +299,14 @@ function Console({ url, active, entry, choices, pulse, effect, lang, enhanced,
           <i className="ws-reel ws-reel--right" />
         </div>
         {enhanced && skills.map(({ id, title }) => (
-          <button key={id} type="button" className="ws-hardware ws-socket" data-slot={id}
+          <button key={id} type="button" className="ws-hardware ws-socket" tabIndex={-1} data-slot={id}
             style={slice(slots[id])} title={title[lang]} aria-label={title[lang]}
             aria-pressed={active === 'skills' && choice === id} onClick={() => chooseSkillDirect(id)}>
             <span className="ws-slot" />
           </button>
         ))}
         {enhanced && modules.map(({ id, title }) => (
-          <button key={id} type="button" className="ws-hardware ws-actuator" data-device={id}
+          <button key={id} type="button" className="ws-hardware ws-actuator" tabIndex={-1} data-device={id}
             style={slice(actuators[id])} title={title[lang]} aria-label={title[lang]}
             aria-pressed={active === id} onClick={() => chooseModule(id)}>
             <span className="ws-part" key={active === id ? pulse : 0} />
@@ -307,7 +319,7 @@ function Console({ url, active, entry, choices, pulse, effect, lang, enhanced,
           return (
             <button key={x} type="button" className="ws-hardware ws-piano-key" data-key={i}
               style={slice([x, 409, width, 44])} title={label} aria-label={label}
-              aria-pressed={entry && choice === entry.id} tabIndex={entry ? undefined : -1}
+              aria-pressed={entry && choice === entry.id} tabIndex={-1}
               onClick={entry ? () => chooseScenario(entry) : tapSpare}>
               <span className="ws-part" key={choice === entry?.id ? pulse : 0} />
             </button>
@@ -316,6 +328,19 @@ function Console({ url, active, entry, choices, pulse, effect, lang, enhanced,
       </div>
       <canvas className="ws-vfx-canvas" ref={canvas} aria-hidden="true" />
     </div>
+  )
+}
+
+function ScenarioFacts({ entry, lang }) {
+  return (
+    <dl className="ws-facts">
+      {entry.facts.map(({ label, value }) => (
+        <div key={label.en}>
+          <dt>{label[lang]}</dt>
+          <dd>{value[lang]}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -344,19 +369,12 @@ function StaticResults({ lang, ui, enhanced }) {
                   <tr key={entry.id}>
                     <th scope="row">{(isSkills ? entry.title : entry.label)[lang]}</th>
                     <td>
-                      {isSkills ? (
-                        <>
-                          <strong>{entry.source[lang]}</strong>
-                          <p>{entry.change[lang]}</p>
-                          <p>{entry.sample[lang]}</p>
-                        </>
-                      ) : (
-                        <>
-                          <strong>{entry.result[lang]}</strong>
-                          <p>{entry.signal[lang]}</p>
-                          <p>{entry.next[lang]}</p>
-                        </>
-                      )}
+                      {entry.tasks ? <HandoffReport entry={entry} lang={lang} /> : <>
+                        <strong>{outcome(entry, lang)}</strong>
+                        <ScenarioFacts entry={entry} lang={lang} />
+                        <p>{(isSkills ? entry.change : entry.signal)[lang]}</p>
+                        <p>{(isSkills ? entry.source : entry.next)[lang]}</p>
+                      </>}
                     </td>
                   </tr>
                 ))}
@@ -380,12 +398,11 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
   const isSkills = module.id === 'skills'
   const choices = isSkills ? skills : module.choices
   const choiceKey = isSkills ? 'skill' : 'scenario'
-  const firstChoice = { retry: 'accepted', structure: 'changed', telegram: 'sent', skills: 'approval' }
   const choice = choices.find(({ id }) => id === (query[choiceKey] || firstChoice[module.id])) ?? choices[0]
-  const result = (isSkills ? choice.sample : choice.result)[lang]
-  const related = { from: 'workshop', module: module.id, [choiceKey]: choice.id, station: query.station, via: query.from }
-  const fromQuestion = query.from === 'questions'
-  const fromIntro = query.from === 'intro'
+  const result = outcome(choice, lang)
+  const step = walkthrough.findIndex(([id, sample]) => module.id === id && choice.id === sample)
+
+  const nextStep = walkthrough[step + 1]
 
   function chooseModule(id, effect = id === 'skills' ? 'combine' : 'switch') {
     if (id === module.id) {
@@ -393,18 +410,18 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
       return
     }
     const next = modules.find((device) => device.id === id)
-    const nextResult = id === 'skills' ? skills[0].sample : next.choices.find(c => c.id === firstChoice[id]).result
+    const entry = (id === 'skills' ? skills : next.choices).find(c => c.id === firstChoice[id])
     update({ module: id, scenario: null, skill: null })
     setFeedback(({ count }) => ({
       count: count + 1,
-      text: `${next.title[lang]}. ${nextResult[lang]}`,
+      text: `${next.title[lang]}. ${outcome(entry, lang)}`,
       effect,
     }))
   }
 
   function chooseScenario(entry) {
-    if (entry.id !== choice.id) update({ [choiceKey]: entry.id })
-    const nextResult = (isSkills ? entry.sample : entry.result)[lang]
+    if (entry.id !== choice.id) update({ module: module.id, [choiceKey]: entry.id })
+    const nextResult = outcome(entry, lang)
     const label = (isSkills ? entry.title : entry.label)[lang]
     setFeedback(({ count }) => ({ count: count + 1, text: `${label}. ${nextResult}`, effect: 'switch' }))
   }
@@ -413,13 +430,13 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
     const isTool = id === 'skills'
     const device = modules.find(item => item.id === id)
     const entry = (isTool ? skills : device.choices).find(item => item.id === example)
-    update({ module: id, scenario: isTool ? null : example, skill: isTool ? example : null }, 'review-console')
+    update({ module: id, scenario: isTool ? null : example, skill: isTool ? example : null }, 'work-' + id)
     setFeedback(({ count }) => ({
-      count: count + 1, text: (isTool ? entry.sample : entry.result)[lang], effect: isTool ? 'combine' : 'switch',
+      count: count + 1, text: outcome(entry, lang), effect: isTool ? 'combine' : 'switch',
     }))
-    const deck = document.getElementById('review-console')
+    const deck = document.getElementById('ws-device-' + id)
     deck.focus({ preventScroll: true })
-    deck.scrollIntoView({ block: 'start', behavior: matchMedia(motionQuery).matches ? 'smooth' : 'instant' })
+    deck.closest('.ws-devices').scrollIntoView({ block: 'start', behavior: matchMedia(motionQuery).matches ? 'smooth' : 'instant' })
   }
 
   function chooseSkillDirect(skillId) {
@@ -431,35 +448,23 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
   }
 
   return (
-    <div className={`ws wrap${enhanced ? ' ws-enhanced' : ''}`}>
-      <div className="ws-top">
-        <a className="ws-return" href={href('', {}, fromQuestion ? 'question-retry' : fromIntro ? 'intro-workshop' : 'cover-workshop')}>
-          <span aria-hidden="true">←</span>
-          {fromQuestion ? (ko ? '질문으로 돌아가기' : 'Back to the question') : fromIntro ? (ko ? '첫 화면으로 돌아가기' : 'Back to overview') : ui.returnArchive[lang]}
-        </a>
-        <nav aria-label={ko ? '시스템 탐색' : 'Explore this system'}>
-          <a href="#parallel-run">{ko ? '병렬 처리 재생' : 'Play the workflow'} ↓</a>
-          <a href="#review-console">{ko ? '18개 사례 시연' : '18 scenarios'} ↓</a>
-          <a href={href('projects/review/', { ...related, origin: 'atlas' })}>{ko ? '설계와 구현 근거' : 'Implementation notes'} ↗</a>
-        </nav>
-      </div>
-      <div className="ws-heading">
-        <div>
-          <span>{ko ? '실무 프로젝트  /  기획 · 개발 · 검증' : 'PRODUCTION SYSTEM  /  DESIGN · DEVELOPMENT · VALIDATION'}</span>
-          <h1 tabIndex={-1}>{ui.workshop[lang]}</h1>
-        </div>
-        <p>{ui.workshopIntro[lang]}</p>
-        {legacyWorkshop && <p className="ws-update-note" role="status">{ui.updated[lang]}</p>}
-      </div>
+    <div className={`ws${enhanced ? ' ws-enhanced' : ''}`}>
+      {legacyWorkshop && <p className="ws-update-note" role="status">{ui.updated[lang]}</p>}
       <div id="system-atlas" tabIndex={-1}>
-        <SystemAtlas {...{ lang, href, query, update }} ready={enhanced} onExplore={explore} />
+        <SystemAtlas {...{ lang, query, update }} ready={enhanced} onExplore={explore} />
       </div>
-      <ReviewRun lang={lang} ready={enhanced} />
       <div id="review-console" className="ws-console-header" tabIndex={-1}>
-        <h2>{ko ? '자동화 작업실' : 'Automation workshop'}</h2>
-        <p>{ko ? '장치와 상황을 바꾸면 검수 결과와 다음 조치가 달라집니다.' : 'Change the device and the evidence to see how the decision changes.'}</p>
-        <a href="#system-atlas">{ko ? '도면으로' : 'System map'} ↑</a>
+        <h2>{ko ? '자동 검수에서 담당자 인계까지' : 'From automatic checks to a human handoff'}</h2>
+        <span>{ko ? '가상 데이터 · 18개 사례' : 'Fictional data · 18 cases'}</span>
       </div>
+      {enhanced && <nav className="ws-tour" aria-label={ko ? '핵심 사례 바로 보기' : 'Key examples'}>
+        {walkthrough.map(([id, sample, label, en], i) => (
+          <button key={sample} type="button" aria-current={step === i ? 'step' : undefined}
+            onClick={() => explore(id, sample)}>
+            <span>0{i + 1}</span> {ko ? label : en}
+          </button>
+        ))}
+      </nav>}
       <div className="ws-control-deck">
         <Console
           lang={lang}
@@ -495,11 +500,11 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
       )}
       {enhanced && (
         <section className="ws-demo" id={`work-${module.id}`} aria-labelledby="ws-question" tabIndex={-1}>
-          <h2 id="ws-question">{module.question[lang]}</h2>
+          <h3 id="ws-question">{module.question[lang]}</h3>
           <fieldset className="ws-conditions">
             <legend className="ws-sr">{ui[isSkills ? 'skillLabel' : 'exampleChoice'][lang]}</legend>
             <div className="ws-conditions-row">
-              {choices.map((entry) => {
+              {choices.map((entry, index) => {
                 const id = `ws-choice-${module.id}-${entry.id}`
                 return (
                   <Fragment key={id}>
@@ -513,39 +518,48 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
                       onClick={choice.id === entry.id ? () => chooseScenario(entry) : undefined}
                       onChange={() => chooseScenario(entry)}
                     />
-                    <label htmlFor={id}>{(isSkills ? entry.title : entry.label)[lang]}</label>
+                    <label htmlFor={id}>
+                      <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                      {(isSkills ? entry.title : entry.label)[lang]}
+                      <span aria-hidden="true">→</span>
+                    </label>
                   </Fragment>
                 )
               })}
             </div>
           </fieldset>
           <div className={`ws-result${feedback.count ? ' ws-result-changed' : ''}`} key={`result-${module.id}-${choice.id}`}>
-            <p className="ws-telemetry">
-              {ko ? '시연' : 'DEMO'} · {ko ? module.title.ko : module.title.en.toUpperCase()} · {(isSkills ? choice.title : choice.label)[lang]}
-            </p>
-            <p className="ws-demo-kicker">{ui.demo[lang]}</p>
-            <p className="ws-result-text">{result}</p>
-          </div>
-          <p className="ws-disclaimer">{ui.workshopSample[lang]}</p>
-          <dl className={`ws-decision${feedback.count ? ' ws-decision-changed' : ''}`} key={`decision-${module.id}-${choice.id}`}>
-            <div>
-              <dt>{ui[isSkills ? 'skillChange' : 'inputSignal'][lang]}</dt>
-              <dd>{(isSkills ? choice.change : choice.signal)[lang]}</dd>
-            </div>
-            <div>
-              <dt>{ui[isSkills ? 'sourceLabel' : 'nextCheck'][lang]}</dt>
-              <dd>{(isSkills ? choice.source : choice.next)[lang]}</dd>
-            </div>
-          </dl>
-          <div className="ws-notes">
-            <div>
-              <h3>{module.title[lang]}</h3>
-              <p>{module.body[lang]}</p>
-            </div>
-            <div>
-              <h3>{ui.workshopProof[lang]}</h3>
-              <p>{module.proof[lang]}</p>
-            </div>
+            {choice.tasks ? <HandoffReport entry={choice} lang={lang} /> : <>
+              <p className="ws-telemetry">
+                <span className="ws-demo-kicker">{ko ? '판단 결과 · 가상 사례' : 'Decision · Sample case'}</span>
+                <span>{(isSkills ? choice.title : choice.label)[lang]}</span>
+              </p>
+              <p className="ws-result-text">{result}</p>
+              <ScenarioFacts entry={choice} lang={lang} />
+              <dl className={`ws-decision${feedback.count ? ' ws-decision-changed' : ''}`}>
+                <div>
+                  <dt>{ui[isSkills ? 'skillChange' : 'inputSignal'][lang]}</dt>
+                  <dd>{(isSkills ? choice.change : choice.signal)[lang]}</dd>
+                </div>
+                <div>
+                  <dt>{choice.handoff?.[lang] ?? ui[isSkills ? 'sourceLabel' : 'nextCheck'][lang]}</dt>
+                  <dd>{(isSkills ? choice.source : choice.next)[lang]}</dd>
+                </div>
+              </dl>
+              {choice.id === 'changed' && (
+                <button type="button" className="ws-retest" onClick={() => explore('skills', 'replay')}>
+                  {ko ? '이 사례로 개선안 검증하기' : 'Test the fix on this case'} <span aria-hidden="true">→</span>
+                </button>
+              )}
+            </>}
+            {step >= 0 && nextStep && (
+              <button className="ws-next" type="button" onClick={() => explore(nextStep[0], nextStep[1])}>
+                {ko ? '다음 사례' : 'Next case'} · {nextStep[ko ? 2 : 3]} <span aria-hidden="true">→</span>
+              </button>
+            )}
+            {choice.tasks && <a className="ws-next" href="#execution-scope">
+              {ko ? '실제 운영 성과와 비교 기준' : 'How the team measured the impact'} <span aria-hidden="true">↓</span>
+            </a>}
           </div>
           <div role="status" className="ws-sr" aria-atomic="true">
             {feedback.text}
@@ -554,24 +568,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
       )}
       <p className="ws-static-disclaimer">{ui.workshopSample[lang]}</p>
       <StaticResults lang={lang} ui={ui} enhanced={enhanced} />
-      <nav className="ws-related" aria-label={ui.related[lang]}>
-        <span>{ui.related[lang]}</span>
-        <a id="related-review" href={href('projects/review/', related, 'lab')}>
-          {ko ? '상품 데이터 검수 자동화' : 'Product data review automation'}{' '}
-          <span aria-hidden="true">↗</span>
-        </a>
-        <a
-          id="related-monitoring"
-          href={href('projects/review/', { ...related, origin: 'monitoring' }, 'monitoring')}
-        >
-          {ui.seeMonitoring[lang]} <span aria-hidden="true">↗</span>
-        </a>
-        <a id="related-recommendations" href={href('projects/recommendations/', related)}>
-          {ko ? 'AI 추천 결과 비교하기' : 'Compare AI recommendations'} <span aria-hidden="true">↗</span>
-        </a>
-        <a id="related-ai-office" href={href('projects/ai-office/', related)}>AI Office ↗</a>
-        <a id="related-dto" href={href('projects/dto/', related)}>{ko ? 'DTO 디저트' : 'DTO Dessert'} ↗</a>
-      </nav>
+      <ReviewRun lang={lang} ready={enhanced} />
     </div>
   )
 }

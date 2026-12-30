@@ -65,11 +65,15 @@ test('Both languages surface LangGraph approval and retain the scope tables and 
   for (const lang of ['ko', 'en']) {
     const html = read(`dist/${lang}/projects/review/index.html`)
     const home = read(`dist/${lang}/index.html`)
-    const workshopHtml = read(`dist/${lang}/workshop/index.html`)
     assert(html.includes('id="execution-scope"'))
     const repair = html.slice(html.indexOf('id="selector-repair"'), html.indexOf('id="review-records"'))
     assert.equal((repair.match(/<li\b/g) || []).length, 5)
-    for (const term of ['LangGraph', 'StateGraph', 'triage', 'propose', 'verify_ab', 'approve', 'emit_patch', 'interrupt', 'SQLite', '.patch']) assert(repair.includes(term), term)
+    const flow = lang === 'ko' ? ['사례 선정', '수정안 생성', '전후 비교', '담당자 승인', '수정안 전달']
+      : ['Select cases', 'Propose change', 'Compare results', 'Approval', 'Export proposal']
+    for (const term of ['LangGraph', ...flow]) assert(repair.includes(term), term)
+    assert(!/emit_patch|verify_ab|SQLite|\.patch/.test(repair))
+    assert(repair.includes('data-boundary="approval"'))
+    assert(html.includes(review.teaser[lang]))
     assert(repair.includes('module=skills&amp;skill=approval#work-skills'))
     for (const [index, anchor, end] of [[0, 'review-records', 'execution-scope'], [1, 'execution-scope', 'project-nav']]) {
       const section = html.slice(html.indexOf(`id="${anchor}"`), html.indexOf(end, html.indexOf(`id="${anchor}"`) + anchor.length))
@@ -79,7 +83,7 @@ test('Both languages surface LangGraph approval and retain the scope tables and 
     assert(home.includes(review.method[lang]))
     assert(home.includes(data.career.find(({ projectIds }) => projectIds.includes('review')).copy[lang]))
     for (const copy of [skills.title, skills.question, approval.title, approval.source]) {
-      assert(workshopHtml.includes(copy[lang]), copy[lang])
+      assert(html.includes(copy[lang]), copy[lang])
     }
     assert(html.includes('class="lab-scenario-table"'))
     assert(html.includes('<code>VERIFY_PENDING</code>'))
@@ -138,6 +142,68 @@ test('Deep studies use five bilingual sections and preserve their demonstrations
   assert.equal(deep.dto[1].table.rows.length, 4)
   for (const lang of ['ko', 'en']) {
     const home = read(`dist/${lang}/index.html`)
-    for (const id of ['workshop', 'airnote', 'batmeori', 'goat']) assert(home.includes(`id="cover-${id}"`), id)
+    for (const id of ['workshop', 'airnote', 'batmeori', 'facefit']) assert(home.includes(`id="cover-${id}"`), id)
+  }
+})
+
+test('Review results stay consistent and every workshop choice has its own comparison', () => {
+  const review = data.projects.find(p => p.id === 'review')
+  const workshop = JSON.parse(read('src/data/workshop.json'))
+  assert.equal(review.status.ko, '77% 이상 자동 검수 진행')
+  assert.equal(review.development.ko, '팀 개발 역량 3배 증가')
+  assert(review.headline.ko.includes('보류 이유'))
+  const impact = JSON.parse(read('src/data/deep-studies.json')).review.at(-1)
+  assert(impact.text.ko.includes('같은 길이의 기간') && impact.text.ko.includes('개발 업무량'))
+  assert(impact.text.en.includes('equal periods'))
+  const reviewHtml = read('dist/ko/projects/review/index.html')
+  assert.equal(reviewHtml.split(review.headline.ko).length - 1, 1)
+  assert(!reviewHtml.includes('class="ws-heading"'))
+  assert(!reviewHtml.includes('class="ws-related"'))
+  for (const lang of ['ko', 'en']) {
+    for (const path of ['', 'projects/review/']) {
+      const html = read(`dist/${lang}/${path}index.html`)
+      assert(html.includes(review.status[lang]) && html.includes(review.development[lang]))
+    }
+    const entries = workshop.modules.flatMap(m => m.id === 'skills' ? workshop.skills : m.choices)
+    assert.equal(entries.length, 18)
+    const comparisons = entries.map(entry => {
+      if (entry.id === 'partial-run') {
+        assert.equal(entry.saved, 9)
+        assert.deepEqual(entry.tasks.map(task => task.state), ['held', 'held', 'error'])
+        const html = read(`dist/${lang}/projects/review/index.html`)
+        assert(html.includes(lang === 'ko' ? '12건 중 3건 인계' : '3 of 12 items to hand off'))
+        for (const task of entry.tasks) {
+          assert(html.includes(task.observation[lang]) && html.includes(task.action[lang]))
+        }
+        return entry.tasks.map(task => task.action[lang]).join('|')
+      }
+      assert.equal(entry.facts.length, 3)
+      assert.notEqual((entry.result ?? entry.sample)[lang], (entry.next ?? entry.source)[lang])
+      return entry.facts.map(({ label, value }) => {
+        assert(label[lang] && value[lang])
+        return value[lang]
+      }).join('|')
+    })
+    assert.equal(new Set(comparisons).size, entries.length)
+  }
+})
+
+test('Review checks the variant, detects structural changes and preserves the handoff in both locales', () => {
+  const { modules } = JSON.parse(read('src/data/workshop.json'))
+  const [review, changes] = modules
+  const match = review.choices.find(c => c.id === 'accepted')
+  const held = review.choices.find(c => c.id === 'stop')
+  assert.deepEqual(match.facts.slice(0, 2), held.facts.slice(0, 2))
+  assert.notDeepEqual(match.facts[2], held.facts[2])
+  for (const lang of ['ko', 'en']) {
+    const demo = read(`dist/${lang}/projects/review/index.html`)
+    assert(demo.includes(held.next[lang]))
+    assert(held.handoff[lang])
+    assert(demo.includes(changes.choices.find(c => c.id === 'changed').result[lang]))
+    assert(!demo.includes('PRICE CHECK'))
+    const retest = JSON.parse(read('src/data/workshop.json')).skills.find(c => c.id === 'replay')
+    assert.equal(changes.choices[2].facts[1].value[lang], retest.facts[0].value[lang])
+    assert(demo.includes(retest.sample[lang]))
+    assert(demo.includes(lang === 'ko' ? '30일간' : 'Over 30 days'))
   }
 })

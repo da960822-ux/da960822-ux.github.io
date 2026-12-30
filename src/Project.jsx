@@ -1,13 +1,15 @@
 import React from 'react'
-import { Arrow, External, number, projectName } from './shared.jsx'
+import { Arrow, External, number, projectName, ReviewResults } from './shared.jsx'
 import data from './data/portfolio.json' with { type: 'json' }
 import deepStudies from './data/deep-studies.json'
 import ReviewMap from './ReviewMap.jsx'
+import Workshop from './Workshop.jsx'
+import { ScrollTrigger } from './motion.js'
 import Media from './Media.jsx'
 import films from './data/films.json'
 import CaseDemo, { Farm } from './Cases.jsx'
 import FarmVideo from './FarmVideo.jsx'
-import FilmStudy from './FilmStudy.jsx'
+import FilmStudy, { Presenter } from './FilmStudy.jsx'
 import Study from './Study.jsx'
 import DecisionLab from './DecisionLab.jsx'
 import { selections } from './routes.mjs'
@@ -46,24 +48,26 @@ const sources = {
 const caseProjects = ['review', 'recommendations', 'creator-insights']
 
 function Back({ lang, href, query, project: { id } }) {
-  const { from, group, module, scenario, skill, origin, via, station } = query
+  const { group, module, scenario, skill, via, station } = query
+  const review = id === 'review'
+  const from = review && query.from === 'workshop' ? via : query.from
   const destinations = {
-    intro: ['intro-' + id, '첫 화면으로 돌아가기', 'Back to overview'],
-    archive: ['cover-' + id, '색인함으로 돌아가기', 'Back to the archive'],
-    questions: ['question-airnote', '질문으로 돌아가기', 'Back to the question'],
+    intro: [review ? 'intro-workshop' : 'career-' + id, review ? '첫 화면으로 돌아가기' : '경력으로 돌아가기', review ? 'Back to overview' : 'Back to experience'],
+    archive: [review ? 'cover-workshop' : 'cover-' + id, '색인함으로 돌아가기', 'Back to the archive'],
+    questions: [review ? 'question-retry' : 'question-airnote', '질문으로 돌아가기', 'Back to the question'],
     career: ['career-' + id, '연혁으로 돌아가기', 'Back to career'],
     featured: ['featured-' + id, '시연 영상으로 돌아가기', 'Back to demos'],
     engineering: ['engine-' + id, '구현 사례로 돌아가기', 'Back to engineering'],
     showcase: ['showcase-' + id, '업무 판단 예시로 돌아가기', 'Back to decisions in practice'],
     awards: ['awards-' + id, '수상 내역으로 돌아가기', 'Back to awards'],
     skills: ['skills-' + id, '기술과 활용 사례로 돌아가기', 'Back to skills'],
-    workshop: [origin === 'atlas' ? 'system-atlas' : 'related-' + (origin || id), '자동화 작업실로 돌아가기', 'Back to the workshop'],
+    workshop: [module ? 'work-' + module : 'system-atlas', '검수 시연으로 돌아가기', 'Back to review demo'],
     projects: ['work-' + id, '프로젝트 목록으로', 'Back to projects'],
   }
   const [target, ko, en] = destinations[from] || destinations.projects
   const url =
     from === 'workshop'
-      ? href('workshop/', { module, scenario, skill, station, from: via }, target)
+      ? href('projects/review/', { module, scenario, skill, station, from: via }, target)
       : href('', from === 'engineering' ? selections({ page: 'home' }, { engine: id }) : { group }, target)
   return (
     <a className="back ink-link" href={url}>
@@ -98,12 +102,28 @@ function DeepTable({ table, lang }) {
   </div>
 }
 
+function Chapter({ review, section, index, lang, children }) {
+  if (!review) return children
+  return (
+    <details className="review-chapter" onToggle={() => ScrollTrigger.refresh()}>
+      <summary>
+        <span className="date">{number(index + 1)}</span>
+        <span>{section.title[lang]}</span>
+        <span className="chapter-mark" aria-hidden="true">+</span>
+      </summary>
+      {children}
+    </details>
+  )
+}
+
 function DeepStudy({ project: p, lang, href, query, update, ready }) {
   const film = films[p.id]
   const isCase = caseProjects.includes(p.id)
   const ko = lang === 'ko'
   const showExampleFirst = ['dto', 'jariso', 'market'].includes(p.id)
-  const media = !isCase && <Media id={p.id} {...{ lang, href, ready }} />
+  const media = !isCase && <Media id={p.id} {...{ lang, href, ready }}>
+    {p.id === 'airnote' && <Presenter {...{ ko, ready }} />}
+  </Media>
   const study = !film && !isCase && <Study id={p.id} {...{ lang, ready }} />
   const demo = (part) => <div className="demo-space"><CaseDemo id={p.id} {...{ lang, query, update, ready, part }} /></div>
   const lab = isCase && <DecisionLab id={p.id} {...{ lang, query, update, ready }} />
@@ -115,26 +135,40 @@ function DeepStudy({ project: p, lang, href, query, update, ready }) {
     {p.id === 'batmeori' && <FarmVideo {...{ lang, href }} showMatch />}
     {isCase && p.id !== 'review' && demo()}
     {p.id !== 'batmeori' && (showExampleFirst ? study : media)}
-    {deepStudies[p.id].map((section, index) => <React.Fragment key={section.id}>
+    {p.id === 'review' && <h2 className="review-evidence" id="review-evidence" tabIndex={-1}>
+      {ko ? '설계와 검증 근거' : 'Design and verification'}
+    </h2>}
+    {deepStudies[p.id].map((section, index) => <Chapter key={section.id} review={p.id === 'review'} {...{ section, index, lang }}>
+      {section.id === 'review-quality' && <ReviewMap {...{ lang, query, update, ready }} />}
       <section className="deep-section folio-split" id={section.id} tabIndex={-1}>
         <div>
           <span className="deep-index">{number(index + 1)} / 05</span>
-          <h2>{section.title[lang]}</h2>
+          {p.id !== 'review' && <h2>{section.title[lang]}</h2>}
           {section.evidence && <span className="deep-evidence">{section.evidence[lang]}</span>}
         </div>
         <div className="deep-content">
           {section.text[lang].split('\n').map(line => <p key={line}>{line}</p>)}
           {section.diagram && p.id !== 'review' && <ProcessDiagram steps={section.diagram[lang]} lang={lang} />}
-          {section.flow && <ol className="deep-flow" aria-label={ko ? '처리 단계' : 'Process steps'}>{section.flow.map(item => <li key={item} data-boundary={['approve', 'Approval'].includes(item) ? 'approval' : undefined}>{item}</li>)}</ol>}
+          {section.flow && <ol className="deep-flow" aria-label={ko ? '처리 단계' : 'Process steps'}>{(section.flowEn && !ko ? section.flowEn : section.flow).map(item => <li key={item} data-boundary={['담당자 승인', 'Approval'].includes(item) ? 'approval' : undefined}>{item}</li>)}</ol>}
           {section.table && <DeepTable table={section.table} lang={lang} />}
           {section.schema && <p className="deep-schema"><b>JSON</b> <code>{section.schema}</code></p>}
-          {section.id === 'selector-repair' && <a className="ink-link" href={href('workshop/', { module: 'skills', skill: 'approval' }, 'work-skills')}>{ko ? '작업실에서 LangGraph 승인 보기' : 'Explore LangGraph approval in the workshop'} <Arrow /></a>}
+          {section.id === 'selector-repair' && <a className="ink-link"
+            href={href('projects/review/', { ...query, module: 'skills', scenario: null, skill: 'approval' }, 'work-skills')}
+            onClick={event => {
+              if (!ready || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return
+              event.preventDefault()
+              update({ module: 'skills', scenario: null, skill: 'approval' }, 'work-skills')
+              requestAnimationFrame(() => {
+                const target = document.getElementById('work-skills')
+                target?.focus({ preventScroll: true })
+                target?.scrollIntoView({ block: 'start' })
+              })
+            }}>
+            {ko ? '수정안 검증 사례 보기' : 'See a proposed rule in action'} <Arrow />
+          </a>}
           {section.id === 'review-records' && scopeTable(0)}
-          {section.id === 'execution-scope' && <>
-            {scopeTable(1)}
-            <a className="ink-link" href={href('projects/dto/', {}, 'dto-flow')}>{ko ? '보고서를 출력하는 4노드 LangGraph 사례' : 'A four-node LangGraph that produces a report'} <Arrow /></a>
-          </>}
-          {section.id === 'dto-evidence' && <a className="ink-link" href={href('projects/review/', {}, 'selector-repair')}>{ko ? '승인 후 패치를 출력하는 독립 LangGraph' : 'The separate LangGraph that produces an approved patch'} <Arrow /></a>}
+          {section.id === 'execution-scope' && scopeTable(1)}
+          {section.id === 'dto-evidence' && <a className="ink-link" href={href('projects/review/', {}, 'selector-repair')}>{ko ? '검수 기준 변경을 제안하는 LangGraph' : 'How LangGraph proposes a review rule change'} <Arrow /></a>}
         </div>
       </section>
       {section.id === 'review-quality' && demo('review')}
@@ -145,7 +179,7 @@ function DeepStudy({ project: p, lang, href, query, update, ready }) {
         {p.id === 'batmeori' && <div className="demo-space"><Farm lang={lang} ready={ready} /></div>}
       </FilmStudy>}
       {!showExampleFirst && index === 3 && study}
-    </React.Fragment>)}
+    </Chapter>)}
   </div>
 }
 
@@ -159,7 +193,9 @@ export default function Project(props) {
   const scope = deepStudies[p.id].at(-1)
   const film = films[p.id]
   const primary = p.id === 'goat' ? 1 : 0
-  const [jumpTarget, jumpKo, jumpEn] = isCase
+  const [jumpTarget, jumpKo, jumpEn] = p.id === 'review'
+    ? ['#review-console', '검수 사례 체험', 'Try a review case']
+    : isCase
     ? ['#lab', '판정 코드 실험', 'Test the logic']
     : p.id === 'batmeori'
       ? ['#task-video', '작업 영상 보기', 'Task videos']
@@ -180,7 +216,7 @@ export default function Project(props) {
       <header className="folio-title">
         <div>
           <p>
-            {data.groups[p.group][lang]} <span className="date">{p.period}</span>
+            {p.id === 'batmeori' ? (ko ? 'AI 작업 분류 · 영상 매칭' : 'AI task classification and video matching') : data.groups[p.group][lang]} <span className="date">{p.period}</span>
           </p>
           <h1 tabIndex={-1}>{p.title[lang]}</h1>
           <p className="folio-purpose">{p.teaser[lang]}</p>
@@ -190,15 +226,9 @@ export default function Project(props) {
           <dt>{ko ? '내 역할' : 'My role'}</dt>
           <dd>{p.role[lang]}</dd>
           <dt>{ko ? '결과' : 'Outcome'}</dt>
-          <dd>{p.status[lang]}</dd>
+          <dd>{p.id === 'review' ? <ReviewResults lang={lang} /> : p.status[lang]}</dd>
           <dt>{ko ? '검증 범위' : 'Scope'}</dt>
           <dd><a className="ink-link scope-link" href={'#' + scope.id}>{scope.evidence[lang]} <Arrow /></a></dd>
-          {p.id === 'review' && <>
-            <dt>{ko ? '실행 예시' : 'Simulation'}</dt>
-            <dd><a className="ink-link" href={href('workshop/', {}, 'parallel-run')}>{ko ? '상품 5건 병렬 처리 재생' : 'Five products in parallel'} <Arrow /></a></dd>
-            <dt>{ko ? '전체 구조' : 'Architecture'}</dt>
-            <dd><a className="ink-link" href={href('workshop/', {}, 'system-atlas')}>{ko ? '시스템 도면과 시연' : 'System map and demos'} <Arrow /></a></dd>
-          </>}
           {p.id === 'facefit' && <>
             <dt>{ko ? '서비스' : 'Service'}</dt>
             <dd><External lang={lang} url="https://facefit-yeonseok.verdantfoxglove64.chatgpt.site/">{ko ? '배포 서비스 보기' : 'Open live service'}</External></dd>
@@ -213,7 +243,7 @@ export default function Project(props) {
           </>}
         </dl>
       </header>
-      {p.id === 'review' && <ReviewMap {...{ lang, query, update, ready }} />}
+      {p.id === 'review' && <Workshop {...props} />}
       <DeepStudy project={p} {...{ lang, href, query, update, ready }} />
       {hasProof && (
         <section className="folio-split proof">

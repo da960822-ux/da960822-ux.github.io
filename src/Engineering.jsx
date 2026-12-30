@@ -8,22 +8,24 @@ import './engineering.css'
 const studies = [
   {
     id: 'facefit',
-    title: ['답변이 바뀌거나 분석 응답이 늦을 때', 'Handle late chunks and transient API errors'],
-    input: ['답변 전환 뒤 이전 녹화 조각이 도착하거나, 결과 조회에서 HTTP 429·502·503을 받습니다.', 'A chunk arrives from an earlier recording, or a result check returns HTTP 429, 502 or 503.'],
-    rule: ['현재 녹화에 속한 빈 값이 아닌 조각만 채택합니다. 조회가 지정된 일시 오류로 실패하면 대기 후 다시 조회합니다.', 'The recorder accepts only nonempty chunks from the current session. The poller waits and retries on the listed temporary errors.'],
-    outcome: ['이전 답변의 조각은 버립니다. 일시 오류가 연속되면 최초 요청에 이어 세 번까지 더 시도합니다. 정상 대기 응답을 받으면 횟수를 초기화합니다.', 'Discard stale chunks. Allow three extra attempts per run of temporary failures. A valid pending response resets the counter.'],
+    title: ['다시 연습할 때 답변이 섞이거나 사라지지 않도록', 'Keep each practice answer separate and ready to resend'],
+    input: ['다음 답변을 녹화하는 중에 이전 영상 조각이 도착해도 현재 녹화와 세션이 일치하는 조각만 받습니다.', 'When a video chunk arrives late, I check that it belongs to both the current recorder and the current session.'],
+    rule: ['전송에 실패하면 답변을 질문별로 브라우저에 저장해 다시 녹화하지 않고도 보낼 수 있게 했습니다.', 'If an upload fails, I keep the recording in the browser with its question and session so the candidate can resend it without recording again.'],
+    outcome: ['분석 결과 조회 중 429·502·503 오류가 이어지면 최대 세 번 더 시도합니다. 정상 대기 응답이 오면 횟수를 초기화합니다.', 'When result checks return 429, 502 or 503, the app retries up to three times. A valid pending response resets the count.'],
+    labels: [['녹화', 'Recording'], ['전송 실패', 'Upload'], ['모의 조회', 'Mock poll']],
     scope: ['팀 프로젝트 · PL·프론트엔드 (최우수상) — 제품 흐름과 화면 상태를 설계하고, React 녹화 화면과 분석 API 연동을 구현했습니다.',
-      'Team project · Tech Lead & Frontend (Excellence Award) — Designed the product flow and built the React recording UI and analysis API integration.'],
-    sources: [[0, '녹화 세션 처리', 'Recording session handling'], [1, '조회와 재시도', 'Polling and retries']],
+      'Team project · Project Lead & Frontend (Excellence Award) — Designed the product flow and built the React recording UI and analysis API integration.'],
+    sources: [[0, '녹화 세션', 'Recording sessions'], [2, '답변 보관함', 'Answer outbox'], [1, '조회와 재시도', 'Polling and retries']],
   },
   {
     id: 'airnote',
-    title: ['손을 다시 찾았을 때 획을 잇는 기준', 'Decide when to reconnect a stroke'],
-    input: ['마지막 점을 찍고 280ms 뒤에 손이 돌아옵니다. 손바닥 크기를 0.12로 고정하고 복귀 위치를 바꿉니다.', 'The hand returns 280 ms after the last point. Both trials use a normalized palm size of 0.12 and vary the return position.'],
-    rule: ['마지막 유효 좌표에서부터 흐른 시간과 이동 거리가 모두 기준 안에 있어야 획을 잇습니다.', 'The engine checks elapsed time and distance from the last valid point. Both must be within limits.'],
+    title: ['청중을 보며 자유롭게 손짓해도 슬라이드가 넘어가지 않도록', 'Let presenters gesture freely while facing the audience'],
+    input: ['넘기기 동작을 일정 시간 유지해야 한 장을 넘깁니다. 직후에는 같은 명령을 잠시 무시해 연속으로 넘어가는 일을 막습니다.', 'The presenter holds a gesture to advance one slide. A short cooldown blocks repeats so a single gesture won’t skip slides.'],
+    rule: ['판서 중 손이 잠깐 사라지면 시간과 거리를 함께 확인합니다. 손바닥 크기는 0.12, 복귀 시간은 280ms로 두고 거리만 바꿨습니다.', 'If hand tracking drops while drawing, both time and distance matter. I varied the return distance with palm size fixed at 0.12 and elapsed time at 280 ms.'],
+    labels: [['장 넘기기', 'Slides'], ['판서 시험', 'Ink test'], ['실행 결과', 'Observed']],
     outcome: ['공개 엔진에 입력을 바꿔 넣어 보니 거리 0.13에서는 획을 잇고 0.15에서는 새로 시작했습니다. 이때의 거리 기준은 0.14입니다.', 'In a separate replay of the published engine, a distance of 0.13 continued the stroke and 0.15 started a new one. The limit for this input was 0.14.'],
     scope: ["PM으로 발표 흐름을 설계하고 MediaPipe 제스처 엔진을 구현했습니다. 음성 주석의 판정 기준도 설계했고 매칭 구현은 팀원이 맡았습니다.","As PM, I designed the presentation flow and built the MediaPipe gesture engine. I defined voice annotation criteria and a teammate implemented matching."],
-    sources: [[1, '획 복귀 분기', 'Stroke recovery logic'], [2, '별도 공개 시험 · 120/680ms', 'Published tests · 120/680 ms']],
+    sources: [[0, '제스처 엔진', 'Gesture engine'], [1, '획 복귀 분기', 'Stroke recovery logic'], [2, '별도 공개 시험 · 120/680ms', 'Published tests · 120/680 ms']],
   },
   {
     id: 'ai-office',
@@ -231,6 +233,12 @@ function Inspector({ id, lang, t, interactive, states, setStates }) {
       <figcaption>
         <div className="eng-heading">
           <strong>{projectMap[id].title[lang]}</strong>
+          {id === 'airnote' && <div className="eng-gesture">
+            <span>{t('잠깐 손짓', 'Brief gesture')}<b>{t('현재 장 유지', 'Stay on slide')}</b></span>
+            <span>{t('넘기기 동작 유지', 'Hold gesture')}<b>{t('한 장 넘김', 'Advance once')}</b></span>
+            <span>{t('재발동 대기', 'Cooldown')}<b>{t('반복 입력 무시', 'Ignore repeats')}</b></span>
+          </div>}
+          {id === 'airnote' && <span>{t('판서 시연 · 손 추적 복귀', 'Drawing demo · tracking resumes')}</span>}
           <span className="eng-led" role="status">{status[Number(alternate)]}</span>
         </div>
         {interactive && <fieldset className="eng-switch">
@@ -326,7 +334,7 @@ export default function Engineering({ lang, href, ready, query = {}, update }) {
       <div className="wrap engineering-shell">
         <header className="engineering-intro">
           <h2 id="engineering-title">{t('제품 안의 기술 결정', 'Engineering decisions')}</h2>
-          <p>{t('녹화, 판서, 작업 승인에서 한 가지 조건을 바꾸면 결과가 어떻게 달라지는지 비교해 보세요.', 'Change one condition in recording, handwriting or approval and compare the outcomes.')}</p>
+          <p>{t('면접 연습, 발표, 작업 승인에서 입력을 바꿔 결과를 비교해 보세요.', 'Change the inputs and compare what happens during interview practice, presentations and task approval.')}</p>
         </header>
         {interactive && (
           <fieldset className="engineering-choices">
@@ -346,7 +354,7 @@ export default function Engineering({ lang, href, ready, query = {}, update }) {
             ))}
           </fieldset>
         )}
-        {studies.map(({ id, title, input, rule, outcome, scope, sources }) => (
+        {studies.map(({ id, title, input, rule, outcome, scope, sources, labels = [['입력', 'Input'], ['판정', 'Decision'], ['기대 결과', 'Expected']] }) => (
           <article
             className="engineering-case"
             id={`engine-panel-${id}`}
@@ -358,8 +366,8 @@ export default function Engineering({ lang, href, ready, query = {}, update }) {
             <div className="engineering-proof">
               <h3 id={`engine-title-${id}`}>{t(...title)}</h3>
               <dl>
-                {[[t('입력', 'Input'), input], [t('판정', 'Decision'), rule], [id === 'airnote' ? t('실행 결과', 'Observed') : t('기대 결과', 'Expected'), outcome]].map(([label, copy]) => (
-                  <div key={label}><dt>{label}</dt><dd>{t(...copy)}</dd></div>
+                {[input, rule, outcome].map((copy, index) => (
+                  <div key={labels[index][1]}><dt>{t(...labels[index])}</dt><dd>{t(...copy)}</dd></div>
                 ))}
               </dl>
               <p className="engineering-scope">{t(...scope)}</p>

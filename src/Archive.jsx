@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { gsap, useGSAP, motionQuery } from './motion.js'
 import { Arrow } from './shared.jsx'
 import './archive.css'
@@ -139,6 +139,7 @@ function Press() {
 const covers = [
   {
     id: 'workshop',
+    promise: { ko: '명확한 건 자동으로, 모호한 건 사람에게', en: 'Clear cases automated, exceptions handed to people' },
     ko: '업무 자동화',
     en: 'Workflow Automation',
     color: '#ff581e',
@@ -149,6 +150,7 @@ const covers = [
   },
   {
     id: 'airnote',
+    promise: { ko: '청중을 보며 손짓으로 발표', en: 'Present with a gesture' },
     ko: 'AirNote',
     en: 'AirNote',
     color: '#302922',
@@ -159,6 +161,7 @@ const covers = [
   },
   {
     id: 'batmeori',
+    promise: { ko: '사투리 한마디가 단계별 작업 영상으로', en: 'Dialect to video guides' },
     ko: '밭머리',
     en: 'Batmeori',
     color: '#e8c857',
@@ -168,13 +171,13 @@ const covers = [
     swatch: [837, 294, 55, 14],
   },
   {
-    id: 'goat',
-    ko: 'GOAT',
-    en: 'GOAT',
-    color: '#07607e',
+    id: 'facefit',
+    promise: { ko: '장면별 면접 피드백', en: 'Replay with feedback' },
+    ko: 'FaceFit',
+    en: 'FaceFit',
+    color: '#103939',
     box: [885, 120, 597, 96],
     path: 'M885 213L902 144Q905 119 935 121L1319 142Q1334 142 1346 129Q1355 121 1374 124L1457 128Q1484 129 1478 164L1449 363L1428 324L1429 278Q1430 249 1399 248L1067 242Q1041 242 1038 236Q1029 222 1010 221Z',
-    patch: 'M935 134L1138 142L1133 197L929 191Z',
     swatch: [1144, 143, 57, 24],
   },
 ]
@@ -216,7 +219,7 @@ function Plates({ art }) {
   )
 }
 
-function Folder({ cover, url, lang, onClick }) {
+function Folder({ cover, url, lang, onClick, preview, selected }) {
   const {
     id,
     box: [x, y, w, h],
@@ -230,6 +233,11 @@ function Folder({ cover, url, lang, onClick }) {
       className={`ar-cover ar-${id}`}
       href={url}
       onClick={onClick}
+      data-selected={selected || undefined}
+      onFocus={preview && (() => preview(id))}
+      onPointerMove={preview && (event => {
+        if (event.pointerType === 'mouse') preview(id, event)
+      })}
       style={{
         '--x': (x - 528) / 10.16 + '%',
         '--y': (y - 116) / 8.6 + '%',
@@ -250,14 +258,22 @@ function Folder({ cover, url, lang, onClick }) {
           </defs>
           <g clipPath={`url(#cut-${id})`}>
             <path d={path} fill={color} />
-            <use href="#ar-stock" />
-            <path d={patch} fill={color} />
-            <path d={patch} fill={`url(#paper-${id})`} />
+            {id === 'facefit' ? <g transform="rotate(3 1195 187)">
+              <rect x="875" y="90" width="640" height="300" fill="url(#paper-facefit)" opacity=".1" />
+              <path transform="translate(1034 0) scale(.265 1)" stroke="#b8e8b0" strokeWidth="3.5" strokeLinecap="round"
+                d="M1195 182v10m7-14v18m7-24v30m7-26v22m7-18v14m7-11v8m7-13v18m7-25v32m7-39v46m7-38v30m7-24v18m7-15v12m7-15v18m7-17v16m7-12v8m7-9v10m7-11v12m7-19v26m7-33v40m7-32v24m7-21v18m7-14v10m7-11v12m7-18v24m7-26v28m7-21v14m7-11v8m7-11v14m7-17v20m7-16v12m7-10v8" />
+              <circle cx="1433" cy="187" r="11" fill="#ff7950" />
+            </g> : <>
+              <use href="#ar-stock" />
+              <path d={patch} fill={color} />
+              <path d={patch} fill={`url(#paper-${id})`} />
+            </>}
           </g>
           <path className="ar-hit" d={path} fill="transparent" />
           <path className="ar-ring" d={path} fill="none" />
         </svg>
         <span className="ar-ink">{cover[lang]}</span>
+        <span className="ar-promise">{cover.promise[lang]}</span>
         {id === 'workshop' && (
           <div className="ar-print">
             <Press />
@@ -274,7 +290,7 @@ function Folder({ cover, url, lang, onClick }) {
           <rect className="ar-ring" fill="none" width="95" height="74" x="1067" y="830" rx="8" />
         </svg>
       )}
-      <span className="ar-label">{cover[lang]}</span>
+      <span className="ar-label">{cover[lang]}<span> {cover.promise[lang]}</span></span>
     </a>
   )
 }
@@ -283,6 +299,42 @@ let introduced = false
 
 export default function Archive({ lang, href, openWorkshop }) {
   const archive = useRef(null)
+  const [selected, select] = useState(null)
+  const active = selected || 'workshop'
+  const pending = useRef()
+  function cancel() {
+    clearTimeout(pending.current)
+    pending.current = null
+  }
+  function preview(id, event) {
+    const crossing = pending.current != null
+    cancel()
+    if (id === selected) return
+    // A diagonal trip to the actions crosses other tabs. Wait for a pause
+    // before selecting a tab along that path. Direct clicks keep their own href.
+    const towardActions = event && event.movementX < 0 && -event.movementX >= Math.abs(event.movementY) * .6
+    if (selected && (towardActions || (crossing && event && event.movementX <= 0))) {
+      const tab = event.currentTarget
+      pending.current = setTimeout(() => {
+        pending.current = null
+        if (tab.matches(':hover')) select(id)
+      }, 260)
+    } else {
+      select(id)
+    }
+  }
+  const ko = lang === 'ko'
+  const current = covers.find(cover => cover.id === active)
+  const review = active === 'workshop'
+  useEffect(() => {
+    // A fragment can focus a server-rendered tab before React has mounted.
+    const focused = archive.current.querySelector('.ar-cover:focus')
+    if (focused) select(focused.id.slice('cover-'.length))
+    const media = matchMedia('(min-width: 960px)')
+    const reset = () => { cancel(); select(null) }
+    media.addEventListener('change', reset)
+    return () => { cancel(); media.removeEventListener('change', reset) }
+  }, [])
   useGSAP(() => {
     const stack = archive.current.querySelector('.ar-stack')
     const media = gsap.matchMedia()
@@ -389,27 +441,58 @@ export default function Archive({ lang, href, openWorkshop }) {
     openWorkshop(event, { left, top, width, full, lang, shift })
   }
   return (
-    <section ref={archive} id="archive" className="wrap" aria-labelledby="ar-title">
+    <section ref={archive} id="archive" className="wrap" aria-labelledby="ar-title"
+      onPointerLeave={() => {
+        if (!archive.current.querySelector('.ar-cover:focus, :focus-visible')) preview(null)
+      }}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) preview(null)
+      }}>
       <div className="ar-bio">
         <Name lang={lang} />
-        <div className="ar-meta-strip">
-          <a href="#career">{lang === 'ko' ? '신트릭스 · AI 자동화 개발자' : 'Syntrix · AI automation developer'}</a>
-          <a href="#awards">{lang === 'ko' ? '수상 6건' : '6 awards'}</a>
-          <a href="#career-goat">{lang === 'ko' ? '원스토어 출시' : 'App launch'}</a>
-        </div>
-        <p className="ar-intro-reveal">
-          {lang === 'ko' ? (
-            <>
-              AI 업무 자동화를 직접 구현하는
-              <br /> 제품 기획자입니다.
-            </>
-          ) : (
-            'I design and build AI products that automate everyday work.'
-          )}
+        <a className="ar-employer" href="#career">
+          {lang === 'ko' ? '신트릭스 · AI 자동화 개발자' : 'AI Automation Developer at Syntrix'} <Arrow />
+        </a>
+        <p className="ar-craft">
+          {ko ? 'AI의 오판을 걸러내고, 끊긴 작업을 복구합니다.' : 'I catch AI errors and build recovery into everyday workflows.'}
         </p>
+        <div className="ar-stories ar-intro-reveal">
+          <div className="ar-story" data-story="workshop" data-active={active === 'workshop'}>
+            <h2>{ko ? <>검수에 쓰던 시간을<br />개발에 돌려줬습니다.</> : <>Less time reviewing.<br />More time building.</>}</h2>
+          </div>
+          <div className="ar-story" data-story="batmeori" data-active={active === 'batmeori'}>
+            {lang === 'ko' ? <>
+              <h2>농장주는 사투리로,<br />근로자는 영상으로.</h2>
+              <p>“양파 스무 망 캐갖고…” 한 문장에서 AI가 수확부터 운반까지 네 작업을 구분하고, 근로자가 따라 할 영상을 순서대로 보여 주도록 설계했습니다.</p>
+            </> : <>
+              <h2>One instruction.<br />Four videos to follow.</h2>
+              <p>I split a farmer’s spoken instructions into tasks and matched each to a reviewed video. Workers can follow every step from harvest to delivery.</p>
+            </>}
+          </div>
+          <div className="ar-story" data-story="airnote" data-active={active === 'airnote'}>
+            {lang === 'ko' ? <>
+              <h2>노트북 앞에서,<br />청중 앞으로.</h2>
+              <p>발표자는 청중과 눈을 맞춘 채 자료를 넘깁니다. PM으로 발표 흐름을 설계하고, 무심코 든 손과 장을 넘기는 손짓을 구별하는 엔진을 만들었습니다.</p>
+            </> : <>
+              <h2>Face the audience.<br />Leave the laptop.</h2>
+              <p>Presenters can turn a page without breaking eye contact. As PM, I built the gesture engine to tell a deliberate command from a passing wave.</p>
+            </>}
+          </div>
+          <div className="ar-story" data-story="facefit" data-active={active === 'facefit'}>
+            {lang === 'ko' ? <>
+              <h2>면접 피드백을<br />내 영상과 함께 봅니다.</h2>
+              <p>어떤 말을 할 때 자세가 흔들렸을까요? PL로서 질문별 답변에 피드백을 연결하고, 전송이 끊겨도 다시 녹화할 필요가 없도록 만들었습니다.</p>
+            </> : <>
+              <h2>Watch the moment<br />your coach spotted.</h2>
+              <p>Replay each interview answer alongside its feedback. As project lead, I built recording recovery so a dropped connection doesn’t mean starting over.</p>
+            </>}
+          </div>
+        </div>
         <div className="ar-actions ar-intro-reveal">
-          <a className="ar-cta" data-magnetic="" id="intro-workshop" href={href('workshop/', { from: 'intro' })} onClick={start}><span>
-            {lang === 'ko' ? '검수 자동화 체험' : 'Try the system'}
+          <a className="ar-cta" data-magnetic="" data-return={review ? undefined : 'cover-' + active} id="intro-workshop"
+            href={review ? href('projects/review/', { from: 'intro' }) : href('projects/' + active + '/', { from: 'archive' })}
+            onClick={review ? start : undefined}><span>
+            {review ? (ko ? '검수 자동화 보기' : 'View project') : ko ? current.ko + ' 보기' : 'See ' + current.en}
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -420,35 +503,26 @@ export default function Archive({ lang, href, openWorkshop }) {
               <path d="M3 3L21 21M21 7V21H7" />
             </svg>
           </span></a>
-          <a className="ar-show" data-magnetic="" href="#featured"><span>
+          <a className="ar-show" data-magnetic="" href={review ? href('projects/review/', { from: 'intro' }, 'review-console') : '#featured-' + active}><span>
             <svg aria-hidden="true" viewBox="0 0 30 30" fill="none">
               <circle cx="15" cy="15" r="14" stroke="currentColor" strokeWidth="1.7" />
               <path d="M12 9.5 21 15l-9 5.5z" fill="currentColor" />
             </svg>
-            {lang === 'ko' ? '시연 영상' : 'Demos'}
+            {review ? (ko ? '검수 체험' : 'Try a review') : (ko ? '시연 영상' : 'Watch demo')}
           </span></a>
         </div>
-        <div className="ar-proof">
-          <a className="ink-link" id="intro-review" href={href('projects/review/', { from: 'intro' })}>
-            {lang === 'ko' ? '검수 설계' : 'Design notes'} <Arrow />
-          </a>
-          <a className="ink-link" id="intro-recommendations" href={href('projects/recommendations/', { from: 'intro' })}>
-            {lang === 'ko' ? 'AI 추천 비교' : 'AI picks'} <Arrow />
-          </a>
-          <a className="ink-link" href="#engineering">
-            {lang === 'ko' ? '구현과 코드' : 'Code'} <Arrow />
-          </a>
-        </div>
       </div>
-      <div className="ar-stack">
+      <div className="ar-stack" onPointerLeave={cancel}>
         <div className="ar-floor" />
         <Plates art={art} />
         {covers.map((cover) => (
           <Folder
             key={cover.id}
+            preview={preview}
+            selected={selected === cover.id}
             lang={lang}
             cover={cover}
-            url={href(cover.id === 'workshop' ? 'workshop/' : `projects/${cover.id}/`, {
+            url={href(cover.id === 'workshop' ? 'projects/review/' : `projects/${cover.id}/`, {
               from: 'archive',
             })}
             onClick={cover.id === 'workshop' ? start : undefined}
@@ -461,7 +535,7 @@ export default function Archive({ lang, href, openWorkshop }) {
 
 const reduce = '(prefers-reduced-motion: reduce)'
 const large = '(min-width:960px) and (min-height:680px) and (pointer:fine)'
-// The live destination shares the document; direct visits retain ordinary links.
+// The review page replays the folder transition on a fresh navigation.
 export function ArchiveTransition({ href, from, onDone }) {
   const layer = useRef(null)
 
@@ -486,7 +560,7 @@ export function ArchiveTransition({ href, from, onDone }) {
       } else {
         const press = layer.current.querySelector('.ar-print')
         const frame = layer.current.querySelector('.ar-workshop .ar-face')
-        const stock = layer.current.querySelectorAll('.ar-workshop .ar-ink, .ar-workshop .ar-face > svg')
+        const stock = layer.current.querySelectorAll('.ar-workshop .ar-ink, .ar-workshop .ar-promise, .ar-workshop .ar-face > svg')
         const rest = layer.current.querySelectorAll('.ar-case,.ar-button,.ar-cover:not(.ar-workshop)')
         const { left, top, width } = frame.getBoundingClientRect()
         const ratio = width / 681

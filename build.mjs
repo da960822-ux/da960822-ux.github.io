@@ -44,9 +44,6 @@ for (const p of projects) {
     'role',
     'title',
     'summary',
-    'decision',
-    'finding',
-    'limit',
     'teaser',
     'method',
     'headline',
@@ -93,6 +90,24 @@ await writeFile(dist + '/boot.js', `// Online entry: site.js?v=${ver}
 {
   const ver = '${ver}'
   const offline = location.protocol === 'file:'
+  // The static back link points to the index until React resolves the source section.
+  if (document.body.dataset.page === 'project' && new URLSearchParams(location.search).has('from')) {
+    let pending
+    function waitForRoute(event) {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      pending = event.target.closest('a.back')
+      if (pending) event.preventDefault()
+    }
+    function resume() {
+      document.removeEventListener('click', waitForRoute)
+      window.removeEventListener('portfolio:route', resume)
+      clearTimeout(timeout)
+      if (pending?.isConnected) location.assign(pending.href)
+    }
+    document.addEventListener('click', waitForRoute)
+    window.addEventListener('portfolio:route', resume)
+    const timeout = setTimeout(resume, 2200)
+  }
   const script = document.createElement('script')
   if (!offline) script.type = 'module'
   script.src = new URL(offline ? 'offline.js' : 'site.js?v=' + ver, document.currentScript.src)
@@ -168,7 +183,15 @@ ${!site || error ? '<meta name="robots" content="noindex,nofollow">' : ''}${head
 await page('ko', 'home', '', '', true)
 for (const lang of ['ko', 'en']) {
   await page(lang, 'home', '')
-  await page(lang, 'workshop', 'workshop/')
+  const legacy = dist + '/' + lang + '/workshop'
+  await mkdir(legacy, { recursive: true })
+  const label = lang === 'ko' ? '업무 자동화' : 'Review automation'
+  await writeFile(legacy + '/index.html', `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><title>${label}</title>
+<link rel="canonical" href="${site?.href || '../../'}${lang}/projects/review/">
+<script>location.replace('../projects/review/' + (location.protocol === 'file:' ? 'index.html' : '') + location.search + location.hash)</script>
+</head><body><a href="../projects/review/index.html">${label}</a></body></html>`)
+  count++
   for (const { id } of projects) await page(lang, 'project', 'projects/' + id + '/', id)
 }
 await page('ko', 'error', '')

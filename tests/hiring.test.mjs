@@ -40,7 +40,16 @@ test('The default scene and the annotated video moments are reachable', () => {
   for (const film of Object.values(films)) {
     assert.equal(film.chapters.filter(({ at }) => at === film.focusAt).length, 1)
   }
-  assert.equal(films.airnote.focusAt, 43)
+  assert.equal(films.airnote.focusAt, 52)
+  assert.equal(films.facefit.focusAt, 75)
+  assert(films.facefit.holdAt > films.facefit.focusAt && films.facefit.holdAt < 78)
+  for (const lang of ['ko', 'en']) {
+    const air = readFileSync('dist/' + lang + '/projects/airnote/index.html', 'utf8')
+    const presenter = air.indexOf('id="airnote-gesture-demo"')
+    assert(presenter > air.indexOf('<video') && presenter < air.indexOf('id="scene-heading"'))
+    assert.equal(air.lastIndexOf('id="airnote-gesture-demo"'), presenter)
+    assert(films.facefit.chapters.at(-1).quote[lang])
+  }
   assert.deepEqual(films.facefit.chapters.slice(-3).map(c => c.at), [68, 71, 75])
   assert.match(films.facefit.chapters.at(-2).ko, /결과/)
   assert.match(films.facefit.chapters.at(-1).en, /preview/)
