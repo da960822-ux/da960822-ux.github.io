@@ -38,7 +38,7 @@ function Contract({ t, office }) {
         {office ? [true, false].map(pass => (
           <div key={String(pass)} className={pass ? 'if-good' : 'if-invalid'}>
             <span className="signal" data-pass={pass}>{pass ? 'HTTP 200 APPROVED' : 'HTTP 409 HELD'}</span>
-            <code>{pass ? 'stored.status: "completed"' : 'stored.status: "in_progress"'}</code>
+            <code>{pass ? 'state == "completed"' : 'state != "completed"'}</code>
           </div>
         )) : <>
           <pre><code>{'{'}<span className="mood-field">{'\n  "moodId": "ocean-cafe"'}<span className="card-field">,</span></span>
@@ -78,6 +78,7 @@ function Pipeline({ t, ready }) {
       </ol>
       <div role="status" aria-atomic="true">
         <div className="pipeline-report" key={branch}>
+          <small>{t('시연용 요약 · 실제 보고서는 위의 다섯 필드를 사용합니다.', 'Demo excerpt · The full report uses the five fields above.')}</small>
           <pre><code>{JSON.stringify({ recommendation, reason, sources: [report, segment] }, null, 2)}</code></pre>
           <b>{t('제안 이유 비교', 'Rationale comparison')}</b>
           <p>− {rows[1 - branch][0]} · {rows[1 - branch][2]}</p>
@@ -144,7 +145,7 @@ export default function Study({ id, lang, ready }) {
       return <Sheet
         title={t('무화과는 그대로 두고 매장 유형을 바꿉니다', 'Keep the trend and change the café')}
         label={t('설명용 시나리오 · 같은 무화과 메뉴 후보 비교', 'Illustrative scenario · Same fig menu candidates')}
-        copy={t('PM으로 설계한 분류·전략 선택·추천·보고서 출력 4단계 구조입니다. 매장 유형을 바꾸면 메뉴 후보와 제안 이유가 달라지고, 보고서에는 두 항목과 참고 자료가 함께 남도록 요구사항을 정했습니다.', 'The four-stage classification, strategy, recommendation, and report flow I designed as PM. I specified that café type should guide the menu choice and its rationale, and that the report should preserve both alongside the sources.')}
+        copy={t('직접 구현한 LangGraph는 분류·전략 선택·추천·보고서 출력의 네 단계입니다. 아래 비교는 매장 조건에 따라 메뉴와 제안 이유가 달라지는 모습을 보여 줍니다.', 'I implemented the four-stage LangGraph for classification, strategy, recommendation, and reporting. This example shows how the café format changes the menu and its rationale.')}
         note={t('표의 두 조건은 보고서 후보를 바탕으로 만든 설명용 시나리오입니다. 비교할 항목은 메뉴 이름과 매장 조건을 반영한 제안 이유입니다.', 'The two rows use the original report’s candidates in an illustrative scenario. Compare the suggested menu item and how its rationale addresses the café’s constraints.')}>
         <Pipeline t={t} ready={ready} />
       </Sheet>
@@ -213,7 +214,7 @@ export default function Study({ id, lang, ready }) {
         copy={t('행정동 매출과 자치구 인구는 다른 범위의 집계입니다. 장소 이름을 기준으로 자료를 결합하기 전에 행정동과 자치구를 구분했습니다. 같은 범위에서도 유동인구는 방문 규모, 상주인구는 거주 규모로 읽었습니다.', 'Neighborhood sales and district population cover different areas. I checked the boundary behind each place name before combining data. Within a shared boundary, I read foot traffic as visits and resident counts as the size of the resident population.')}
         note={t('발표자료 22쪽의 연령별 유동인구 수치가 프로젝트 원고에서는 카드 매출 금액으로 표시됐습니다. 단위를 확정할 수 없어 연령별 금액과 순위는 비교에서 뺐습니다. 위 원본 도표는 업종별 매출 합계의 근거입니다.', 'The age-group counts on page 22 of the presentation were labeled as card spending in the project write-up. With the unit unresolved, I excluded spending amounts and rankings by age. The original chart above shows total sales by industry.')}>
         <dl className="study-units">{[
-          [t('공간','Geography'),t('행정동과 자치구','Neighborhood and district'),t('같은 범위끼리 비교','Match boundaries')],
+          [t('공간','Geography'),t('행정동과 자치구','Neighborhood and district'),t('대응 확인 후 비교','Verify the mapping first')],
           [t('매출','Sales'),t('업종별 매출액','Sales by industry'),t('금액','Currency')],
           [t('인구','Population'),t('시간대별 유동인구','Foot traffic by hour'),t('인원','People')],
           [t('연령','Age'),t('집계 단위 불일치','Conflicting units'),t('비교 제외','Excluded')],

@@ -690,6 +690,7 @@
 }
 :lang(en) .ws-engraved {
   font-size: clamp(12px, 1.31cqw, 19px);
+  white-space: nowrap;
 }
 .ws-device:hover .ws-engraved {
   color: var(--vermilion);

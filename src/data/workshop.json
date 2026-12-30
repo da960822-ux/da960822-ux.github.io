@@ -5,7 +5,7 @@
       "id": "retry",
       "title": {
         "ko": "판정과 재검토",
-        "en": "Decision Checks"
+        "en": "Verdicts"
       },
       "question": {
         "ko": "어떤 근거가 있어야 한 번 더 판단할까요?",
@@ -13,11 +13,11 @@
       },
       "body": {
         "ko": "수집 상태가 좋지 않은 배치는 먼저 격리합니다. 원문에 후기 0건이 분명히 적혀 있으면 규칙으로 처리합니다. 해석이 필요한 경우 모델에 판정안을 요청하고, 코드가 값과 인용을 원문에 대조합니다. 인용을 다시 찾거나 근거 있는 모호함을 풀 수 있을 때 두 번째 판정을 요청합니다.",
-        "en": "The review isolates poor-quality batches first. A rule handles an explicit zero review count. When interpretation is needed, the model proposes a verdict and the code checks its value and quotation against the source. A second verdict is requested when the quotation can be found again or the evidence can resolve an ambiguity."
+        "en": "The review first isolates poor-quality batches. A rule handles an explicit zero review count. When the source needs interpretation, a model proposes a verdict and code checks the value and supporting quote against the source. A second verdict is requested when the quote can be found again or the evidence can resolve an ambiguity."
       },
       "proof": {
         "ko": "수집 품질 검사와 규칙·모델 판정은 운영 검수에 적용한 흐름입니다. 화면의 사례는 가상 입력입니다. 모델 호출은 최초 판단을 포함해 건당 최대 두 번이며, 저장 결과는 따로 확인합니다.",
-        "en": "The operational review uses collection quality checks, rules and model verdicts. These examples use fictional inputs. Each case allows up to two model calls in total. The saved result is verified separately."
+        "en": "Operational review checks collection quality and uses rules and model verdicts. These scenarios use fictional inputs. Each case allows up to two model calls; saved results are verified separately."
       },
       "choices": [
         {
@@ -49,7 +49,7 @@
           "id": "fast",
           "label": {
             "ko": "규칙으로 판정",
-            "en": "Rule resolves"
+            "en": "Rule decision"
           },
           "signal": {
             "ko": "같은 상품의 원문에 후기 0건이 적혀 있습니다.",
@@ -57,7 +57,7 @@
           },
           "result": {
             "ko": "규칙으로 정정 후보를 확정합니다.",
-            "en": "The rule resolves the correction candidate."
+            "en": "The rule identifies a correction candidate."
           },
           "next": {
             "ko": "제출 전 현재 값과 원본 기록을 확인합니다.",
@@ -78,7 +78,7 @@
           },
           "signal": {
             "ko": "모델이 제시한 값과 인용이 같은 상품 원문과 맞습니다.",
-            "en": "The proposed value and quotation match the source for the same product."
+            "en": "The proposed value and supporting quote match the source for the same product."
           },
           "result": {
             "ko": "첫 판정이 근거 검사를 통과했습니다.",
@@ -103,15 +103,15 @@
           },
           "signal": {
             "ko": "첫 인용이 맞지 않고, 같은 상품의 확인 가능한 원문이 있습니다.",
-            "en": "The first quotation fails the check, and the source for the same product is available."
+            "en": "The first quote fails the evidence check, and the source for the same product is available."
           },
           "result": {
             "ko": "두 번째 판정에서 인용을 확인했습니다.",
-            "en": "The quotation in the second verdict is verified."
+            "en": "The supporting quote in the second verdict is verified."
           },
           "next": {
             "ko": "검증을 통과한 판정만 다음 단계로 넘깁니다.",
-            "en": "Advance the verdict after it passes verification."
+            "en": "Proceed once the verdict passes verification."
           },
           "wave": "W2",
           "crt": [
@@ -128,7 +128,7 @@
           },
           "signal": {
             "ko": "두 번째 판정에서도 인용 근거가 부족합니다.",
-            "en": "The second verdict still lacks a supported quotation."
+            "en": "The second verdict still lacks a verified quote."
           },
           "result": {
             "ko": "기존 값을 보존하고 보류합니다.",
@@ -151,7 +151,7 @@
       "id": "structure",
       "title": {
         "ko": "구조 변경 감시",
-        "en": "Page Change Monitor"
+        "en": "Page Monitor"
       },
       "question": {
         "ko": "오늘 보인 변화가 수집 당시 오류를 설명할까요?",
@@ -159,11 +159,11 @@
       },
       "body": {
         "ko": "이상이 보이면 그때 수집한 원문과 실행 기록을 먼저 봅니다. 오늘 화면은 같은 상품의 정보 위치와 값을 확인하는 데 씁니다. 비교 결과에 따라 정상, 구조 변경, 현재 화면 이상, 수집 오류, 근거 미확인을 기록합니다.",
-        "en": "When a problem appears, the monitor starts with the captured source and execution record. It checks the location and value for the same product on the current page. It records whether the evidence shows a normal result, a structural change, a current issue, a collection error or insufficient evidence."
+        "en": "The monitor compares the captured source and execution record with the location and value on the current page for the same product. It records whether the evidence shows a normal result, a structural change, a current issue, a collection error or insufficient evidence."
       },
       "proof": {
         "ko": "구조 감시는 검수 회차와 별도로 운영합니다. 이 화면은 근거를 비교하는 기준을 예시로 보여 줍니다. 확정된 구조 변경 자료는 담당자가 별도 복구 도구에 넘깁니다.",
-        "en": "Page change monitoring runs separately from review. These examples show how it compares evidence. A reviewer hands off confirmed changes to a separate repair tool."
+        "en": "Page change monitoring runs separately from review. These simulated cases show how it compares evidence. A reviewer manually hands off confirmed changes to a separate repair tool."
       },
       "choices": [
         {
@@ -306,7 +306,7 @@
       },
       "proof": {
         "ko": "일일 통합 보고는 운영 회차 마감 뒤에 쓰는 경로입니다. 아래는 가상 마감 기록과 메시지 예시입니다. 버튼을 누르면 이 화면의 보고 상태만 바뀝니다.",
-        "en": "The daily report follows operational closeout. The closeout records and messages here are fictional. The controls change the state shown on this page."
+        "en": "The daily report follows operational closeout. The records and messages in these scenarios are fictional; the controls update the display."
       },
       "choices": [
         {
@@ -439,7 +439,7 @@
       },
       "question": {
         "ko": "LangGraph 승인형 복구와 격리 검증은 어떻게 분리할까요?",
-        "en": "How do LangGraph approval and isolated checks stay separate?"
+        "en": "How do approval and isolated checks work?"
       },
       "body": {
         "ko": "페이지 읽는 규칙은 저장한 문서에 적용해 비교합니다. 검수 판정은 저장 자료로 다시 실행할 수 있습니다. 실모델로 다시 볼 때는 승인한 사례와 기대 결과를 먼저 확인합니다.",
@@ -447,7 +447,7 @@
       },
       "proof": {
         "ko": "페이지 추출 규칙 복구는 사람이 실행하는 독립 도구입니다. 판정 재생과 실모델 평가는 격리 환경에서 진행합니다. 카트리지에 나온 입력과 결과는 가상 예시입니다.",
-        "en": "A reviewer runs the independent tool for repairing extraction rules. Replay and live model evaluation run in isolation. The inputs and results in these cartridges are fictional."
+        "en": "A reviewer runs an independent CLI to repair extraction rules. Replay and live model evaluation run in isolation. The inputs and results in these scenarios are fictional."
       },
       "choices": []
     }
@@ -469,7 +469,7 @@
       },
       "sample": {
         "ko": "다른 상품까지 읽던 후보를 고친 뒤 시험을 통과해 승인 대기입니다. LangGraph의 interrupt와 SQLite 체크포인트로 중단한 지점에서 이어갑니다. 승인하면 별도 패치 파일을 만들고, 거절하면 여기서 마칩니다.",
-        "en": "The revised candidate passes the test and awaits approval. A LangGraph interrupt and SQLite checkpoint let the reviewer resume at that point. Approval produces a separate patch file. Rejection closes the proposal."
+        "en": "The revised candidate passes the test and awaits human approval. A LangGraph interrupt and SQLite checkpoint let the reviewer resume at that point. Approval produces a separate .patch file; it is not deployed automatically. Rejection closes the proposal."
       },
       "wave": "W0",
       "crt": [
@@ -537,11 +537,11 @@
     },
     "workshopIntro": {
       "ko": "근거가 부족하거나 응답이 끊기면 자동화는 어디에서 멈출까요? 장치를 골라 확인해 보세요.",
-      "en": "Where does automation stop when evidence is missing or a response drops? Choose a device to find out."
+      "en": "Choose a device to see how the workflow handles missing evidence or a lost response."
     },
     "workshopSample": {
       "ko": "가상 예시입니다. 버튼은 화면의 상태만 바꿉니다. 실제 알림을 보내거나 수정안을 실행하지 않습니다.",
-      "en": "Fictional examples. The controls change the display. No alerts are sent and no fixes run."
+      "en": "These simulated scenarios update the display without sending alerts or running fixes."
     },
     "moduleLabel": {
       "ko": "장치 선택",
@@ -589,7 +589,7 @@
     },
     "workshopProof": {
       "ko": "어디까지 확인했나요?",
-      "en": "What did I verify?"
+      "en": "Verification scope"
     },
     "resultTable": {
       "ko": "조건별 결과",

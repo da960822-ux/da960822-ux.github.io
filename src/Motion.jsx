@@ -10,12 +10,18 @@ export function useMastMotion(header, page) {
     media.add(motionQuery, () => {
       const bar = header.current.querySelector('.mast-progress i')
       const setBar = gsap.quickSetter(bar, 'scaleX')
-      ScrollTrigger.create({
+      const progress = ScrollTrigger.create({
         start: 0,
         end: 'max',
         onRefresh: (self) => setBar(self.progress),
         onUpdate: (self) => setBar(self.progress),
       })
+      const resize = page === 'project' && new ResizeObserver(() => progress.refresh())
+      if (resize) resize.observe(document.body)
+      return () => {
+        if (resize) resize.disconnect()
+        bar.style.removeProperty('transform')
+      }
     }, header)
     media.add(fineMotion, () => {
       const brand = header.current.querySelector('.brand')

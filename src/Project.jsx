@@ -1,6 +1,7 @@
 import React from 'react'
 import { Arrow, External, number, projectName } from './shared.jsx'
 import data from './data/portfolio.json' with { type: 'json' }
+import deepStudies from './data/deep-studies.json'
 import Media from './Media.jsx'
 import films from './data/films.json'
 import CaseDemo, { Farm } from './Cases.jsx'
@@ -26,6 +27,8 @@ const sources = {
   facefit: [
     ['녹화 화면 연동 코드', 'Recording hook'],
     ['응답 대기와 재시도', 'Polling and retries'],
+    ['미전송 답변 보관', 'Answer outbox'],
+    ['답변 근거 탐색 화면', 'Answer review interface'],
   ],
   batmeori: [
     ['9단계 시험 기록', 'End-to-end test'],
@@ -35,23 +38,7 @@ const sources = {
   ],
 }
 
-const brandVisualDescriptions = {
-  review: {
-    ko: '운영 검수는 배치 품질을 확인하고 근거 조회와 판정을 병렬로 처리한 뒤 한 건씩 저장해 값과 이력을 다시 읽습니다. 별도 구조 감시에서 확보한 근거는 담당자가 독립 LangGraph CLI에 인계합니다. StateGraph는 오프라인 A/B 시험을 거쳐 interrupt에서 사람의 승인을 기다립니다. 승인 대기 상태는 SQLite 체크포인트에 저장하고 승인되면 패치 파일을 만듭니다.',
-    en: 'Operational review checks batch quality, gathers evidence and evaluates verdicts in parallel, then saves one record at a time and reads back the value and history. A reviewer manually hands off evidence from separate monitoring to an independent LangGraph CLI. Its StateGraph runs offline A/B tests, pauses at an interrupt with a SQLite checkpoint, and produces a patch file on human approval.',
-  },
-  recommendations: {
-    ko: '추천 예시에서 모델 M1은 집에서 쓸 때 4회 중 4회, 출퇴근용으로는 4회 중 1회 등장합니다.',
-    en: 'In the sample, model M1 appears in four of four home recommendations and one of four commute recommendations.',
-  },
-  'creator-insights': {
-    ko: '제품의 질감에 대한 반응과 크리에이터의 사용법 소개에 대한 반응을 구분한 예시',
-    en: 'The sample classifies feedback about product texture separately from feedback about a creator’s tutorial.',
-  },
-}
-
-const creatorRepo = 'https://github.com/gjaischool43/BEAUTIQ'
-const creatorService = 'https://beautiq-1-sgzp.onrender.com/'
+const caseProjects = ['review', 'recommendations', 'creator-insights']
 
 function Back({ lang, href, query, project: { id } }) {
   const { from, group, module, scenario, skill, origin, via } = query
@@ -80,77 +67,84 @@ function Back({ lang, href, query, project: { id } }) {
   )
 }
 
-function ReviewFlow({ lang }) {
-  const ko = lang === 'ko'
-  return <div className="review-flow">
-    <div>
-      <h3>{ko ? '운영 검수' : 'Operational review'}</h3>
-      <ol>
-        {(ko
-          ? ['배치 품질 검사', '근거 확보 · 병렬', '규칙·모델 판정안 · 병렬', '백업 확인 후 한 건씩 저장', '값·이력 재조회']
-          : ['Check batch quality', 'Gather evidence in parallel', 'Evaluate rule and model verdicts in parallel', 'Verify backup and save one record at a time', 'Read back value and history']
-        ).map(step => <li key={step}>{step}</li>)}
-      </ol>
-      <p>{ko ? '회차 마감 뒤 일일 보고를 확인합니다.' : 'Run closeout feeds the daily report.'}</p>
-    </div>
-    <div>
-      <h3>{ko ? 'LangGraph 추출 규칙 복구 (독립 CLI)' : 'LangGraph selector recovery (Independent CLI)'}</h3>
-      <ol>
-        {(ko
-          ? ['별도 구조 감시에서 확보한 근거', '담당자 수동 인계', 'StateGraph 오프라인 A/B 시험 (최대 3회)', 'interrupt에서 사람 승인 대기 (SQLite 체크포인트)', '승인 후 .patch 파일 생성']
-          : ['Captured evidence from separate monitoring', 'Manual handoff by a reviewer', 'StateGraph offline A/B test (up to 3 attempts)', 'Pause at an interrupt for human approval (SQLite checkpoint)', 'Produce a .patch file on approval']
-        ).map(step => <li key={step}>{step}</li>)}
-      </ol>
-    </div>
+function ProcessDiagram({ steps, lang }) {
+  return <figure className="deep-diagram">
+    <ol aria-label={lang === 'ko' ? '처리 흐름' : 'Workflow'}>
+      {steps.map(([label, action], i) => <li key={label}>
+        {i > 0 && <svg viewBox="0 0 32 12" width="32" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <path d="M1 6H30M24 1L30 6L24 11" />
+        </svg>}
+        <span>{label}</span>
+        <strong>{action}</strong>
+      </li>)}
+    </ol>
+  </figure>
+}
+
+function DeepTable({ table, lang }) {
+  return <div className="deep-table-wrap">
+    <table className="deep-table">
+      <caption>{table.title[lang]}</caption>
+      <tbody>{table.rows.map(([label, description]) => <tr key={label.en}>
+        <th scope="row">{label[lang]}</th><td>{description[lang]}</td>
+      </tr>)}</tbody>
+    </table>
   </div>
 }
 
-function ExecutionScope({ tables, lang, href }) {
+function DeepStudy({ project: p, lang, href, query, update, ready }) {
+  const film = films[p.id]
+  const isCase = caseProjects.includes(p.id)
   const ko = lang === 'ko'
-  return <section className="folio-split execution-scope" id="execution-scope" tabIndex={-1}>
-    <h2>{ko ? '저장과 적용 범위' : 'Storage and execution scope'}</h2>
-    <div>
-      <div className="recovery-summary">
-        <h3>{ko ? 'LangGraph 승인형 복구' : 'LangGraph recovery with human approval'}</h3>
-        <p>{ko
-          ? '담당자는 운영 검수와 배포에서 분리된 독립 CLI에서 StateGraph를 실행합니다.'
-          : 'A reviewer runs the StateGraph in an independent CLI, separate from operational review and deployment.'}</p>
-        <ol>
-          {(ko
-            ? ['근거 검증', '수정안 제안 (최대 3회)', '오프라인 A/B 시험', 'interrupt 승인 대기 (SQLite 체크포인트)', '.patch 파일 생성']
-            : ['Validate evidence', 'Propose a change (up to 3 attempts)', 'Run offline A/B tests', 'Wait for approval at an interrupt (SQLite checkpoint)', 'Generate a .patch file']
-          ).map(step => <li key={step}>{step}</li>)}
-        </ol>
-      </div>
-      {tables.map(({ title, column, rows }) => (
-        <details key={title.en}>
-          <summary>{title[lang]}</summary>
-          <table aria-label={title[lang]}>
-            <thead><tr><th scope="col">{column[lang]}</th><th scope="col">{ko ? '역할과 확인 범위' : 'Responsibility and scope'}</th></tr></thead>
-            <tbody>{rows.map(row => <tr key={row.title.en}>
-              <th scope="row">{row.title[lang]}</th><td>{row.description[lang]}</td>
-            </tr>)}</tbody>
-          </table>
-        </details>
-      ))}
-      <a className="ink-link" href={href('workshop/', { module: 'skills', skill: 'approval' }, 'work-skills')}>
-        {ko ? '작업실에서 LangGraph 승인 보기' : 'Explore LangGraph approval in the workshop'} <Arrow />
-      </a>
-    </div>
-  </section>
+  const demo = (part) => <div className="demo-space"><CaseDemo id={p.id} {...{ lang, query, update, ready, part }} /></div>
+  const lab = isCase && <DecisionLab id={p.id} {...{ lang, query, update, ready }} />
+  const scopeTable = (index) => {
+    const { title, rows } = p.executionScope[index]
+    return <DeepTable lang={lang} table={{ title, rows: rows.map(row => [row.title, row.description]) }} />
+  }
+  return <div className="deep-study">
+    {deepStudies[p.id].map((section, index) => <React.Fragment key={section.id}>
+      <section className="deep-section folio-split" id={section.id} tabIndex={-1}>
+        <div>
+          <span className="deep-index">{number(index + 1)} / 05</span>
+          <h2>{section.title[lang]}</h2>
+          {section.evidence && <span className="deep-evidence">{section.evidence[lang]}</span>}
+        </div>
+        <div className="deep-content">
+          {section.text[lang].split('\n').map(line => <p key={line}>{line}</p>)}
+          {section.diagram && <ProcessDiagram steps={section.diagram[lang]} lang={lang} />}
+          {section.flow && <ol className="deep-flow" aria-label={ko ? '처리 단계' : 'Process steps'}>{section.flow.map(item => <li key={item} data-boundary={['approve', 'Approval'].includes(item) ? 'approval' : undefined}>{item}</li>)}</ol>}
+          {section.table && <DeepTable table={section.table} lang={lang} />}
+          {section.schema && <p className="deep-schema"><b>JSON</b> <code>{section.schema}</code></p>}
+          {section.id === 'selector-repair' && <a className="ink-link" href={href('workshop/', { module: 'skills', skill: 'approval' }, 'work-skills')}>{ko ? '작업실에서 LangGraph 승인 보기' : 'Explore LangGraph approval in the workshop'} <Arrow /></a>}
+          {section.id === 'review-records' && scopeTable(0)}
+          {section.id === 'execution-scope' && <>
+            {scopeTable(1)}
+            <a className="ink-link" href={href('projects/dto/', {}, 'dto-flow')}>{ko ? '보고서를 출력하는 4노드 LangGraph 사례' : 'A four-node LangGraph that produces a report'} <Arrow /></a>
+          </>}
+          {section.id === 'dto-evidence' && <a className="ink-link" href={href('projects/review/', {}, 'selector-repair')}>{ko ? '승인 후 패치를 출력하는 독립 LangGraph' : 'The separate LangGraph that produces an approved patch'} <Arrow /></a>}
+        </div>
+      </section>
+      {section.id === 'review-quality' && demo('review')}
+      {section.id === 'review-records' && demo('monitoring')}
+      {isCase && p.id !== 'review' && index === 2 && demo()}
+      {index === (p.id === 'review' ? 1 : 3) && lab}
+      {!isCase && index === (film ? 0 : 2) && <Media id={p.id} {...{ lang, href, ready }} />}
+      {film && index === 3 && <FilmStudy project={p} lang={lang}>
+        {p.id === 'batmeori' && <div className="demo-space"><Farm lang={lang} ready={ready} /></div>}
+      </FilmStudy>}
+      {!film && !isCase && index === 3 && <Study id={p.id} {...{ lang, ready }} />}
+    </React.Fragment>)}
+  </div>
 }
 
 export default function Project(props) {
-  const { project: p, lang, root, href, query, update, ready } = props
+  const { project: p, lang, href, query, update, ready } = props
   const ko = lang === 'ko'
   const pos = data.projects.findIndex((x) => p.id === x.id)
   const next = data.projects[(pos + 1) % data.projects.length]
-  const brandVisual = brandVisualDescriptions[p.id]
-  const isCase = !!brandVisual
-  const isReview = p.id === 'review'
-  const isCreator = p.id === 'creator-insights'
-  const renderLabel = ko ? '배포 서비스 (Render)' : 'Live Service (Render)'
-  const hasProof = !isCase && p.evidenceLinks.length > 0
+  const isCase = caseProjects.includes(p.id)
+  const hasProof = p.evidenceLinks.length > 0
   const film = films[p.id]
   const primary = p.id === 'goat' ? 1 : p.id === 'airnote' ? 2 : 0
   const [jumpTarget, jumpKo, jumpEn] = isCase
@@ -158,10 +152,10 @@ export default function Project(props) {
     : p.id === 'batmeori'
       ? ['#farm-history', '지시 변경 시뮬레이션', 'Revision simulation']
       : film
-        ? ['#replay', '인터랙티브 판정·재시도', 'Interactive replay']
+        ? ['#replay', p.id === 'airnote' ? '획 연결 비교' : '재시도 기록', p.id === 'airnote' ? 'Compare strokes' : 'Replay retries']
         : ['#study-title', p.group === 'data' ? '분석 근거' : '설계 근거', p.group === 'data' ? 'Analysis' : 'Design notes']
   return (
-    <article className="project wrap" data-subject={p.id} data-field={p.group}>
+    <article className="project wrap" data-subject={p.id} data-field={p.group} data-tier={p.tier}>
       <div className="folio-top">
         <Back {...props} />
         <a className="ink-link proof-jump" href={jumpTarget}>
@@ -177,6 +171,7 @@ export default function Project(props) {
             {data.groups[p.group][lang]} <span className="date">{p.period}</span>
           </p>
           <h1 tabIndex={-1}>{p.title[lang]}</h1>
+          <p className="folio-question">{p.headline[lang]}</p>
         </div>
         <dl className="folio-role">
           <dt>{ko ? '내 역할' : 'My role'}</dt>
@@ -191,76 +186,13 @@ export default function Project(props) {
             <dt>{ko ? '서비스' : 'Store'}</dt>
             <dd><External lang={lang} url={p.evidenceLinks[0]}>{sources.goat[0][ko ? 0 : 1]}</External></dd>
           </>}
-          {isCreator && <>
-            <dt>{ko ? '코드' : 'Code'}</dt>
-            <dd><External lang={lang} url={creatorRepo}>GitHub</External></dd>
-            <dt>{ko ? '서비스' : 'Service'}</dt>
-            <dd><External lang={lang} url={creatorService}>{renderLabel}</External></dd>
-          </>}
           {hasProof && <>
             <dt>{ko ? '근거' : 'Source'}</dt>
             <dd><External lang={lang} url={p.evidenceLinks[primary]}>{sources[p.id][primary][ko ? 0 : 1]}</External></dd>
           </>}
         </dl>
       </header>
-      <p className="folio-question">{p.headline[lang]}</p>
-      {p.tier === 'core' && <p className="folio-method-bar">
-        <span>{ko ? '핵심 검증·스택' : 'Key proof & stack'}</span>
-        {p.method[lang]}
-      </p>}
-      {isCase ? (
-        <figure className={isReview ? 'brand-visual review-visual' : 'brand-visual'}>
-          <img src={`${root}art/brand/${p.id === 'creator-insights' ? '' : 'syntrix-'}${p.id}.svg`} width={800} height={500}
-            alt={brandVisual[lang]} decoding="async" fetchPriority={isReview ? 'high' : undefined} />
-          {isReview && <ReviewFlow lang={lang} />}
-          <figcaption>
-            {isReview
-              ? (ko ? '상품 데이터 검수 흐름을 공개용으로 다시 그렸습니다.' : 'Product data review workflow, redrawn for public use.')
-              : isCreator
-              ? (ko ? '뷰티 리뷰·크리에이터 협업 지표 설계' : 'Beauty Review & Creator Fit Taxonomy Overview')
-              : (ko ? 'Syntrix Corp. 실무 프로젝트 개념도' : 'Syntrix Corp. project illustration')}
-          </figcaption>
-        </figure>
-      ) : (
-        <Media id={p.id} lang={lang} href={href} ready={ready} />
-      )}
-      {film ? (
-        <FilmStudy project={p} lang={lang}>
-          {p.id === 'batmeori' && <div className="demo-space"><Farm lang={lang} ready={ready} /></div>}
-        </FilmStudy>
-      ) : (
-        <>
-          <section className="folio-split folio-intro">
-            <h2>{isCase ? p.question[lang] : p.group === 'data' ? (ko ? '분석 방법' : 'Analysis') : p.group === 'service' ? (ko ? '서비스 설계' : 'Service design') : (ko ? '설계와 구현' : 'Approach')}</h2>
-            <div>
-              <p>{p.summary[lang]}</p>
-              {!isCase && <p>{p.decision[lang]}</p>}
-            </div>
-          </section>
-          {isCase ? (
-            <>
-              <div className="demo-space">
-                <CaseDemo {...{ id: p.id, lang, query, update, ready }} />
-              </div>
-              <section className="folio-split">
-                <h2>{ko ? '이렇게 설계한 이유' : 'Design decision'}</h2>
-                <p>{p.decision[lang]}</p>
-              </section>
-              <DecisionLab {...{ id: p.id, lang, ready, query, update }} />
-            </>
-          ) : (
-            <Study id={p.id} lang={lang} ready={ready} />
-          )}
-          <section className="folio-split outcome">
-            <h2>{ko ? '기여와 결과' : 'My contribution and results'}</h2>
-            <div>
-              <p>{p.finding[lang]}</p>
-              <p>{p.limit[lang]}</p>
-            </div>
-          </section>
-          {isReview && <ExecutionScope tables={p.executionScope} {...{ lang, href }} />}
-        </>
-      )}
+      <DeepStudy project={p} {...{ lang, href, query, update, ready }} />
       {hasProof && (
         <section className="folio-split proof">
           <h2 id="proof" tabIndex={-1}>{ko ? '코드·검증 자료' : 'Code & evidence'}</h2>

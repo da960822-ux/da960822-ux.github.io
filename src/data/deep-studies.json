@@ -1,0 +1,2350 @@
+{
+  "review": [
+    {
+      "id": "review-quality",
+      "title": {
+        "ko": "배치 품질부터 확인합니다",
+        "en": "Check the batch before the record"
+      },
+      "text": {
+        "ko": "상품 정보가 비어 있으면 먼저 수집 배치가 정상인지 확인합니다. 목록은 있지만 상세가 없거나 접속 실패가 한 배치에 몰리면 배치를 격리하고 해당 항목의 판정을 미룹니다. 누락률 급증과 후보 과다는 별도 경보로 남깁니다.\n배치를 통과한 항목은 같은 상품과 옵션의 원문을 찾습니다. 후기 0건처럼 표시가 분명하면 규칙으로 판정합니다. 해석이 필요한 경우 모델이 제안한 값과 인용문을 JSON Schema와 Pydantic으로 검사하고 같은 상품의 원문과 대조합니다. 인용이 반려·누락됐거나 근거로 모호함을 풀 수 있을 때만 다시 판단을 요청합니다. 끝내 확인하지 못하면 기존 값과 보류 이유를 남깁니다.",
+        "en": "I check collection quality before reviewing records. A batch with missing detail or concentrated access failures can be isolated. A spike in missing fields or an unusually large candidate set raises a separate alert.\nRules handle explicit evidence such as a displayed zero. For ambiguous cases, I validate the model’s structured verdict and match its quotation to the eligible source for the same product and variant. A second call is reserved for a rejected or missing quotation, or ambiguity that the evidence can resolve. Unresolved records retain their original values and hold reasons."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "수집",
+            "배치 품질 확인"
+          ],
+          [
+            "조회·판정",
+            "같은 상품 근거"
+          ],
+          [
+            "저장",
+            "값과 이력 확인"
+          ]
+        ],
+        "en": [
+          [
+            "Collection",
+            "Check batch quality"
+          ],
+          [
+            "Review",
+            "Match product evidence"
+          ],
+          [
+            "Write",
+            "Verify value and history"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "review-write",
+      "title": {
+        "ko": "판정은 병렬로, 저장은 한 건씩",
+        "en": "Parallel decisions, one writer"
+      },
+      "text": {
+        "ko": "서로 다른 상품의 원문 조회와 판단은 병렬로 진행하고, 검증된 항목부터 하나의 저장 흐름으로 보냅니다. 같은 상품을 동시에 중복 조회하지 않도록 제한했습니다. 저장 직전에는 대상, 원본 값, 독립 백업과 이력을 확인합니다. 값 정정과 상태 판정은 서로 다른 경로를 사용합니다.\n응답이 끊기면 VERIFY_PENDING으로 남기고 원본 값과 이번 요청의 정정 이력을 함께 다시 읽습니다. 값이 같더라도 요청 이력이 확인되기 전에는 완료로 세지 않습니다. 전송 전에 중단된 것이 입증되면 기존 판정으로 돌아가 저장 전 검사부터 다시 진행합니다.",
+        "en": "Independent products can be fetched and judged concurrently. Ready results move to one writer, which checks the target, current value, backup, and history before submission. Value corrections and status decisions use separate paths.\nIf a response is lost, VERIFY_PENDING preserves uncertainty while the writer reconciles the value and the change record for that request. A matching value alone is not completion. A proven pre-send failure can return to the prior verdict and repeat the pre-submit checks."
+      },
+      "table": {
+        "title": {
+          "ko": "쓰기와 복구",
+          "en": "Write and recovery"
+        },
+        "rows": [
+          [
+            {
+              "ko": "검증 완료",
+              "en": "Evidence verified"
+            },
+            {
+              "ko": "준비된 결과를 단일 writer가 제출하고 값과 이번 요청의 이력을 확인합니다.",
+              "en": "One writer submits ready results and checks the value and this request’s history."
+            }
+          ],
+          [
+            {
+              "ko": "응답 유실",
+              "en": "Response lost"
+            },
+            {
+              "ko": "VERIFY_PENDING에서 값과 요청별 이력을 대조합니다. 값만 같으면 미확인입니다.",
+              "en": "Keep VERIFY_PENDING until both value and request history match. A matching value alone is not confirmation."
+            }
+          ],
+          [
+            {
+              "ko": "미전송 입증",
+              "en": "Pre-send failure proven"
+            },
+            {
+              "ko": "기존 JUDGED 또는 FAST_RESOLVED로 돌아가 저장 전 검사를 반복합니다.",
+              "en": "Return to JUDGED or FAST_RESOLVED and repeat pre-submit checks."
+            }
+          ],
+          [
+            {
+              "ko": "충돌·거절",
+              "en": "Conflict or rejection"
+            },
+            {
+              "ko": "HOLD와 이유를 남기고 변경된 원본을 보존합니다.",
+              "en": "Record HOLD and its reason. Preserve the changed source value."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "selector-repair",
+      "title": {
+        "ko": "사람이 승인하는 선택자 복구",
+        "en": "Selector repair with human approval"
+      },
+      "text": {
+        "ko": "현재 화면이 달라지면 수집 당시 원문과 실행 기록을 대조합니다. 담당자가 구조 변경이 확정된 자료를 골라 독립 LangGraph StateGraph에 넘깁니다. 자료 확인, 후보 선택자 제안, 오프라인 A/B 검증, 승인, 패치 출력의 다섯 노드입니다.\n저장한 기준 HTML과 현재 HTML에 기존·후보 선택자를 적용합니다. 다른 상품의 값이 잡히면 반례로 남겨 재제안할 수 있으며, 첫 제안을 포함해 최대 세 번입니다. 검증을 통과하면 interrupt로 실행을 멈추고 SQLite에 상태를 남깁니다. 담당자가 같은 체크포인트에서 승인하면 별도 .patch를 만듭니다. 거절되거나 승인 조건이 달라지면 패치 없이 종료합니다.",
+        "en": "A reviewer compares collection-time evidence with the current page and hands confirmed changes to a standalone LangGraph StateGraph. Its five nodes triage evidence, propose a selector, test it, request approval, and emit a patch.\nOffline A/B checks apply both selectors to stored baseline and current HTML. A match from the wrong product is a counterexample, which can inform another proposal within three total attempts. At interrupt, SQLite records the checkpoint. The reviewer resumes there to approve a separate .patch or close the proposal."
+      },
+      "flow": [
+        "triage",
+        "propose",
+        "verify_ab",
+        "approve",
+        "emit_patch"
+      ],
+      "table": {
+        "title": {
+          "ko": "LangGraph StateGraph · 독립 CLI",
+          "en": "LangGraph StateGraph · independent CLI"
+        },
+        "rows": [
+          [
+            {
+              "ko": "triage",
+              "en": "triage"
+            },
+            {
+              "ko": "확정 근거와 저장 캡처를 대조하고 불충분하면 보류합니다.",
+              "en": "Reconcile confirmed evidence and captures. Hold insufficient cases."
+            }
+          ],
+          [
+            {
+              "ko": "propose",
+              "en": "propose"
+            },
+            {
+              "ko": "배포 기준과 출처를 확인하고 같은 방식의 선택자를 제안합니다.",
+              "en": "Check the baseline and source. Propose a selector in the same form."
+            }
+          ],
+          [
+            {
+              "ko": "verify_ab",
+              "en": "verify_ab"
+            },
+            {
+              "ko": "기준·현재 HTML에서 비교하고 반례를 되돌립니다. 첫 제안 포함 최대 3회입니다.",
+              "en": "Compare baseline and current HTML, returning counterexamples for at most three total proposals."
+            }
+          ],
+          [
+            {
+              "ko": "approve",
+              "en": "approve"
+            },
+            {
+              "ko": "interrupt에서 중단하고 SQLite 체크포인트로 승인 또는 거절을 받습니다.",
+              "en": "Pause at interrupt and resume from a SQLite checkpoint for approval or rejection."
+            }
+          ],
+          [
+            {
+              "ko": "emit_patch",
+              "en": "emit_patch"
+            },
+            {
+              "ko": "승인 조건이 맞으면 별도 .patch를 생성합니다. 배포는 그래프 밖입니다.",
+              "en": "Generate a separate .patch after approval. Deployment is outside the graph."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "review-records",
+      "title": {
+        "ko": "기록을 대조해 마감합니다",
+        "en": "Reconcile records before closeout"
+      },
+      "text": {
+        "ko": "회차 원장에는 판정과 보고를, 저장 원장에는 제출 요청과 정정 ID를, 근거 보관소에는 재사용할 확인값을 남깁니다. 운영 값과 변경 이력, 독립 복구의 승인 상태도 별도로 관리합니다. 마감은 영수증·원장·완료 기록이 일치해야 확인합니다.\n일일 보고는 중복 항목을 합치고 발송 여부가 불명확하면 다시 보내지 않습니다. 보고 성공 뒤 보존 조건을 충족한 기록만 정리 대상으로 삼습니다. 주간 진단에서 찾은 반복 보류는 저장 자료로 재생하고(Replay), 승인된 사례는 실모델로 다시 평가할 수 있습니다(LiveEval). 두 검증의 저장은 모의로 처리합니다.",
+        "en": "Five stores cover run records, write requests, verified evidence, operational data and change history, and the repair approval checkpoint. Closeout requires a receipt, ledger, and completion event. Daily reports deduplicate items and withhold resends when delivery is uncertain.\nWeekly diagnosis surfaces recurring holds. Replay tests current rules on stored evidence, and LiveEval rejudges approved cases with a model. Both simulate writes."
+      }
+    },
+    {
+      "id": "execution-scope",
+      "title": {
+        "ko": "운영과 독립 도구의 경계",
+        "en": "Operational and independent boundaries"
+      },
+      "text": {
+        "ko": "검수 기준과 파이프라인을 설계·구현하고 저장 확인까지 검증했습니다. 운영 검수는 누락과 항목 간 불일치를 다루며 구조 감시와 주간 진단은 별도 경로입니다. 자가 적용 경로를 제거했고 형식 검수는 해당 운영 범위에서 제외했습니다. 선택자 복구 도구는 승인된 패치 파일을 내는 단계까지입니다.\n운영 기록은 마감과 보고의 근거로 사용했고, 이 페이지의 시연은 가상 입력과 모의 저장으로 판단 경계를 설명합니다. 병렬 경로는 설계·구현 범위를 보여 주며, 변경 후 운영 속도나 전체 검수 정확도는 제시할 수 있는 단계가 아닙니다.\n후기가 0건이라고 명시된 원문은 판정 근거입니다. 값과 변경 이력을 다시 확인한 운영 기록은 다른 항목의 사례여서, 이 0건이 실제로 저장됐는지는 확인할 수 없습니다.",
+        "en": "I designed and implemented the review pipeline and verified its write checks. Operational review covered missing values and cross-field inconsistencies. Structure monitoring and weekly diagnosis used separate paths. The self-application path was removed, and field-format review was outside this operational scope. The repair tool ends at an approved patch file.\nRun records support closeout and reporting claims. The public simulation uses fictional inputs and simulated writes. Available records do not quantify post-change throughput or overall accuracy.\nAn explicit zero supports the verdict. The verified write history concerns a different item, so it cannot establish that this zero was saved."
+      },
+      "evidence": {
+        "ko": "운영 기록 · 모의 저장",
+        "en": "Run records · Simulated writes"
+      }
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "collection",
+      "title": {
+        "ko": "브랜드 합계가 가리는 차이",
+        "en": "What brand totals can hide"
+      },
+      "text": {
+        "ko": "AI 쇼핑 답변에서 브랜드 이름만 세면 같은 브랜드의 어떤 제품을 권했는지 놓칩니다. 제품이 등장해도 비교 대상으로만 언급됐을 수 있습니다. 모든 언급을 추천으로 세면 실제 추천 순서가 왜곡됩니다.\n저는 응답 수신 여부, 언급된 제품, 명시적으로 먼저 권한 제품을 구분해 기록하는 도구를 기획·구현했습니다. 시운전에서는 두 AI 서비스에 로그인하지 않은 상태로 같은 구매 질문을 반복했습니다.",
+        "en": "Counting brands alone hides which products an AI shopping answer recommends. A product may appear only as a comparison, so counting every mention as a recommendation would distort the order of choices.\nI designed and built a tool that records whether an answer arrived, which products it mentioned, and which it explicitly recommended first. In a pilot, I repeated the same shopping question across two AI services without signing in."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "수집",
+            "답변 반복 수집"
+          ],
+          [
+            "분류",
+            "언급·추천 구분"
+          ],
+          [
+            "대조",
+            "모델·규격 확인"
+          ],
+          [
+            "집계",
+            "유효 분모별 표시"
+          ]
+        ],
+        "en": [
+          [
+            "Collect",
+            "Repeat questions"
+          ],
+          [
+            "Classify",
+            "Mention or choice"
+          ],
+          [
+            "Match",
+            "Model and variant"
+          ],
+          [
+            "Count",
+            "Use valid denominators"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "recommendation-method",
+      "title": {
+        "ko": "문맥과 제품 규격을 따로 확인합니다",
+        "en": "Read the context and match the variant"
+      },
+      "text": {
+        "ko": "먼저 답변에서 모델이 등장한 문맥을 읽습니다. 가상 문장 “M1과도 비교해 봤지만 M2를 권합니다”에서 M1은 언급, M2는 첫 추천입니다. 같은 모델이 한 답변에 여러 번 나와도 한 번만 셉니다.\n추천 순서가 명시되면 먼저 권한 모델을 기록하고, 같은 시기의 판매 목록에서 모델명과 규격을 대조합니다. 이름이 비슷하거나 브랜드가 같아도 규격이 다르면 합치지 않습니다. 답변 표본은 도구의 기록과 원문을 다시 대조해 수집 문제와 판정 문제를 구분했습니다.",
+        "en": "I read the context in which each model appears. In the fictional answer “I compared M1 but recommend M2,” M1 is a mention and M2 is the first recommendation. Repeated references to the same model count once per answer.\nI checked the model and variant against a catalog from the same period, keeping similar names and different specifications apart. I also compared a sample of the tool’s records with the original answers to distinguish collection issues from judgment issues."
+      },
+      "table": {
+        "title": {
+          "ko": "반복 수집과 대조",
+          "en": "Collection and comparison"
+        },
+        "rows": [
+          [
+            {
+              "ko": "반복 수집",
+              "en": "Repeat collection"
+            },
+            {
+              "ko": "같은 질문의 응답 유무를 기록합니다.",
+              "en": "Record whether each repeated question received an answer."
+            }
+          ],
+          [
+            {
+              "ko": "문맥 판정",
+              "en": "Read context"
+            },
+            {
+              "ko": "단순 언급과 첫 명시 추천을 분리합니다.",
+              "en": "Separate mentions from the first explicit recommendation."
+            }
+          ],
+          [
+            {
+              "ko": "제품 대조",
+              "en": "Match products"
+            },
+            {
+              "ko": "동기간 목록에서 모델과 규격을 확인합니다.",
+              "en": "Match model and variant to the period catalog."
+            }
+          ],
+          [
+            {
+              "ko": "집계",
+              "en": "Aggregate"
+            },
+            {
+              "ko": "각 지표의 유효 분모를 따로 계산합니다.",
+              "en": "Calculate the eligible denominator for each measure."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "recommendation-exceptions",
+      "title": {
+        "ko": "분모가 바뀌는 조건",
+        "en": "When the denominator changes"
+      },
+      "text": {
+        "ko": "두 지표의 분모는 다릅니다. 언급 횟수는 답변을 받은 건을 기준으로 보고, 검증된 첫 추천 횟수는 첫 선택의 모델과 규격을 확인한 답변을 기준으로 봅니다. 미응답은 제품을 추천하지 않은 답변과 구별합니다.\n첫 추천이 불명확하거나 규격을 맞추지 못하면 검증된 첫 추천 집계에서 제외합니다. 유효 분모가 없으면 “—”로, 유효 답변은 있지만 해당 제품을 먼저 권한 건이 없으면 0건으로 표시합니다. 관측하지 못한 상태와 관측했지만 선택되지 않은 상태를 구분하기 위해서입니다.",
+        "en": "The two measures have different denominators. Mention frequency uses answers received. Verified first recommendations use answers whose first choice and variant can be matched. No response is distinct from an answer that does not recommend the product.\nUnclear order or an unmatched variant is excluded from the second measure. A zero denominator is shown as a dash. Zero selections among valid answers is shown as zero. This separates missing observations from an observed result of zero."
+      },
+      "table": {
+        "title": {
+          "ko": "답변별 집계",
+          "en": "Counting each answer"
+        },
+        "rows": [
+          [
+            {
+              "ko": "미응답",
+              "en": "No response"
+            },
+            {
+              "ko": "두 분모에서 제외합니다.",
+              "en": "Exclude from both denominators."
+            }
+          ],
+          [
+            {
+              "ko": "비교용 언급",
+              "en": "Comparison only"
+            },
+            {
+              "ko": "언급에 포함하고, 별도의 명시적 첫 추천만 셉니다.",
+              "en": "Count the mention and only a separate explicit first recommendation."
+            }
+          ],
+          [
+            {
+              "ko": "첫 추천 확인",
+              "en": "First choice matched"
+            },
+            {
+              "ko": "규격까지 일치하면 유효 첫 추천 분모에 포함합니다.",
+              "en": "Include in the valid first-choice denominator when the variant matches."
+            }
+          ],
+          [
+            {
+              "ko": "불명확·불일치",
+              "en": "Unclear or unmatched"
+            },
+            {
+              "ko": "첫 추천에서 제외하며 다음 후보를 임의로 올리지 않습니다.",
+              "en": "Exclude from first-choice counting without promoting the next candidate."
+            }
+          ],
+          [
+            {
+              "ko": "분모 0",
+              "en": "Zero denominator"
+            },
+            {
+              "ko": "비율은 —로 표시합니다. 유효 분모가 있으면 0/n을 표시합니다.",
+              "en": "Show a dash. Show 0/n when the denominator is positive."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "recommendation-evidence",
+      "title": {
+        "ko": "가상 답변으로 집계를 살펴봅니다",
+        "en": "Explore the fictional answers"
+      },
+      "text": {
+        "ko": "시운전에서 비교한 한 사례는 모든 답변에 같은 브랜드가 추천됐지만, 회차별로 권한 모델의 조합은 달랐습니다. 브랜드 합계로 반복 등장한 브랜드를 확인하고, 모델별 기록으로 그 안의 변화를 살폈습니다.\n집·통근 시연은 이 집계 방식을 보여 주기 위한 가상 답변입니다. 첫 회와 전체를 비교할 수 있지만 두 조건의 실제 효과를 입증하지는 않습니다. 집계 실험은 문맥과 규격을 미리 판정한 답변을 브라우저에서 다시 세며, 원문을 새로 분류하지 않습니다.",
+        "en": "In one pilot comparison, the same brand appeared as a recommendation in every answer, while the mix of models changed across rounds. Brand totals showed repeated brand selection. The model breakdown showed what changed within it.\nThe home and commute examples use fictional answers and do not establish the effect of either condition. The lab counts pre-labeled answers. It does not classify source text in the browser."
+      }
+    },
+    {
+      "id": "recommendation-pilot",
+      "title": {
+        "ko": "시운전에서 확인한 범위",
+        "en": "What the pilot actually showed"
+      },
+      "text": {
+        "ko": "저는 반복 수집 방법과 집계 기준을 정하고 조사 도구를 개발했으며, 판매 목록과 답변 원문 표본을 대조했습니다. 결과는 시운전의 한 비교 사례로 해석해야 합니다.\n사용 조건의 효과를 확인하려면 후속 실험에서 한 번에 한 조건만 바꾸고 같은 시간대에 여러 번 질문해야 합니다. 현재 자료만으로 전체 답변의 판정 정확도, 로그인 개인화 효과, 시장점유율이나 실제 구매 전환을 판단할 수는 없습니다.",
+        "en": "I defined the collection and counting rules, developed the tool, and checked the catalog and a sample of original answers. This finding describes one pilot comparison, not a market estimate.\nA later experiment would need to vary one condition at a time and repeat questions in the same time window. The available evidence does not establish overall classification accuracy, signed-in personalization, market share, or purchase conversion."
+      },
+      "evidence": {
+        "ko": "비로그인 시운전 · 가상 답변",
+        "en": "Signed-out pilot · Sample answers"
+      }
+    }
+  ],
+  "ai-office": [
+    {
+      "id": "office-intake",
+      "title": {
+        "ko": "한 요청을 담당과 작업으로 나눕니다",
+        "en": "From one request to assigned work"
+      },
+      "text": {
+        "ko": "여러 AI에게 조사·기획·개발을 나눠 맡기면 사용자가 맥락을 반복해 설명하고 앞 단계의 결과를 다음 단계로 전달해야 했습니다. 결과를 받은 뒤에도 어떤 파일이 바뀌었고 누가 검토했는지 확인해야 했습니다.\n이 과정을 연결하기 위해 개인용 로컬 업무 도구를 만들었습니다. 사용자가 목표를 주면 NAVI가 범위와 담당 팀을 제안하고, 팀장이 전문가를 배정합니다. 각 역할은 작업 공간에서 맡은 단계를 수행합니다. 사무실 화면은 담당자와 검토 지점을 작업 기록에 연결해 결과가 어디에 있는지 보여 줍니다.",
+        "en": "When research, planning, and development are split among AI agents, a person still has to carry context between them and check what changed. I built a local, single-user application to connect that work.\nA user gives a goal; NAVI proposes the scope and team, a lead assigns specialists, and each role works in its own workspace. The office view connects people, tasks, and review points to the work record."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "접수",
+            "목표·범위 정리"
+          ],
+          [
+            "배정",
+            "팀장과 전문가"
+          ],
+          [
+            "실행",
+            "작업별 권한"
+          ],
+          [
+            "검토",
+            "증거 확인 후 승인"
+          ]
+        ],
+        "en": [
+          [
+            "Intake",
+            "Define the goal"
+          ],
+          [
+            "Assign",
+            "Lead and specialists"
+          ],
+          [
+            "Execute",
+            "Task permissions"
+          ],
+          [
+            "Review",
+            "Evidence and approval"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "office-runtime",
+      "title": {
+        "ko": "업무 상태와 실행을 분리합니다",
+        "en": "Separate the task from its execution"
+      },
+      "text": {
+        "ko": "업무가 어느 단계에 있는지와 실행기가 움직이고 있는지는 다른 정보이므로 Task와 Job을 분리했습니다. React 화면은 REST와 서버 전송 이벤트로 FastAPI에 연결되고, 실행기는 SQLite WAL에 기록된 Job을 가져옵니다.\n실행 중에는 임대 시간과 heartbeat를 확인합니다. 실행기가 끊기면 중단 상태를 기록하고 체크포인트와 실행 이력으로 재개할 수 있게 했습니다. 작업 계약은 허용 경로·명령·권한을 제한하며, 사용자 승인이 필요한 도구 요청은 대기합니다. 의존 작업은 시작 전에 선행 산출물을 확인합니다.",
+        "en": "I separated the Task’s progress from the execution of a Job. The React interface communicates with FastAPI through REST and server-sent events, while a worker takes Jobs from SQLite WAL.\nLease and heartbeat checks identify interruption. Checkpoints and execution records support resumption. A task contract limits permitted paths, commands, and permissions. Tool requests that require user approval wait, and dependent work checks for upstream artifacts before starting."
+      },
+      "flow": [
+        "Goal",
+        "NAVI",
+        "Lead",
+        "Specialist",
+        "Review",
+        "Approval"
+      ]
+    },
+    {
+      "id": "office-gates",
+      "title": {
+        "ko": "완료와 실행을 막는 조건",
+        "en": "Gates for execution and completion"
+      },
+      "text": {
+        "ko": "완료하려면 실제 결과 파일과 해시, 검증 기록, 독립 검토가 필요합니다. 구현·릴리스 작업은 검증 명령도 성공해야 합니다.\n공개 테스트는 통과한 리뷰 증거를 기록하고 작업을 승인 대기에 둔 뒤 FINAL.md 없이 승인 API를 호출합니다. HTTP 409를 확인하고 같은 작업을 다시 조회해 완료되지 않았는지 검사합니다. 별도 테스트는 선행 research.md가 없으면 의사결정 단계의 에이전트를 호출하지 않는지 확인합니다. 각각 완료 조건과 실행 순서를 확인하는 테스트입니다.",
+        "en": "Completion requires a real result file and its hash, verification records, and independent review. Implementation and release work also require successful verification commands.\nIn a published acceptance test, an approval request without FINAL.md returns HTTP 409. The test reads the same Task back and checks that it is not completed. A separate test checks that the dependent agent is not invoked without research.md. The tests cover completion and execution order respectively."
+      },
+      "table": {
+        "title": {
+          "ko": "실행과 완료의 경계",
+          "en": "Execution and completion gates"
+        },
+        "rows": [
+          [
+            {
+              "ko": "권한",
+              "en": "Permissions"
+            },
+            {
+              "ko": "TaskContract가 허용 범위를 제한하고 필요한 사용자 승인을 기다립니다.",
+              "en": "TaskContract limits permissions and waits for required user approval."
+            }
+          ],
+          [
+            {
+              "ko": "선행 산출물",
+              "en": "Upstream artifact"
+            },
+            {
+              "ko": "필수 결과물이 없으면 의존 작업의 에이전트를 실행하지 않습니다.",
+              "en": "Do not invoke the dependent agent when its required artifact is missing."
+            }
+          ],
+          [
+            {
+              "ko": "완료 증거",
+              "en": "Completion evidence"
+            },
+            {
+              "ko": "결과 파일, 검증 기록과 독립 검토를 확인합니다.",
+              "en": "Require an artifact, verification record, and independent review."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "office-evidence",
+      "title": {
+        "ko": "화면과 시험으로 확인합니다",
+        "en": "Screens and acceptance evidence"
+      },
+      "text": {
+        "ko": "사용자는 화면에서 담당자와 산출물을 따라가며 현재 멈춘 단계와 승인 근거를 확인할 수 있습니다. 공개 갤러리의 카페 예약 개선 사례는 분리된 SQLite 시험 데이터를 로컬 API에 연결해 Task·Job·Evidence를 표시합니다.\n접수와 작업 현황을 거쳐 QA 화면에서 검증 내용을 볼 수 있습니다. 화면의 실행 표시와 수치는 해당 가상 시나리오의 데이터입니다. 근거가 빠졌을 때의 동작은 아래 승인 시연과 공개 테스트에서 확인할 수 있습니다.",
+        "en": "The screens let a user follow the assigned work, find its result, and inspect the evidence for approval. The café reservation example connects a separate SQLite fixture to the local API to render Task, Job, and Evidence.\nThe intake, work, and QA views use data from that fictional scenario. The inspector below explains the gate, while the linked tests specify the actual assertions. Neither establishes a production outcome."
+      }
+    },
+    {
+      "id": "office-scope",
+      "title": {
+        "ko": "개인 구현과 검증 범위",
+        "en": "Individual work and test scope"
+      },
+      "text": {
+        "ko": "서비스 기획부터 실행 구조, 승인 흐름과 화면까지 설계·구현했습니다. README에 기록된 Python unittest 88/88, Vitest 11/11과 빌드 결과는 당시의 검증 기록입니다. 모델 응답은 모의했으며, 고정 커밋의 테스트가 확인하는 두 조건을 위에 명시했습니다.\n이 도구는 로컬 단일 사용을 전제로 합니다. 실제 프로젝트에서 모델 산출물의 품질이나 업무 완료율, 다중 사용자 운영 성능을 측정한 결과는 제시하지 않습니다.",
+        "en": "I designed and implemented the product, execution model, approval flow, and interface. The test and build results recorded in the README describe the project at that time. Model responses were mocked. The fixed-revision tests document the two specific failure paths above.\nThe application was designed for local single-user work. Available evidence does not measure real model-output quality, task completion rates, or multi-tenant performance."
+      },
+      "evidence": {
+        "ko": "로컬 실행 · 모의 승인 시험",
+        "en": "Local run · Mock approval tests"
+      }
+    }
+  ],
+  "dto": [
+    {
+      "id": "dto-decision",
+      "title": {
+        "ko": "대시보드에서 보고서로",
+        "en": "From dashboard to report"
+      },
+      "text": {
+        "ko": "처음에는 디저트 유행을 대시보드로 보여 주려 했습니다. PM으로서 1인 카페의 SNS 초보, 1~5인 매장의 SNS 중급, 프랜차이즈의 SNS 고급으로 고객을 나눠 보니 같은 트렌드도 적용 방식이 달랐습니다.\n유행만 보여 주면 사장님이 메뉴와 홍보 방법을 다시 정해야 합니다. 바로 읽고 검토할 수 있는 보고서를 만들기로 결정하고 LangChain과 LangGraph를 선택했습니다.",
+        "en": "We planned a dessert-trend dashboard. As PM, I grouped potential users into solo café owners new to social media, small teams with intermediate experience, and franchises with advanced experience.\nA trend alone left each operator to decide what to sell and how to promote it. We chose an automated report and selected LangChain and LangGraph for the workflow."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "분류",
+            "트렌드·메뉴"
+          ],
+          [
+            "전략",
+            "카페 유형"
+          ],
+          [
+            "생성",
+            "메뉴·홍보"
+          ],
+          [
+            "출력",
+            "보고서"
+          ]
+        ],
+        "en": [
+          [
+            "Classify",
+            "Trend and menu"
+          ],
+          [
+            "Strategy",
+            "Café segment"
+          ],
+          [
+            "Generate",
+            "Menu and marketing"
+          ],
+          [
+            "Report",
+            "Output"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dto-flow",
+      "title": {
+        "ko": "직접 구현한 네 단계",
+        "en": "Four nodes I implemented"
+      },
+      "text": {
+        "ko": "저는 트렌드에서 메뉴를 분류하고, 카페 유형에 맞는 전략을 고르고, 모델로 신메뉴와 마케팅 포인트를 생성해 보고서로 내보내는 네 노드를 직접 구현했습니다.\n백엔드 담당 팀원과는 trend, subtitle, analysis, recommendations, sources의 다섯 필드를 함께 정했습니다. ‘가을 무화과’ 보고서는 트렌드 설명과 메뉴, 출처가 담긴 출력 예시이며 정확도 평가 결과는 아닙니다.",
+        "en": "I implemented the four-node advisory graph: classify the trend, select a café-segment strategy, generate menu and marketing ideas, and produce the report. The backend teammate and I jointly specified its five-field JSON contract.\nThe report shows trend, analysis, recommendations, and sources. It illustrates the output, not its accuracy."
+      },
+      "table": {
+        "title": {
+          "ko": "경영 상담 LangGraph 4노드",
+          "en": "Four-node LangGraph advisory workflow"
+        },
+        "rows": [
+          [
+            {
+              "ko": "01 · 분류",
+              "en": "01 · Classify"
+            },
+            {
+              "ko": "입력된 트렌드에서 메뉴를 분류합니다.",
+              "en": "Classify the menu from the trend input."
+            }
+          ],
+          [
+            {
+              "ko": "02 · 전략",
+              "en": "02 · Strategy"
+            },
+            {
+              "ko": "고객군에 맞는 전략을 고릅니다.",
+              "en": "Select a strategy for the café segment."
+            }
+          ],
+          [
+            {
+              "ko": "03 · 생성",
+              "en": "03 · Generate"
+            },
+            {
+              "ko": "신메뉴와 마케팅 포인트를 생성합니다.",
+              "en": "Generate menu and marketing ideas."
+            }
+          ],
+          [
+            {
+              "ko": "04 · 보고서",
+              "en": "04 · Report"
+            },
+            {
+              "ko": "선정 이유와 출처를 보고서로 출력합니다.",
+              "en": "Output the report with rationale and sources."
+            }
+          ]
+        ]
+      },
+      "schema": "trend / subtitle / analysis / recommendations / sources"
+    },
+    {
+      "id": "dto-input",
+      "title": {
+        "ko": "트렌드 입력의 한계",
+        "en": "Limits of trend inputs"
+      },
+      "text": {
+        "ko": "YouTube 수집에서는 외국 채널 혼입, 넓은 검색 범위, 부족한 본문 단서를 다뤘습니다. 백엔드 담당과 한글 채널명, ‘디저트 먹방’ 키워드, 채널명과 작성자가 일치하는 고정 댓글을 차례로 기준에 넣었습니다.\n이 기준이 모든 관련 영상을 포괄하거나 수집 내용을 정확히 판정한다고 검증한 것은 아닙니다.",
+        "en": "For YouTube collection, the backend teammate and I introduced three successive heuristics: Korean channel names, a dessert eating-show keyword, and a pinned comment whose author matches the channel. These address different source limitations but do not establish comprehensive or accurate collection."
+      }
+    },
+    {
+      "id": "dto-example",
+      "title": {
+        "ko": "같은 트렌드, 다른 매장",
+        "en": "One trend, different cafés"
+      },
+      "text": {
+        "ko": "아래 비교는 같은 무화과 트렌드를 테이크아웃과 매장 이용이라는 두 조건에 적용한 가상 예시입니다. 기획에서 사용한 SNS 활용 수준별 세 고객군과는 다른 비교 축입니다.",
+        "en": "The comparison below applies the same fig trend to fictional takeout and dine-in formats. These are different from the three social-media experience segments used in planning."
+      }
+    },
+    {
+      "id": "dto-evidence",
+      "title": {
+        "ko": "개인과 팀의 기여",
+        "en": "Individual and team contributions"
+      },
+      "text": {
+        "ko": "저는 PM과 경영 상담 그래프를 맡았고, 팀은 트렌드 리포트·데이터 연동·화면·발표를 분담해 온라인 해커톤 최우수상을 받았습니다. 실제 매장의 채택률이나 추천 정확도를 측정한 자료는 확인하지 못했습니다.\n이후 상품 데이터 검수에서는 LangGraph를 선택자 복구에 사용했습니다. DTO는 보고서를 출력하고, 별도 검수 그래프는 반례 검증과 사람 승인을 거쳐 패치를 출력합니다.",
+        "en": "I owned product planning and the advisory graph. The team divided trend reporting, data integration, interface work, and presentation. The online hackathon award belongs to the team. Available material does not establish café adoption or recommendation accuracy.\nThe review project produces an approved selector patch. This graph produces a report."
+      },
+      "evidence": {
+        "ko": "해커톤 시연 · 보고서 예시",
+        "en": "Hackathon demo · Sample report"
+      }
+    }
+  ],
+  "facefit": [
+    {
+      "id": "facefit-problem",
+      "title": {
+        "ko": "점수에서 다시 연습할 답변으로",
+        "en": "From scores to practice"
+      },
+      "text": {
+        "ko": "면접이 끝난 뒤 점수만 보면 어떤 답변을 어떻게 고쳐야 할지 알기 어렵습니다. PL로서 초기 범위 결정(DEC-001·002)에 따라 결제·이용권과 네이티브 앱은 미루고, 지원 자료 준비부터 질문·녹화·분석·리포트까지 하나의 연습 흐름에 집중했습니다.\n질문별 답변 영상과 피드백을 연결해 사용자가 근거를 살펴보고 다음 연습을 정하도록 설계했습니다. 영상 시연에서는 1분 11초에 결과 화면이 보이고, 1분 15초에는 답변에서 다음 연습을 찾는 기능을 소개합니다.",
+        "en": "A score alone does not tell a candidate which answer to improve or how to practice again. As project lead, I deferred payments and a native app (DEC-001 and DEC-002) and focused the initial scope on preparation, questions, recording, analysis, and a report.\nI connected each answer video with its feedback so the candidate could inspect the evidence and choose a next step. In the team demo, a result screen appears at 1:11. The 1:15 scene introduces finding the next practice goal in an answer."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "준비",
+            "지원 자료 설정"
+          ],
+          [
+            "면접",
+            "질문별 답변 녹화"
+          ],
+          [
+            "분석",
+            "완료 상태 조회"
+          ],
+          [
+            "회고",
+            "근거와 연습 과제"
+          ]
+        ],
+        "en": [
+          [
+            "Prepare",
+            "Set up materials"
+          ],
+          [
+            "Interview",
+            "Record each answer"
+          ],
+          [
+            "Analyze",
+            "Check result status"
+          ],
+          [
+            "Review",
+            "Evidence and practice"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "facefit-recording",
+      "title": {
+        "ko": "답변마다 녹화를 분리합니다",
+        "en": "Keep recordings separate"
+      },
+      "text": {
+        "ko": "다음 질문의 녹화가 시작된 뒤 이전 녹화의 이벤트가 늦게 도착할 수 있습니다. 그대로 합치면 서로 다른 답변의 영상 조각이 섞입니다. 콜백에서 현재 녹화 객체(recorder)와 세션 번호(generation)를 모두 확인하고, 이전 세션의 조각과 빈 데이터는 제외했습니다.\n정상 종료된 녹화는 형식을 정하고 재생·전송할 파일로 만듭니다. 녹화 완료와 분석 완료는 서로 다른 시점이므로 화면 상태도 분리했습니다.",
+        "en": "An event from recording A can arrive after recording B has started. Appending it blindly would mix two answers. The callback checks both the current recorder and its generation, discarding stale or empty chunks.\nOn a normal stop, the browser determines the media type and prepares a file for playback and upload. Recording completion and analysis completion happen at different times, so the interface presents them as separate states."
+      }
+    },
+    {
+      "id": "facefit-recovery",
+      "title": {
+        "ko": "전송 실패와 분석 대기를 나눕니다",
+        "en": "Separate upload from analysis"
+      },
+      "text": {
+        "ko": "전송이 실패하면 질문과 세션에 묶인 파일과 최초 요청의 중복 방지 키(idempotency key)를 IndexedDB 보관함에 남깁니다. 같은 답변을 다시 녹화하지 않고 재전송할 수 있도록 한 선택이며, 성공 뒤에는 해당 항목을 정리합니다. 브라우저 저장 실패나 용량 제한까지 없어지는 것은 아닙니다.\n분석 조회에서는 정상 대기와 일시 오류를 구분합니다. 429·502·503 오류가 연속되면 지수 백오프로 간격을 늘려 최대 세 번 재시도하고 서버가 대기 시간을 지정하면 그 값을 우선합니다. 정상 대기 응답을 받으면 연속 오류 횟수는 초기화합니다. 401 응답을 받은 재시도 허용 요청은 인증을 갱신한 후 한 번 다시 실행하도록 분기했습니다. 재전송과 조회는 서로 다른 실패이므로 같은 재시도 정책으로 묶지 않았습니다.",
+        "en": "If upload fails, an IndexedDB outbox retains the recording and its original idempotency key by question and session. This supports resending the same answer without recording it again. The entry is removed after success, although browser storage can still fail or run out of space.\nPolling treats a normal pending response differently from a temporary error. Consecutive 429, 502, or 503 errors receive up to three retries with exponential backoff, while a server-provided wait takes priority. A pending response resets the error count. Eligible requests can retry once after a 401 and an authentication refresh."
+      },
+      "table": {
+        "title": {
+          "ko": "상황별 처리",
+          "en": "How each state is handled"
+        },
+        "rows": [
+          [
+            {
+              "ko": "늦은 녹화 조각",
+              "en": "Late chunk"
+            },
+            {
+              "ko": "현재 녹화 객체와 세션이 다르면 제외합니다.",
+              "en": "Discard it if recorder or generation differs."
+            }
+          ],
+          [
+            {
+              "ko": "전송 실패",
+              "en": "Upload failure"
+            },
+            {
+              "ko": "파일과 최초 요청 키를 보관해 재전송합니다.",
+              "en": "Keep the file and original key for retry."
+            }
+          ],
+          [
+            {
+              "ko": "분석 대기",
+              "en": "Analysis pending"
+            },
+            {
+              "ko": "정상 대기와 일시 오류를 구분해 조회합니다.",
+              "en": "Poll pending results separately from temporary errors."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "facefit-feedback",
+      "title": {
+        "ko": "근거에서 다음 연습으로",
+        "en": "From evidence to the next attempt"
+      },
+      "text": {
+        "ko": "리포트는 질문과 답변 영상, 관찰 근거와 개선 방향을 함께 보여 주도록 구성했습니다. 사용자는 어떤 말에 대한 피드백인지 확인한 뒤 다음에 고칠 부분을 고를 수 있습니다. 단순 점수보다 재연습할 행동을 찾는 데 초점을 둔 결정입니다.\n공개 랜딩의 구간 탐색은 별도의 시연 데이터로 이 연결을 설명합니다. 영상 장면의 시간 간격은 실제 분석에 걸린 시간을 측정한 값이 아닙니다.",
+        "en": "The report pairs each question with its recording and feedback. Candidates can replay the relevant moment and choose what to practice next.\nA separate landing-page interaction uses demonstration data to explain evidence exploration. The gap between scenes in the team video is not a measurement of analysis latency."
+      }
+    },
+    {
+      "id": "facefit-scope",
+      "title": {
+        "ko": "개인 기여와 검증 범위",
+        "en": "Contribution and evidence"
+      },
+      "text": {
+        "ko": "저는 PL과 프론트엔드로 제품 흐름, 브라우저 녹화와 복구 상태, 팀 분석 API 연동을 맡았습니다. 분석 모델과 서버는 팀의 역할입니다. 팀은 핵심프로젝트 최우수상을 받았습니다.\n폴링 Replay는 공개 함수에 모의 응답과 타이머를 넣은 시험입니다. 별도 프론트엔드 재검증 기록은 2026년 8월 31일 기준 89개 테스트 통과와 타입·빌드·lint 확인을 담습니다. 실제 장치와 분석 공급자를 잇는 전체 경로, 재연습률과 합격률은 이 근거만으로 확인할 수 없습니다.",
+        "en": "I led the product flow and frontend work for browser recording, recovery states, and integration with the team’s analysis API. The team owned the analysis model and backend, and received the core-project top award.\nThe polling replay runs the published function with mock responses and timers. A separate frontend verification record from August 31, 2026 reports 89 passing tests plus type, build, and lint checks. It does not establish full end-to-end behavior with real devices and providers, or measure practice and hiring outcomes."
+      },
+      "evidence": {
+        "ko": "팀 시연 · 모의 응답 재생",
+        "en": "Team demo · Mock response replay"
+      }
+    }
+  ],
+  "airnote": [
+    {
+      "id": "airnote-problem",
+      "title": {
+        "ko": "손동작을 발표 명령으로",
+        "en": "Gestures as presentation controls"
+      },
+      "text": {
+        "ko": "발표 중 손 모양이 잠깐 바뀌었다고 페이지가 넘어가면 발표자는 흐름을 멈추고 다시 찾아야 합니다. 반대로 손이 잠깐 가려졌을 때마다 판서가 끊기면 같은 선을 다시 그려야 합니다.\nPM으로서 마우스를 찾지 않고 발표를 이어 가는 흐름을 정하고 MediaPipe 기반 제스처 엔진을 구현했습니다. 팀 영상은 손 위치 보정 뒤 포인터와 밑줄, 페이지 이동, 발표 기록 확인을 보여 줍니다.",
+        "en": "A brief change in hand shape should not turn a slide accidentally. Equally, losing sight of a hand for a moment should not force a presenter to redraw every interrupted stroke. Both errors interrupt the presentation.\nAs PM, I defined a flow that keeps the presenter away from the mouse and implemented a MediaPipe-based gesture engine. The team video shows calibration followed by pointing, underlining, slide navigation, and a session record."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "입력",
+            "웹캠 손 좌표"
+          ],
+          [
+            "보정",
+            "화면 좌표 변환"
+          ],
+          [
+            "판정",
+            "유지·상태 확인"
+          ],
+          [
+            "실행",
+            "포인터·판서"
+          ]
+        ],
+        "en": [
+          [
+            "Input",
+            "Webcam hand points"
+          ],
+          [
+            "Calibrate",
+            "Map coordinates"
+          ],
+          [
+            "Decide",
+            "Check gesture state"
+          ],
+          [
+            "Act",
+            "Point or draw"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "airnote-gesture",
+      "title": {
+        "ko": "움직임과 의도를 구분합니다",
+        "en": "Turn movement into intent"
+      },
+      "text": {
+        "ko": "엔진은 손의 랜드마크를 받아 좌우 반전, 크기와 위치를 보정하고 PDF와 Canvas 좌표를 맞춥니다. 보정된 위치는 포인터·펜·지우개와 슬라이드 이동에 사용합니다. 발표자는 화면에서 인식 상태와 선택된 도구를 확인할 수 있습니다.\n순간적인 손 모양만으로 명령하지 않도록 유지 시간과 재발동 대기 시간을 둡니다. 의도 확인을 기다리는 시간과 오작동을 줄여야 하는 요구 사이에서 기준을 정한 것입니다.",
+        "en": "The engine receives hand landmarks, adjusts for mirroring, scale, and offset, and maps them to the PDF and Canvas. It uses the corrected position for the pointer, pen, eraser, and slide navigation. The interface shows tracking and selected-tool state.\nA gesture must be held before it triggers, and a cooldown limits repeated triggers. These thresholds balance the wait needed to confirm intent against the cost of accidental commands."
+      }
+    },
+    {
+      "id": "airnote-stroke",
+      "title": {
+        "ko": "끊긴 획을 이을지 판단합니다",
+        "en": "Decide whether to reconnect"
+      },
+      "text": {
+        "ko": "판서 중 추적이 사라지면 마지막으로 보인 점과 시각을 보관합니다. 손이 돌아왔을 때 시간이 짧아도 위치가 멀면 그대로 이은 선이 화면을 가로지를 수 있습니다. 그래서 경과 시간과 정규화 좌표의 거리를 모두 확인해 기존 획을 잇거나 새 획을 시작합니다.\nReplay는 손바닥 크기를 0.12로 고정한 로컬 시험입니다. 이 조건에서 시간 경계는 280ms, 거리 한계는 0.14입니다. 거리 한계는 손 크기에 따라 달라지는 값으로, 모든 상황의 고정 상수가 아닙니다. 예를 들어 공개 엔진 시험에서는 마지막 점을 찍은 지 120ms 후 가까운 점으로 돌아오면 획을 이었습니다. 다른 시험에서 680ms가 지나 멀리 돌아온 점은 새 획으로 처리했습니다. 추적 상실 시각이 아니라 마지막 점을 기록한 시각부터 경과 시간을 셉니다.",
+        "en": "When tracking is lost during a stroke, the engine retains the last visible point and time. Even a quick return can draw an unwanted line across the slide if the hand has moved far away. The engine checks both elapsed time and distance in normalized coordinates before continuing or starting a new stroke.\nThe replay uses a local test with palm size fixed at 0.12. Under that condition, the time limit is 280 ms and the distance limit is 0.14. The distance limit changes with context and is not a universal constant. Elapsed time starts at the last recorded point."
+      },
+      "table": {
+        "title": {
+          "ko": "고정 입력의 복구 분기",
+          "en": "Recovery under fixed inputs"
+        },
+        "rows": [
+          [
+            {
+              "ko": "280ms · 거리 0.13",
+              "en": "280 ms · distance 0.13"
+            },
+            {
+              "ko": "기존 획을 잇습니다.",
+              "en": "Continue the stroke."
+            }
+          ],
+          [
+            {
+              "ko": "281ms · 거리 0.13",
+              "en": "281 ms · distance 0.13"
+            },
+            {
+              "ko": "시간을 넘어 새 획을 시작합니다.",
+              "en": "Restart because the time limit is exceeded."
+            }
+          ],
+          [
+            {
+              "ko": "280ms · 거리 0.15",
+              "en": "280 ms · distance 0.15"
+            },
+            {
+              "ko": "거리를 넘어 새 획을 시작합니다.",
+              "en": "Restart because the distance limit is exceeded."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "airnote-integration",
+      "title": {
+        "ko": "기록이 남는 순서를 맞춥니다",
+        "en": "Coordinate the session record"
+      },
+      "text": {
+        "ko": "발표 종료 요청이 이미지와 주석 저장보다 먼저 처리되면 리포트에 발표 기록이 빠질 수 있습니다. PM으로서 팀과 세션 종료, 주석 저장, 리포트 생성의 순서를 통합 기준으로 정리했습니다. 실패한 주석을 보관해 다음 세션 시작 때 다시 보내는 경로도 팀 구조에 포함됩니다.\n손 제스처는 화면에 입력하는 경로이고, 발표 음성으로 위치를 찾는 경로는 별도입니다. 팀원이 음성 매칭 기능을 구현했습니다.",
+        "en": "If a session ends before its images and annotations are saved, the report can miss presentation records. As PM, I worked with the team to define the order of session end, annotation storage, and report creation. The team architecture also includes a queue for retrying failed annotations at the next session start.\nGesture input and locating presentation content from speech are separate paths. A teammate implemented speech matching."
+      }
+    },
+    {
+      "id": "airnote-scope",
+      "title": {
+        "ko": "영상과 엔진 시험의 범위",
+        "en": "What the evidence covers"
+      },
+      "text": {
+        "ko": "저는 발표 흐름과 시연 순서, 통합 기준을 정하고 손 보정·도구 전환·슬라이드 이동·획 복구를 구현했습니다. 음성 매칭과 STT, 화면, 서버와 저장은 팀의 기여입니다. 팀은 실전프로젝트 최우수상을 받았습니다.\n영상은 실제 시연 장면이고, 엔진 시험과 Replay는 정해진 입력에서 분기가 어떻게 달라지는지 보여 줍니다. 이 결과만으로 카메라별 인식률, 실제 발표장의 오작동 감소폭이나 지연을 말할 수는 없습니다.",
+        "en": "I defined the presentation and demo flow and integration criteria, then implemented calibration, gesture tool switching, slide movement, and stroke recovery. Teammates contributed the speech path, interface, server, and storage. The team received the top award for its practical project.\nThe video shows a product demonstration. The engine tests and replay show decisions for specified inputs. They do not measure recognition rates across cameras, false-trigger reduction in live presentations, or device latency."
+      },
+      "evidence": {
+        "ko": "팀 시연 · 엔진 경계 시험",
+        "en": "Team demo · Engine boundary tests"
+      }
+    }
+  ],
+  "batmeori": [
+    {
+      "id": "batmeori-problem",
+      "title": {
+        "ko": "빠진 작업을 전달 전에 찾습니다",
+        "en": "Catch a missing task before delivery"
+      },
+      "text": {
+        "ko": "농장주의 한 문장에는 작업 순서와 수량, 장소와 주의사항이 함께 들어갑니다. 합성 사투리 음성 시험에서 “양파를 캐서”가 “양파를 해서”로 인식되자 작업 목록에서 수확이 빠졌습니다. 수량이 맞아도 작업 하나가 빠지면 근로자는 다른 지시를 받게 됩니다.\n저는 PL로서 음성을 작업 단위로 정리하고, 농장주가 원음과 초안을 대조해 수정한 뒤 전달하는 흐름의 AI 처리 기준을 설계했습니다.",
+        "en": "One spoken farm instruction can contain a sequence of tasks, a quantity, a location, and safety notes. In a synthetic dialect test, “harvest” was misheard as “do,” and the harvest step disappeared from the task list. A correct quantity alone would not make the instruction correct.\nAs project lead, I designed the AI processing rules to turn speech into reviewable tasks. The farmer compares the draft with the original recording and can correct it before it is sent."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "입력",
+            "농장주 음성"
+          ],
+          [
+            "정리",
+            "작업·수량·장소"
+          ],
+          [
+            "확인",
+            "원음과 초안 대조"
+          ],
+          [
+            "전달",
+            "확인한 지시 번역"
+          ]
+        ],
+        "en": [
+          [
+            "Input",
+            "Farmer’s speech"
+          ],
+          [
+            "Structure",
+            "Tasks and quantities"
+          ],
+          [
+            "Review",
+            "Audio and draft"
+          ],
+          [
+            "Deliver",
+            "Translate confirmed work"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "batmeori-gate",
+      "title": {
+        "ko": "초안과 게시를 구분합니다",
+        "en": "Separate draft from publication"
+      },
+      "text": {
+        "ko": "음성 인식 결과를 바탕으로 모델이 작업 코드와 순서, 수량·위치·모호한 정보를 구조화합니다. 농장주는 원음을 들으며 빠진 내용을 채우거나 수정할 수 있습니다. 위치가 “저짝 밭”처럼 특정되지 않아도 위험이 낮으면 미확정 상태를 남기고 현장에서 설명할 수 있습니다.\n반면 안전상 모호함이 해결되지 않거나 실제 위치가 충돌하는 경우, 실행할 작업이 없는 경우는 게시를 막습니다. 확인 전 초안과 실제 전달된 지시를 구분해 자동화의 경계를 명확히 했습니다.",
+        "en": "Speech is transcribed and structured into task codes, sequence, quantity, location, and uncertainty. The farmer can replay the recording and correct or complete the draft. A low-risk location such as “that field” can remain unresolved for explanation on site.\nUnresolved safety ambiguity, a conflicting location, or an instruction with no executable step blocks publication. Keeping the draft separate from a delivered instruction makes the boundary of automation explicit."
+      },
+      "table": {
+        "title": {
+          "ko": "전달 전 판단",
+          "en": "Decisions before delivery"
+        },
+        "rows": [
+          [
+            {
+              "ko": "저위험 위치 미확정",
+              "en": "Low-risk location unclear"
+            },
+            {
+              "ko": "미확정으로 남기고 현장 설명을 허용합니다.",
+              "en": "Keep it unresolved for explanation on site."
+            }
+          ],
+          [
+            {
+              "ko": "안전 모호·위치 충돌",
+              "en": "Safety or location conflict"
+            },
+            {
+              "ko": "해결 전에는 게시하지 않습니다.",
+              "en": "Block publication until resolved."
+            }
+          ],
+          [
+            {
+              "ko": "농장주가 수정·확인",
+              "en": "Farmer confirms"
+            },
+            {
+              "ko": "확정된 지시를 번역해 전달합니다.",
+              "en": "Translate and deliver the confirmed instruction."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "batmeori-version",
+      "title": {
+        "ko": "바뀐 지시는 다시 확인합니다",
+        "en": "A revised instruction needs a new acknowledgment"
+      },
+      "text": {
+        "ko": "예시에서 농장주는 20망 초안을 15망으로 고쳐 게시하고, 이후 10망으로 바꿉니다. 10망을 미리 보는 동안에는 기존 15망 지시가 유지됩니다. 농장주가 새 지시를 승인하면 두 언어 안내가 같은 버전으로 갱신됩니다.\n농장주의 게시 승인과 근로자의 확인은 서로 다른 행동입니다. 근로자가 15망 지시를 확인한 기록은 이전 버전에 남고, 게시된 10망 지시는 다시 확인해야 합니다. 기존 확인을 새 내용에 자동으로 옮기지 않습니다.",
+        "en": "In the example, the farmer changes a draft from 20 bags to 15 and publishes it, then prepares a change to 10. The 15-bag instruction remains active during preview. Once the farmer approves the revision, both language packages are updated as the same version.\nThe farmer’s approval and the worker’s acknowledgment are different actions. The acknowledgment of 15 bags remains attached to that version. The worker must acknowledge the published 10-bag instruction separately."
+      }
+    },
+    {
+      "id": "batmeori-delivery",
+      "title": {
+        "ko": "저장한 주의사항이 끝까지 전달되도록",
+        "en": "Carry safety notes through delivery"
+      },
+      "text": {
+        "ko": "형식이 맞는 JSON이라도 작업자 화면과 음성에서 정보가 빠질 수 있습니다. “던지지 말 것”이 메모에 저장됐지만 첫 화면과 전체 음성에서 빠진 사례를 재현했습니다.\n팀과 함께 시작 화면과 단계에 메모를 표시하고, 음성 생성과 서버 검증, 기기 대체 음성이 같은 전체 안내문을 사용하도록 맞췄습니다. 이 확인은 저장된 구조화 결과를 이용한 로컬 전달 검사이며, 현장 근로자의 이해도 검증과는 별개입니다.",
+        "en": "Valid JSON does not guarantee that every detail reaches the worker’s screen and audio. In one reproduced case, “do not throw” was stored in notes but omitted from the first screen and full spoken instruction.\nThe team adjusted the display and aligned the full text used by speech generation, server validation, and device fallback speech. That delivery check used stored structured results locally. It is separate from testing workers’ understanding in the field."
+      }
+    },
+    {
+      "id": "batmeori-evidence",
+      "title": {
+        "ko": "통합과 음성 인식을 따로 시험했습니다",
+        "en": "Test integration and speech separately"
+      },
+      "text": {
+        "ko": "저는 작업 분류, AI 실행과 전달 기준, 안전 판단 및 평가를 맡았습니다. 화면과 다국어 UI는 프론트 팀원, 권한·DB·버전 저장과 전달 API는 백엔드 팀원이 담당했습니다. 수상과 통합 시험은 팀의 성과입니다.\n팀 통합 시험은 합성 음성을 입력하고 실제 AI 서비스와 DB를 연결해 9단계 중 9단계를 통과했습니다. 별도 사투리 시험은 합성 음성 7건을 두 번씩 실행해 14회 중 12회 통과했고, 두 실패 모두 수확이 빠졌습니다. 실제 화자와 현장 소음, 원어민의 이해·발음은 별도 검증이 필요합니다. 이 두 시험의 분모와 목적을 합치지 않았습니다.",
+        "en": "I owned task classification, AI execution and delivery rules, safety criteria, and evaluation. Teammates owned the multilingual interface and the backend permissions, database, version storage, and delivery API. The award and integration run belong to the team.\nThe nine-step integration test passed all nine steps using synthetic audio with live AI and database services. A separate dialect test passed 12 of 14 trials, using seven synthetic samples twice. Both failures omitted harvesting. Real speakers, field noise, and native-speaker comprehension and pronunciation require separate validation. These tests have different purposes and denominators."
+      },
+      "evidence": {
+        "ko": "합성 음성 · 통합 시험",
+        "en": "Synthetic speech · Integration tests"
+      }
+    }
+  ],
+  "goat": [
+    {
+      "id": "goat-problem",
+      "title": {
+        "ko": "장소 이름보다 장면에서 시작합니다",
+        "en": "Start with a scene, not a place name"
+      },
+      "text": {
+        "ko": "가고 싶은 분위기는 떠오르지만 장소 이름을 모르면 검색어부터 정하기 어렵습니다. 사진을 찾은 뒤에도 주소와 이용 조건을 따로 확인해야 합니다. PM으로서 지역을 강원으로 좁히고 장면이나 분위기를 고르면 갈 곳 세 곳을 비교하는 여정을 기획했습니다.\n후보 카드에서 사진과 방문 전 정보를 확인하고, 선택한 장소는 지도와 기기 저장으로 이어지도록 했습니다. 팀은 후속 개발을 거쳐 여행 앱을 원스토어에 출시했습니다.",
+        "en": "A traveler may know the atmosphere they want before knowing a place name. Even after finding a photograph, they still need to locate the address and visiting information. As PM, I focused the service on Gangwon and designed a journey that compares three destinations from a chosen scene or mood.\nThe cards connect photographs with information to check before visiting. A selected place leads to a map and on-device saving. The team continued development and released the travel app on ONE store."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "선택",
+            "장면·분위기"
+          ],
+          [
+            "추천",
+            "세 장소 비교"
+          ],
+          [
+            "확인",
+            "사진·방문 정보"
+          ],
+          [
+            "계획",
+            "지도·기기 저장"
+          ]
+        ],
+        "en": [
+          [
+            "Choose",
+            "Scene or mood"
+          ],
+          [
+            "Compare",
+            "Three places"
+          ],
+          [
+            "Inspect",
+            "Photo and details"
+          ],
+          [
+            "Plan",
+            "Map and saved places"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "goat-catalog",
+      "title": {
+        "ko": "장면과 실제 장소를 연결합니다",
+        "en": "Connect a scene to a place"
+      },
+      "text": {
+        "ko": "초기 기획에서 여행지 후보 58곳을 모아 1차 추천 풀 43곳을 정리했고, 후속 저장소에는 61곳의 장소 카탈로그가 담겼습니다. 저는 장면 태그와 사진 포인트를 장소에 연결하는 구조를 설계했습니다. 이 수치는 데이터 규모를 나타내며 추천 품질의 지표는 아닙니다.\n사용자는 장소 이름을 직접 입력하지 않고 앱 안의 분위기나 참조 카드를 고릅니다. 개인 사진을 업로드해 분석하는 기능은 후속 기획이므로 이 선택 흐름과 구분했습니다.",
+        "en": "The initial proposal gathered 58 candidate destinations and organized a first recommendation pool of 43. The later repository contains a catalog of 61 places. I designed the structure connecting scene tags and photo points to places. These counts describe data scope, not recommendation quality.\nA user chooses an in-app mood or reference card without entering a place name. Uploading and analyzing a personal photo was a later idea and is distinct from this selection flow."
+      }
+    },
+    {
+      "id": "goat-contract",
+      "title": {
+        "ko": "추천의 출발점은 하나입니다",
+        "en": "One starting point per request"
+      },
+      "text": {
+        "ko": "저는 초기 Express 서버와 OpenAPI 계약을 만들었습니다. 앱과 서버가 주고받을 요청·응답을 정의하고, 생성된 스키마를 통해 같은 기준을 사용하도록 했습니다. 추천 요청은 분위기 ID 또는 참조 카드 ID 중 유효한 값 하나를 받습니다. 둘 다 없으면 맥락이 없고 둘 다 있으면 어느 선택을 기준으로 할지 모호하기 때문입니다.\n공개 검사 스크립트는 스키마에 유효한 입력과 잘못된 조합을 넣어 결과를 확인합니다. 이는 실제 HTTP 요청이나 추천 결과의 품질을 검증한 시험과는 다릅니다.",
+        "en": "I built the initial Express server and defined its OpenAPI request and response contract. Generated schemas gave the app and server a shared data shape. A recommendation request takes exactly one valid mood ID or reference-card ID. Neither provides no context, while both leave the starting choice ambiguous.\nThe published script checks accepted and rejected inputs against a schema. It is not an HTTP test of the public route or an evaluation of recommendation quality."
+      },
+      "table": {
+        "title": {
+          "ko": "요청 스키마의 판단",
+          "en": "Request schema decisions"
+        },
+        "rows": [
+          [
+            {
+              "ko": "유효한 분위기만",
+              "en": "Valid mood only"
+            },
+            {
+              "ko": "허용합니다.",
+              "en": "Accept."
+            }
+          ],
+          [
+            {
+              "ko": "유효한 참조 카드만",
+              "en": "Valid reference only"
+            },
+            {
+              "ko": "허용합니다.",
+              "en": "Accept."
+            }
+          ],
+          [
+            {
+              "ko": "둘 다 또는 둘 다 없음",
+              "en": "Both or neither"
+            },
+            {
+              "ko": "거부합니다.",
+              "en": "Reject."
+            }
+          ],
+          [
+            {
+              "ko": "등록되지 않은 분위기",
+              "en": "Unknown mood"
+            },
+            {
+              "ko": "거부합니다.",
+              "en": "Reject."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "goat-provenance",
+      "title": {
+        "ko": "사진과 방문 정보의 근거를 지킵니다",
+        "en": "Keep photos tied to the right place"
+      },
+      "text": {
+        "ko": "사진이 매력적이어도 다른 장소를 가리키면 사용자의 선택을 잘못 이끌 수 있습니다. 후속 개발에서는 같은 장소인지 확인하기 어려운 사진을 제거하고, 적절한 사진 근거가 없을 때는 대체 화면을 쓰는 방향으로 개선했습니다.\n팀은 관광정보와 지도, 저장을 연결했습니다. 외부 관광정보 조회가 실패할 때 제한 기간의 이전 응답과 상태를 표시하는 경로도 팀 기록에 남아 있습니다. 방문 집중 정보는 참고 자료이며 실시간 혼잡이나 주차 현황을 뜻하지 않습니다.",
+        "en": "An attractive photograph can mislead a traveler if it depicts a different place. In later development, the team removed mismatched photographs and added a fallback for cases without adequate photo evidence.\nThe team connected tourism information, maps, and saved places. Its records also describe showing a time-limited previous response and its status when an external tourism lookup fails. Visit-concentration information is context, not a live measure of crowds or parking."
+      }
+    },
+    {
+      "id": "goat-scope",
+      "title": {
+        "ko": "초기 기반과 팀 출시를 구분합니다",
+        "en": "Initial foundation and team release"
+      },
+      "text": {
+        "ko": "저는 PM으로 비교 여정과 장소 카탈로그 구조를 기획하고 초기 서버, OpenAPI 명세와 요청 스키마 검증을 담당했습니다. 후속 앱의 추천·지도·저장·관광정보 연동과 원스토어 출시는 팀의 결과입니다.\n저장소의 61곳과 고정 버전의 명세·스키마 검사, 스토어 출시 이력은 각각 다른 근거입니다. 화면의 체크박스는 입력 조합을 설명하는 시연입니다. 현재 설치 후 동작이나 추천이 결정 시간을 얼마나 줄였는지는 확인하지 못했습니다.",
+        "en": "I planned the comparison journey and catalog structure as PM, and worked on the initial server, OpenAPI specification, and request-schema checks. The later recommendation, map, saving, and tourism integrations and the ONE store release are team outcomes.\nThe 61-place catalog, fixed-version contract checks, and store release record support different claims. The checkbox inspector illustrates input combinations. Current installed behavior and any reduction in decision time have not been established."
+      },
+      "evidence": {
+        "ko": "요청 형식 시험 · 팀 출시",
+        "en": "Schema checks · Team release"
+      }
+    }
+  ],
+  "creator-insights": [
+    {
+      "id": "creator-problem",
+      "title": {
+        "ko": "제품과 콘텐츠 반응을 나눕니다",
+        "en": "Separate product and content reactions"
+      },
+      "text": {
+        "ko": "같은 댓글의 좋은 반응이라도 제품을 써 본 경험인지, 크리에이터의 설명이 이해하기 쉬웠다는 뜻인지에 따라 다음에 살펴볼 문제가 달라집니다. 둘을 하나의 점수로 묶으면 개선할 대상과 협업을 검토할 근거를 구별하기 어렵습니다.\n기업 의뢰 팀 프로젝트에서 저는 리뷰 감성 분석과 제품·크리에이터 평가를 기획했습니다. 한 문장을 읽더라도 무엇에 관한 평가인지 먼저 구분하고, 각 지표가 답할 질문과 해석을 멈출 조건을 정했습니다. 같은 수치를 모든 상황의 우열로 읽지 않고, 반응의 대상과 이를 근거로 할 수 있는 판단을 함께 보도록 하는 것이 설계 목표였습니다.",
+        "en": "A positive comment can describe the product itself or the clarity of a creator’s explanation. Those reactions lead to different follow-up questions. Combining them into one score makes it harder to see what needs improvement or what deserves closer attention in a collaboration.\nIn a commissioned team project, I planned review sentiment analysis and the evaluation of products and creators. I first separated the subject of each reaction, then defined the question each measure could answer and where interpretation should stop."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "입력",
+            "리뷰·콘텐츠 반응"
+          ],
+          [
+            "분류",
+            "평가 대상 구분"
+          ],
+          [
+            "집계",
+            "대상별 유효 반응"
+          ],
+          [
+            "검토",
+            "의미와 한계 확인"
+          ]
+        ],
+        "en": [
+          [
+            "Input",
+            "Reviews and reactions"
+          ],
+          [
+            "Classify",
+            "Identify the subject"
+          ],
+          [
+            "Count",
+            "Use relevant responses"
+          ],
+          [
+            "Review",
+            "Interpret with limits"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "creator-context",
+      "title": {
+        "ko": "한 댓글도 두 관점으로 읽습니다",
+        "en": "Read one comment from two perspectives"
+      },
+      "text": {
+        "ko": "예를 들어 사용감이 좋다는 말은 제품에 관한 반응이고, 바르는 순서를 이해했다는 말은 콘텐츠 설명에 관한 반응입니다. 한 댓글에 두 내용이 함께 있으면 두 관점에 각각 반영할 수 있습니다. 어느 한쪽을 평가하지 않았다면 그 대상의 평가가 없는 것으로 남깁니다.\n공개 시연의 댓글은 이 구분을 설명하려고 만든 가상 사례입니다. 실제 고객 리뷰나 모델이 자동으로 분류한 결과가 아닙니다.",
+        "en": "For example, a comment about how a product feels concerns the product. A comment about understanding an application sequence concerns the explanation. One comment can contribute to both perspectives, but an unmentioned subject remains unevaluated.\nThe public examples are fictional comments created to explain this distinction. They are neither customer reviews nor output automatically classified by the model."
+      }
+    },
+    {
+      "id": "creator-measures",
+      "title": {
+        "ko": "지표마다 분모를 확인합니다",
+        "en": "Check the denominator for each measure"
+      },
+      "text": {
+        "ko": "제품 사용감과 콘텐츠 설명에 답한 댓글의 수는 같지 않을 수 있습니다. 그래서 각 대상에 대해 평가가 있는 반응을 따로 세고, 평가가 없는 댓글을 부정이나 중립으로 임의 분류하지 않았습니다. 같은 댓글을 두 분모에 넣더라도 서로 다른 질문에 대한 평가일 때만 가능합니다.\n공개 집계 실험은 미리 부여한 가상 라벨을 사용합니다. 선택한 댓글에 따라 분자와 분모가 어떻게 달라지는지 보여 주지만 실제 운영 산식이나 모델 성능을 재현하지는 않습니다.",
+        "en": "The number of comments that assess product experience may differ from the number that assess an explanation. I counted eligible reactions for each subject separately rather than turning a missing evaluation into a negative or neutral one. A comment contributes to both denominators only when it addresses both questions.\nThe public counting exercise uses preassigned fictional labels. It shows how a selection changes the numerator and denominator, but it does not recreate an operational metric or validate model performance."
+      },
+      "table": {
+        "title": {
+          "ko": "댓글에서 묻는 두 질문",
+          "en": "Two distinct questions"
+        },
+        "rows": [
+          [
+            {
+              "ko": "제품 반응",
+              "en": "Product reaction"
+            },
+            {
+              "ko": "제품 경험에 대한 평가만 해당 대상에 반영합니다.",
+              "en": "Count an evaluation of the product experience."
+            }
+          ],
+          [
+            {
+              "ko": "콘텐츠 반응",
+              "en": "Content reaction"
+            },
+            {
+              "ko": "설명이나 콘텐츠에 대한 평가를 따로 읽습니다.",
+              "en": "Read an evaluation of the explanation separately."
+            }
+          ],
+          [
+            {
+              "ko": "평가 없음",
+              "en": "No evaluation"
+            },
+            {
+              "ko": "언급되지 않은 대상의 분모에서 제외합니다.",
+              "en": "Exclude the unassessed subject from its denominator."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "creator-evaluation",
+      "title": {
+        "ko": "부정 리뷰 분류 결과를 읽습니다",
+        "en": "Read the negative-review evaluation"
+      },
+      "text": {
+        "ko": "팀 자료에는 KcELECTRA를 활용한 한 범주의 부정 리뷰 정밀도가 0.4375에서 0.8047로 높아졌다고 보고돼 있습니다. 정밀도는 부정으로 분류한 리뷰 중 실제 부정인 비율을 뜻합니다. 보고된 조건에서 부정이라고 표시한 결과의 신뢰도를 살피는 지표이지, 모든 부정 리뷰를 잘 찾아냈다는 뜻은 아닙니다.\n놓친 부정 리뷰까지 판단하려면 재현율, 혼동행렬, 분류 임계값과 라벨 기준을 함께 확인해야 합니다. 평가 로그와 비교 조건은 추가 확인이 필요합니다. 별도 XGBoost 모델의 AUROC는 평가 조건의 일치 여부가 확인되지 않아 수치 간 개선을 판단하지 않았습니다.",
+        "en": "Team material reported KcELECTRA negative-review precision for one category rising from 0.4375 to 0.8047. Precision is the proportion of predicted negative reviews that were actually negative. It describes the reliability of those flagged under the reported conditions, not how many negative reviews were found overall.\nRecall, the confusion matrix, classification threshold, and labeling rules are needed to assess what was missed. The underlying evaluation logs and comparison conditions still need verification. A separate XGBoost model’s AUROC values cannot be compared as improvement without matching evaluation conditions."
+      }
+    },
+    {
+      "id": "creator-scope",
+      "title": {
+        "ko": "설계 기여와 남은 검증",
+        "en": "Contribution and remaining evidence"
+      },
+      "text": {
+        "ko": "저는 서비스 기획, 데이터 분석, AI 모델과 지표 설계, 분석 정의서 작성을 맡았습니다. 프론트엔드·백엔드 구현과 서비스 배포는 팀의 작업입니다. 리뷰 약 12만 건은 프로젝트에서 다룬 자료 규모이며, 모든 지표가 같은 표본에서 검증됐다는 뜻은 아닙니다.\n모델 평가와 실제 협업 성과는 서로 다른 근거가 필요합니다. 이 자료는 크리에이터 협업의 성공, 구매 전환이나 매출 효과를 입증하지 않습니다. 가상 시연과 팀 보고값도 서로 섞지 않고 읽어야 합니다.",
+        "en": "I contributed service planning, data analysis, AI model and metric design, and the analysis specification. Frontend and backend implementation and service deployment were team work. Roughly 120,000 reviews describe the project’s data scope, not proof that every measure was evaluated on the same sample.\nModel evaluation and business outcomes require different evidence. The available material does not establish collaboration success, purchase conversion, or sales impact. The fictional exercise and reported model results should be read separately."
+      },
+      "evidence": {
+        "ko": "팀 평가 기록 · 가상 댓글",
+        "en": "Team evaluation · Sample comments"
+      }
+    }
+  ],
+  "history-match": [
+    {
+      "id": "history-problem",
+      "title": {
+        "ko": "질문에서 기록으로 이어집니다",
+        "en": "From questions to historical records"
+      },
+      "text": {
+        "ko": "5·18을 처음 접하는 사람도 기록을 찾아볼 수 있도록 성향 질문을 진입점으로 제안했습니다. 팀에서는 이 형식이 역사적 사건을 가볍게 만들 수 있다는 우려가 있었습니다.\n질문으로 관심을 연 뒤 인물을 연결하고, 그 인물의 실제 행동과 기록으로 이어지는 세 단계에 합의했습니다. 친숙한 진입은 설계 의도이며 학습 효과를 입증한 결과는 아닙니다.",
+        "en": "I proposed a questionnaire as an entry point to records of the May 18 uprising. The team worried that a personality format could trivialize the history.\nWe agreed on three stages: answer questions, connect to a person, and read documented actions. Easier entry was a design intention, not a measured learning outcome."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "질문",
+            "사용자 응답"
+          ],
+          [
+            "연결",
+            "공통 특성 탐색"
+          ],
+          [
+            "기록",
+            "인물의 행동 확인"
+          ]
+        ],
+        "en": [
+          [
+            "Question",
+            "User response"
+          ],
+          [
+            "Connect",
+            "Explore shared traits"
+          ],
+          [
+            "Read",
+            "Documented actions"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "history-evidence",
+      "title": {
+        "ko": "성격 대신 기록된 행동을 봅니다",
+        "en": "Use documented actions"
+      },
+      "text": {
+        "ko": "저는 PM으로 매칭 방식과 역사 자료 검토를 맡았습니다. 팀은 논문·인터뷰·공식 기록에 나타난 행동을 바탕으로 실존 인물 67명을 12개 특성에 연결하고, 두 사람이 근거를 교차 확인하는 기준을 세웠습니다.\n교차 검수는 해석의 주관성을 줄이려는 절차입니다. 인물의 성격을 확정하거나 검수 정확도를 입증한 것은 아닙니다.",
+        "en": "As PM, I designed the matching approach and reviewed historical sources. The team set a process to map documented actions of 67 people to 12 traits, with two reviewers cross-checking papers, interviews, and official records.\nCross-checking aimed to reduce subjectivity. It does not establish personality or prove review accuracy."
+      }
+    },
+    {
+      "id": "history-match-design",
+      "title": {
+        "ko": "같은 열두 축에서 비교합니다",
+        "en": "Compare the same twelve dimensions"
+      },
+      "text": {
+        "ko": "사용자의 응답과 인물의 특성을 같은 순서의 12개 축에 놓고 코사인 유사도를 비교하도록 설계했습니다. 결과 카드에는 연결 이유와 사료를 함께 보여 줘 점수에서 읽을거리로 이동하게 했습니다.\n협력을 주제로 한 시연은 가상 응답과 가상 기록으로 만든 설명입니다. 특정 인물의 실제 기록이나 매칭 결과가 아닙니다.",
+        "en": "The design compares answers and profiles across the same 12 dimensions using cosine similarity. Result cards were planned to show the connection alongside a source.\nThe cooperation example uses a fictional answer and record, not a real matching result."
+      },
+      "table": {
+        "title": {
+          "ko": "기획의 세 단계",
+          "en": "Three stages of the concept"
+        },
+        "rows": [
+          [
+            {
+              "ko": "질문",
+              "en": "Question"
+            },
+            {
+              "ko": "사용자가 상황에 대한 응답을 고릅니다.",
+              "en": "The visitor chooses a response."
+            }
+          ],
+          [
+            {
+              "ko": "연결",
+              "en": "Connection"
+            },
+            {
+              "ko": "같은 특성 축에서 가까운 인물을 찾습니다.",
+              "en": "Compare the same trait dimensions."
+            }
+          ],
+          [
+            {
+              "ko": "기록",
+              "en": "Record"
+            },
+            {
+              "ko": "연결 이유와 사료를 함께 읽습니다.",
+              "en": "Read the reason and source together."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "history-application",
+      "title": {
+        "ko": "활용 가능성은 구상으로 남겼습니다",
+        "en": "Proposed uses remain concepts"
+      },
+      "text": {
+        "ko": "교육기관이나 지자체의 프로그램·라이선스와 개인을 위한 굿즈·현장 경험을 함께 구상했습니다. 하루 해커톤에서 진행한 얼굴 합성은 개념 증명 수준입니다.\n이 구상은 계약, 제휴나 매출이 발생했다는 뜻이 아닙니다. 역사 인물의 이미지 사용도 권리와 맥락 확인이 필요합니다.",
+        "en": "The team considered institutional education programs or licenses and consumer merchandise or on-site experiences. Face synthesis during the one-day hackathon remained a proof of concept.\nThese ideas do not establish contracts, partnerships, or revenue. Historical images require rights and contextual review."
+      }
+    },
+    {
+      "id": "history-scope",
+      "title": {
+        "ko": "수상과 남은 검증",
+        "en": "Award and remaining validation"
+      },
+      "text": {
+        "ko": "팀은 캠프 해커톤 대상을 받았습니다. 제가 맡은 매칭 설계와 자료 검토는 방문자가 인물의 기록에 닿도록 하는 기획의 일부였습니다.\n사료 목록과 개별 배점, 두 검수자의 합의율은 현재 자료에서 확인되지 않습니다. 매칭의 타당성과 실제 학습 효과도 별도 검증이 필요합니다.",
+        "en": "The team won the camp hackathon grand prize. My matching design and research supported the route to historical records.\nThe full source list, individual scoring, and reviewer agreement rates remain unconfirmed. Matching validity and learning outcomes require evaluation."
+      },
+      "evidence": {
+        "ko": "기획안 · 가상 응답",
+        "en": "Design proposal · Sample answers"
+      }
+    }
+  ],
+  "souldog": [
+    {
+      "id": "souldog-problem",
+      "title": {
+        "ko": "실시간 생성보다 설명에 집중했습니다",
+        "en": "Prioritize an explainable match"
+      },
+      "text": {
+        "ko": "5일 해커톤에서 성격에 맞는 반려견 캐릭터를 제안하려 했습니다. Stable Diffusion으로 이미지를 실시간 생성하면 GPU 환경에 따라 시연이 지연되거나 견종의 특징이 달라질 수 있었습니다.\n팀은 실시간 생성 시연을 포기하고 이미지를 미리 준비하는 방향을 택했습니다. 저는 유형을 고른 이유를 설명할 수 있도록 Big Five 다섯 요인을 활용한 성격 분석과 매칭에 집중했습니다.",
+        "en": "In a five-day hackathon, the team sought to suggest dog characters based on personality. GPU limits and inconsistent breed features made live generation with Stable Diffusion risky.\nWe chose a pre-prepared image strategy and focused on explainable Big Five matching. I worked on the analysis."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "입력",
+            "성격 검사 응답"
+          ],
+          [
+            "정리",
+            "문항·점수 검토"
+          ],
+          [
+            "비교",
+            "다섯 요인 군집"
+          ],
+          [
+            "설명",
+            "가까운 유형과 차이"
+          ]
+        ],
+        "en": [
+          [
+            "Input",
+            "Personality responses"
+          ],
+          [
+            "Prepare",
+            "Review item scores"
+          ],
+          [
+            "Compare",
+            "Five-factor clusters"
+          ],
+          [
+            "Explain",
+            "Nearest profiles"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "souldog-data",
+      "title": {
+        "ko": "응답과 문항을 정리합니다",
+        "en": "Prepare the responses"
+      },
+      "text": {
+        "ko": "원본은 성격 검사 응답 약 101만 건입니다. 결측치와 불필요한 열, 0점 이상치를 정리하고 역채점과 표준화를 적용하는 분석을 진행했습니다.\n프로젝트 요약에는 전처리 결과 873,173건·50문항이 기록돼 있지만, 독립 원자료와 실제 군집 입력·실루엣 계산에 쓴 표본 수는 확인하지 못했습니다. 원본 규모를 최종 분석 건수로 쓰지 않습니다.",
+        "en": "The source contained about 1.01 million personality responses. The analysis addressed missing data, unnecessary columns, zero-score outliers, reverse scoring, and standardization.\nThe summary reports 873,173 rows and 50 items after preprocessing. Independent data and clustering and silhouette sample sizes remain unconfirmed."
+      }
+    },
+    {
+      "id": "souldog-reliability",
+      "title": {
+        "ko": "일관성과 분리도를 구분합니다",
+        "en": "Consistency is not separation"
+      },
+      "text": {
+        "ko": "다섯 요인의 문항 내적 일관성은 Cronbach’s Alpha 0.804~0.897로 보고됐습니다. 이 값은 문항 간 일관성을 보는 근거이며 군집이 잘 나뉘거나 매칭이 정확하다는 증거는 아닙니다.\n군집 수 비교에서는 k=2의 실루엣 0.0919가 가장 높았고, 채택한 k=8은 0.0489였습니다. 두 값 모두 0에 가까워 분리가 뚜렷하다고 보기 어렵습니다.",
+        "en": "Reported Cronbach’s alpha values for five factors ranged from 0.804 to 0.897. Alpha measures item consistency, not cluster separation or matching accuracy.\nThe highest compared silhouette was 0.0919 at k=2. The chosen k=8 scored 0.0489. Both are close to zero, so separation was weak."
+      },
+      "table": {
+        "title": {
+          "ko": "서로 다른 두 검토",
+          "en": "Two different checks"
+        },
+        "rows": [
+          [
+            {
+              "ko": "문항 일관성",
+              "en": "Item consistency"
+            },
+            {
+              "ko": "같은 요인의 문항이 얼마나 일관적인지 살핍니다.",
+              "en": "Assess consistency among items in a factor."
+            }
+          ],
+          [
+            {
+              "ko": "군집 분리도",
+              "en": "Cluster separation"
+            },
+            {
+              "ko": "군집이 서로 얼마나 구별되는지 살핍니다.",
+              "en": "Assess how distinct the clusters are."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "souldog-choice",
+      "title": {
+        "ko": "여덟 유형을 고른 이유",
+        "en": "Why choose eight profiles"
+      },
+      "text": {
+        "ko": "팀은 높은 점수만 따르지 않고 사용자에게 유형을 더 구체적으로 설명할 수 있는지도 함께 고려해 8개를 택했습니다. 낮은 분리도를 감수한 선택입니다.\n사용자와 군집 중심의 다섯 요인 점수 사이 유클리드 거리를 비교하고, 가까운 유형과 요인별 차이를 보여 주도록 구성했습니다. 유형 이름만으로 사람의 성격을 단정하지 않기 위한 설명입니다.",
+        "en": "The team chose eight profiles for more specific explanations, accepting a lower separation score.\nThe design compares Euclidean distances between a user’s five scores and cluster centers, then presents nearby profiles with factor-level differences. A label alone should not define a person."
+      }
+    },
+    {
+      "id": "souldog-scope",
+      "title": {
+        "ko": "기여와 남은 확인",
+        "en": "Contribution and open questions"
+      },
+      "text": {
+        "ko": "저는 팀장으로 전처리, 신뢰도 검토, 군집·매칭 분석과 이미지 프롬프트 설계를 맡았습니다. 팀은 데이터 해커톤에서 반 1등을 했습니다. MBTI를 결합한 2단 프롬프트는 설계 기록이며 세부 실행과 생성 품질은 확인하지 못했습니다.\n실제 군집 표본과 결과 재현, 이미지 생성의 일관성은 별도 확인이 필요합니다.",
+        "en": "As team lead, I worked on preprocessing, reliability, clustering, matching, and prompt design. The team placed first in its class at the data hackathon. A two-stage prompt combining MBTI is recorded as a design, but its execution and image quality are unverified.\nReproducibility requires further review."
+      },
+      "evidence": {
+        "ko": "팀 분석표 · 매칭 예시",
+        "en": "Team analysis · Sample match"
+      }
+    }
+  ],
+  "jariso": [
+    {
+      "id": "jariso-problem",
+      "title": {
+        "ko": "모임을 먼저 제안합니다",
+        "en": "Begin with an invitation"
+      },
+      "text": {
+        "ko": "동네 모임이 있어도 검색어를 입력하고 여러 화면을 거쳐 신청하는 과정은 일부 어르신에게 장벽이 될 수 있다고 봤습니다. 큰 글씨만 제공하는 대신, AI 마반장이 먼저 말을 걸고 관심에 맞는 모임을 제안하는 흐름을 기획했습니다.\n사용자의 답을 들은 뒤 의사를 다시 확인하고 다음 행동을 안내하는 것이 목표였습니다. 접근성 향상은 설계 의도이며 실제 사용성 시험 결과는 아닙니다.",
+        "en": "Finding and applying for an activity through several screens may be difficult for some older adults. I designed an assistant that initiates a conversation and suggests a local activity.\nIt checks the response before offering a next step. Accessibility was a design goal, not a measured outcome."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "제안",
+            "동네 모임 안내"
+          ],
+          [
+            "응답",
+            "사용자의 말"
+          ],
+          [
+            "확인",
+            "참여 의사 확인"
+          ],
+          [
+            "다음",
+            "선택한 행동 안내"
+          ]
+        ],
+        "en": [
+          [
+            "Suggest",
+            "Local activity"
+          ],
+          [
+            "Listen",
+            "User response"
+          ],
+          [
+            "Clarify",
+            "Confirm intent"
+          ],
+          [
+            "Next",
+            "Offer an action"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "jariso-choice",
+      "title": {
+        "ko": "검색보다 대화로 시작합니다",
+        "en": "Start with a conversation"
+      },
+      "text": {
+        "ko": "사용자가 처음부터 검색어와 신청 경로를 알아야 한다면 대화를 시작하기 어려울 수 있습니다. 마반장이 먼저 선택지를 제시하되, 관심이 없거나 다른 방식으로 참여하고 싶다는 답도 받아들이도록 했습니다.\n팀은 복잡한 백엔드 구현보다 Figma 화면과 AI 대화 시연을 우선해 제안과 응답의 흐름을 전달했습니다.",
+        "en": "A search can require knowing the right words and application path. The assistant offers an option first while allowing the user to decline or express another preference.\nThe team prioritized Figma screens and dialogue demonstration over a complex backend."
+      }
+    },
+    {
+      "id": "jariso-intent",
+      "title": {
+        "ko": "말을 보정한 뒤 의사를 확인합니다",
+        "en": "Clarify the words, then the intent"
+      },
+      "text": {
+        "ko": "음성 인식 문장의 방언과 불명확한 표현을 문맥에 맞게 보정하고, 그다음 참여 의도를 읽는 프롬프트를 설계했습니다. 보정 단계에서 부정이나 선호를 지우지 않는 것이 중요했습니다.\n가상 대화의 “두는 건 말고, 구경만”은 바둑 참가 신청이 아니라 관람 의사를 확인해야 하는 말입니다. 이 예시는 실제 음성 인식 성공 사례가 아닙니다.",
+        "en": "I designed separate prompts to clarify a transcript, including dialect or ambiguity, and then interpret intent. Negation and preference must survive clarification.\nIn the fictional example “I would just like to watch,” the assistant confirms spectating rather than inferring a desire to play. This is not a speech-recognition test."
+      },
+      "table": {
+        "title": {
+          "ko": "의사 확인의 기준",
+          "en": "How the dialogue handles intent"
+        },
+        "rows": [
+          [
+            {
+              "ko": "발화 보정",
+              "en": "Transcript clarification"
+            },
+            {
+              "ko": "“말고”와 “구경만”을 보존합니다.",
+              "en": "Preserve “not playing” and “just watching.”"
+            }
+          ],
+          [
+            {
+              "ko": "의사 확인",
+              "en": "Intent confirmation"
+            },
+            {
+              "ko": "관람을 원하는지 다시 묻습니다.",
+              "en": "Ask whether the user wants to spectate."
+            }
+          ],
+          [
+            {
+              "ko": "다음 행동",
+              "en": "Next action"
+            },
+            {
+              "ko": "확인 전에는 예약을 보류합니다.",
+              "en": "Leave booking pending until confirmed."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "jariso-design",
+      "title": {
+        "ko": "확인 뒤 다음 선택을 제안합니다",
+        "en": "Offer the next choice after confirmation"
+      },
+      "text": {
+        "ko": "기획 화면은 사용자의 의사를 확인한 뒤 전화 예약을 제안하도록 구성했습니다. 대화에서 모임을 권하는 것과 실제 예약을 확정하는 것은 서로 다른 단계입니다.\n전화 예약이나 가족 공유 같은 후속 기능은 기획안이며 작동하거나 제휴가 이뤄졌다는 근거는 확인하지 못했습니다.",
+        "en": "The Figma design offers a phone booking after confirming intent. Suggesting an activity and completing a reservation are separate steps.\nPhone booking and family sharing remain proposals. Operation and partnerships have not been established."
+      }
+    },
+    {
+      "id": "jariso-scope",
+      "title": {
+        "ko": "시연과 실제 사용의 경계",
+        "en": "Demo and real-world limits"
+      },
+      "text": {
+        "ko": "저는 PM으로 서비스 아이디어, 접근성 기준, 대화 UX와 보정 프롬프트를 설계했습니다. 팀은 Figma 화면과 대화 시나리오를 시연해 이스트소프트 혁신상 3등을 받았습니다.\n실제 STT와 LLM을 연결한 통합 시험은 진행하지 않았고, 전화 예약까지 잇는 전체 시험도 확인되지 않았습니다. 방언별 인식과 어르신의 실제 사용 경험도 별도로 검증해야 합니다.",
+        "en": "As PM, I designed the service idea, accessibility criteria, conversation UX, and clarification prompts. The team demonstrated Figma screens and dialogue scenarios and received third place for the Eastsoft Innovation Award.\nAn integrated STT–LLM test was not conducted, and end-to-end booking integration was not established. Dialect recognition and older adults’ experience require validation."
+      },
+      "evidence": {
+        "ko": "Figma 시안 · 대화 설계",
+        "en": "Figma prototype · Dialogue design"
+      }
+    }
+  ],
+  "market": [
+    {
+      "id": "market-purpose",
+      "title": {
+        "ko": "가격 다음의 선택",
+        "en": "Help shoppers act on a price"
+      },
+      "text": {
+        "ko": "가격을 알아도 구매 시기와 양, 대체 여부를 결정해야 합니다. 팀은 가격 정보에서 구매 행동까지 이어지는 시장동행을 기획했습니다. 저는 공공데이터 연결 기준과 추천 조건을 맡았습니다.\n2025년 광주 공공데이터 활용 창업경진대회 예선을 통과한 팀 기획입니다. 부모 대신 장을 보는 보호자도 가상 이용자입니다.",
+        "en": "A price alone does not tell shoppers when or how much to buy.\nOur team designed Market Companion to support that choice. I defined data-matching and recommendation conditions. The concept passed the preliminary round of the 2025 Gwangju public-data startup competition."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "입력",
+            "목록·음성"
+          ],
+          [
+            "확인",
+            "자료·제보"
+          ],
+          [
+            "판단",
+            "구매 선택"
+          ],
+          [
+            "안내",
+            "기준일·신뢰도"
+          ]
+        ],
+        "en": [
+          [
+            "Input",
+            "List or voice"
+          ],
+          [
+            "Check",
+            "Sources and reports"
+          ],
+          [
+            "Decide",
+            "Shopping choice"
+          ],
+          [
+            "Show",
+            "Date and confidence"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "market-sources",
+      "title": {
+        "ko": "다섯 자료의 역할",
+        "en": "Give each source a role"
+      },
+      "text": {
+        "ko": "KAMIS 도·소매 가격은 기준선으로, 광주 물가지수는 지역 물가 흐름의 맥락으로 사용하도록 정리했습니다. 온누리상품권과 광주상생카드는 결제 혜택, 전통시장 점포 시세는 시장별 가격 참고 자료로 구상했습니다.\n지수는 개별 점포의 판매가가 아닙니다. 할인과 제보 시점도 확인해야 하므로, 다섯 자료의 실제 연결이나 API 운영이 완료됐다는 뜻은 아닙니다.",
+        "en": "KAMIS prices provide a proposed baseline and the Gwangju price index provides context.\nVouchers, the local card, and shop prices add payment and market references. An index is not a shop price. Actual data integration and API operation are unconfirmed."
+      }
+    },
+    {
+      "id": "market-method",
+      "title": {
+        "ko": "구매 행동의 네 가지 선택",
+        "en": "Turn price context into a choice"
+      },
+      "text": {
+        "ko": "구매 판단을 일곱 단계로 나눴습니다. 목록이나 음성을 입력받아 품목명을 표준화하고, 공공 가격을 조회한 뒤 구매자가 제보한 가격과 대조합니다. 이 비교를 바탕으로 네 가지 구매 행동 중 하나를 제안합니다.\n판매 단위와 결제 조건이 맞을 때만 예상 절약액을 계산하고, 마지막에 신뢰도와 기준일을 함께 안내하도록 설계했습니다. 기획안의 절약액과 가격 하락 확률은 가상 시나리오에 사용한 예시입니다.",
+        "en": "The seven steps start with list or voice input, item normalization, public price lookup and a cross-check against shopper reports. The service would suggest an action, estimate savings for comparable offers and show confidence with the reference date.\nSavings and price-drop probabilities are fictional scenario values."
+      },
+      "table": {
+        "title": {
+          "ko": "구매 상황에 따른 제안 예시",
+          "en": "Illustrative shopping decisions"
+        },
+        "rows": [
+          [
+            {
+              "ko": "지금 사기",
+              "en": "Buy now"
+            },
+            {
+              "ko": "오늘 필요하고 단위와 할인 조건이 맞는 가격을 확인했습니다.",
+              "en": "The item is needed today and price terms match."
+            }
+          ],
+          [
+            {
+              "ko": "조금만 사기",
+              "en": "Buy less"
+            },
+            {
+              "ko": "오늘 쓸 양만 필요하고 남은 가격 정보는 불확실합니다.",
+              "en": "Buy only today’s portion while prices remain uncertain."
+            }
+          ],
+          [
+            {
+              "ko": "기다리기",
+              "en": "Wait"
+            },
+            {
+              "ko": "구매를 미룰 수 있어 다음 가격 갱신 때 다시 비교합니다.",
+              "en": "A flexible purchase can wait for a price update."
+            }
+          ],
+          [
+            {
+              "ko": "대체하기",
+              "en": "Substitute"
+            },
+            {
+              "ko": "같은 용도로 쓸 수 있는 품목의 가격과 수량을 비교합니다.",
+              "en": "Compare quantities and prices for a suitable substitute."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "market-limits",
+      "title": {
+        "ko": "당시 조사와 기획의 차별점",
+        "en": "Find the gap in the initial research"
+      },
+      "text": {
+        "ko": "기획 당시 조사한 배달 앱은 주문을, 시세 앱은 가격 확인을 중심으로 구성돼 있었습니다. 시장동행은 가격을 확인한 다음에 구매량과 시기, 대체 여부를 정하는 데 초점을 맞췄습니다.\n예를 들어 한쪽은 100g 가격을, 다른 쪽은 무게를 알 수 없는 한 단 가격을 제보했다면 어느 쪽이 싼지 판단하기 어렵습니다. 이때는 절약액을 표시하지 않습니다.",
+        "en": "The delivery and price-checking apps we reviewed helped people order or check prices. Our concept focused on timing, quantity and substitutes.\nFor example, a price per 100 g cannot establish savings against a bunch of unknown weight. We would withhold the estimate."
+      }
+    },
+    {
+      "id": "market-evidence",
+      "title": {
+        "ko": "로드맵과 검증의 경계",
+        "en": "Separate the roadmap from validation"
+      },
+      "text": {
+        "ko": "당시 로드맵은 양동시장 MVP에서 시작해 대인·말바우시장으로 넓히고, 이후 B2B와 정책 활용으로 확장하는 세 단계였습니다. 이는 제안한 순서이며 실제 배포 이력은 확인되지 않았습니다.\n기획 자료의 데이터 출처와 구매 판단 흐름은 설계 근거입니다. 실제 이용자의 절감액, 예측 정확도와 운영 효과는 확인되지 않았습니다. 이용자 제보와 가족 공유에는 동의와 정보 처리 기준도 필요합니다.",
+        "en": "The proposed roadmap starts at Yangdong Market, expands to Daein and Malbau, then considers business and policy uses.\nDeployment is unconfirmed. Real savings and forecasting accuracy remain unverified. Shopper reports and family sharing would also require consent and information-handling rules."
+      },
+      "evidence": {
+        "ko": "서비스 기획 · 가상 가격",
+        "en": "Service proposal · Sample prices"
+      }
+    }
+  ],
+  "districts": [
+    {
+      "id": "districts-purpose",
+      "title": {
+        "ko": "자료의 공간 범위부터",
+        "en": "Start with each source's boundaries"
+      },
+      "text": {
+        "ko": "예비 창업자가 신촌·아현의 소비 패턴을 읽을 수 있을지 개인 분석을 진행했습니다. 매출, 점포와 인구를 다룬 공공자료 일곱 종류를 모았지만 자료마다 상권코드, 행정동, 자치구처럼 집계 범위가 달랐습니다.\n지역 이름이 비슷해도 한 자료의 숫자를 다른 자료의 지역에 그대로 붙일 수는 없습니다. 먼저 각 자료가 가리키는 범위와 기간을 확인하는 것이 비교의 전제였습니다.",
+        "en": "I explored whether a prospective business owner could read consumption patterns around Sinchon and Ahyeon.\nSeven public datasets used different geographic grains, including commercial-district codes, neighborhoods, and districts. Similar names alone do not establish valid mappings between their areas."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "수집",
+            "공공자료 7종"
+          ],
+          [
+            "확인",
+            "지역·기간"
+          ],
+          [
+            "설계",
+            "비교 지표"
+          ],
+          [
+            "보류",
+            "미확인 결합"
+          ]
+        ],
+        "en": [
+          [
+            "Gather",
+            "Seven sources"
+          ],
+          [
+            "Check",
+            "Area and period"
+          ],
+          [
+            "Design",
+            "Metrics"
+          ],
+          [
+            "Hold",
+            "Unverified joins"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "districts-sources",
+      "title": {
+        "ko": "단위가 다른 자료",
+        "en": "Read each dataset at its own grain"
+      },
+      "text": {
+        "ko": "기초자료에는 상권·업종·시간별 매출과 유동인구가 있고, 별도 자료에는 행정동별 점포와 길단위 인구가 있습니다. 추정매출은 자치구·분기·업종 단위이며 주민등록인구는 거주 규모를 나타냅니다.\n매출액과 인원은 서로 다른 단위입니다. 같은 기간과 범위를 확인하지 않은 채 합산하거나, 자치구 수치를 개별 상권의 값으로 취급하지 않도록 자료의 경계를 구분했습니다.",
+        "en": "The sources describe sales and foot traffic by commercial district, stores and street-level population by neighborhood, estimated sales by district and quarter, and registered residents.\nCurrency and people are different measures. District values cannot represent individual commercial areas without a verified mapping."
+      }
+    },
+    {
+      "id": "districts-method",
+      "title": {
+        "ko": "비교 지표 설계",
+        "en": "Propose comparable features"
+      },
+      "text": {
+        "ko": "저녁 집중도는 17~21시와 21~24시 매출의 합을 당월 매출로 나누고, 주말 집중도는 토·일 매출을 같은 분모로 나누는 방식입니다. 배달 관련 업종 매출을 전체 매출로 나누는 지표도 원고에 제시했습니다.\n업종 필터의 코드 정의가 자료 사이에서 달라 배달 비중을 확정 수치로 내놓을 수 없습니다. 분모가 0인 경우와 집계 기간도 원자료로 확인해야 합니다.",
+        "en": "The proposed evening feature divides 17:00–24:00 sales by monthly sales.\nThe weekend feature uses Saturday and Sunday sales over the same denominator. Delivery-industry share was also proposed, but conflicting industry-code definitions, zero denominators, and periods need checking."
+      }
+    },
+    {
+      "id": "districts-limits",
+      "title": {
+        "ko": "결합의 누락",
+        "en": "Unmatched joins limit the result"
+      },
+      "text": {
+        "ko": "발표자료에는 서로 다른 코드를 직접 결합한 뒤 행정동코드나 매출이 누락된 예가 있습니다. 자치구 자료에 상권코드를 행 순서대로 넣은 부분도 확인했습니다. 특정 상권과 자치구 매출의 정확한 대응은 확인되지 않았습니다.\n원고는 규칙 기반 분류와 KMeans 3개 군집을 함께 제안하지만, 군집 입력과 실행 결과는 확인한 자료만으로 재현되지 않았습니다.",
+        "en": "The presentation shows joins across different codes that left neighborhood codes or sales missing.\nAnother step assigned commercial-district codes to district rows by position. Rules and KMeans with three clusters were proposed, but their inputs and results remain unreproduced."
+      },
+      "table": {
+        "title": {
+          "ko": "결론을 보류한 조건",
+          "en": "When to withhold a conclusion"
+        },
+        "rows": [
+          [
+            {
+              "ko": "코드 결합 누락",
+              "en": "Unmatched codes"
+            },
+            {
+              "ko": "공식 대응 관계와 매칭률을 확인합니다.",
+              "en": "Check official mappings and match rates."
+            }
+          ],
+          [
+            {
+              "ko": "업종 코드 불일치",
+              "en": "Conflicting industry codes"
+            },
+            {
+              "ko": "정의와 분모를 확인합니다.",
+              "en": "Check definitions and denominators."
+            }
+          ],
+          [
+            {
+              "ko": "군집 실행 미확인",
+              "en": "Clustering not reproduced"
+            },
+            {
+              "ko": "지역별 유형을 확정하지 않습니다.",
+              "en": "Do not claim area-level clusters."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "districts-evidence",
+      "title": {
+        "ko": "매핑 검증이 먼저",
+        "en": "Validate mapping before conclusions"
+      },
+      "text": {
+        "ko": "연령별 수치는 발표자료와 원고의 단위가 달라 금액과 순위 비교에서 제외했습니다. 개별 지역에 대한 매출·인구 결합 결과와 군집별 해석도 검증 전에는 확정하지 않습니다.\n다음 단계는 공식 코드 사전과 지리 대응 관계를 확인하고 원자료를 다시 계산해 매칭률을 측정하는 것입니다. 발표자료는 결합 시도와 누락의 근거이며, 일곱 자료가 모두 정합되었다는 증거는 아닙니다.",
+        "en": "Age-group amounts and rankings were excluded because units conflict between the presentation and write-up.\nArea-level joins and clusters remain unconfirmed. Next, check official code dictionaries and geographic mappings, recalculate from source data, and measure match rates."
+      },
+      "evidence": {
+        "ko": "발표 자료 · 단위 대조",
+        "en": "Presentation · Unit checks"
+      }
+    }
+  ],
+  "finance": [
+    {
+      "id": "finance-purpose",
+      "title": {
+        "ko": "재무 규모와 부담",
+        "en": "Read scale and debt together"
+      },
+      "text": {
+        "ko": "4인 팀은 HDC현대산업개발의 2021~2024년 16개 분기 자료를 살펴보는 기업분석 과제를 수행했습니다. 저는 분기 지표 수집과 정제, Python 전처리, Power BI 구축과 보고서 일부를 맡고 팀의 등급 산정에 참여했습니다.\n2022년 1분기에 영업이익과 당기순이익이 함께 적자로 바뀌었습니다. 당시 공시와 뉴스를 대조했다는 기록은 있지만 개별 원인이 손익에 미친 크기는 확인하지 못했습니다.",
+        "en": "Our four-person team analyzed HDC Hyundai Development Company from 2021 through 2024.\nI collected and cleaned quarterly indicators, prepared data in Python, built Power BI views, contributed to the report, and participated in the team rating. Operating profit and net income both turned negative in Q1 2022. The team recorded a check against disclosures and news, but individual causes remain unquantified."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "수집",
+            "분기 자료"
+          ],
+          [
+            "정제",
+            "지표 전처리"
+          ],
+          [
+            "구성",
+            "Power BI 화면"
+          ],
+          [
+            "검토",
+            "보고서·등급"
+          ]
+        ],
+        "en": [
+          [
+            "Collect",
+            "Quarterly data"
+          ],
+          [
+            "Prepare",
+            "Indicators"
+          ],
+          [
+            "Build",
+            "Power BI views"
+          ],
+          [
+            "Review",
+            "Report and rating"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "finance-sources",
+      "title": {
+        "ko": "열두 지표에서 다섯 개",
+        "en": "Prioritize five of twelve indicators"
+      },
+      "text": {
+        "ko": "멘토 피드백을 반영해 처음 검토한 12개 지표 중 자산, 자본, 매출, 부채총계, 부채비율을 우선 지표로 선정했습니다. 사업과 재무 규모를 읽는 숫자와 자본 대비 부채의 비율을 함께 두는 선택이었습니다.\n부채비율은 자본이 변해도 달라집니다. 절대 부채액과 비율을 함께 살펴야 변화의 방향을 해석할 수 있습니다. 12개 전체 목록과 세부 선정 회의 기록은 확인되지 않았습니다.",
+        "en": "After mentor feedback, the team prioritized assets, equity, revenue, total liabilities, and debt-to-equity from twelve indicators.\nThe ratio can change when equity changes, so reading it beside liabilities helps interpretation. The complete original list and selection meeting record are unavailable."
+      }
+    },
+    {
+      "id": "finance-method",
+      "title": {
+        "ko": "화면별 질문",
+        "en": "Give each view a different question"
+      },
+      "text": {
+        "ko": "팀 보고서에는 KPI 카드와 시계열, 지표·주가 상관 히트맵, 투자 매력도 레이더, 뉴스 감성 화면이 담겼습니다. 카드는 주요 값을 요약하고 시계열은 변한 시점을 찾으며, 히트맵은 변수 사이의 관계를 살펴보는 용도입니다.\n상관관계만으로 한 지표가 주가를 움직였다고 판단할 수는 없습니다. 레이더의 실제 축과 과제 등급의 범주가 같은지도 추가 확인이 필요합니다.",
+        "en": "The report includes KPI cards, time series, an indicator and share-price correlation heatmap, an investment radar, and news sentiment.\nEach view answers a different question. Correlation does not prove a cause, and the radar axes need checking against the rating categories."
+      }
+    },
+    {
+      "id": "finance-limits",
+      "title": {
+        "ko": "수치의 비교 조건",
+        "en": "Keep incompatible figures apart"
+      },
+      "text": {
+        "ko": "보고서 원표의 4분기 매출과 별도 손익 그래프의 4분기 값은 누적과 단일 분기 처리 방식이 다를 가능성이 있습니다. 단위와 변환 기록을 확인하기 전에는 같은 값으로 합치지 않습니다.\n원표의 연말 부채비율은 2022년에서 2023년으로 내려간 뒤 2024년에 올랐습니다. 근사 ROE의 계산 방식도 정식 지표와 동일한지 확인되지 않았습니다.",
+        "en": "Fourth-quarter figures may use cumulative and single-quarter treatments differently.\nUnits and transformations need verification. The year-end debt-to-equity ratio fell from 2022 to 2023 before rising in 2024. Approximate ROE also needs definition checks."
+      },
+      "table": {
+        "title": {
+          "ko": "재무 수치의 확인 기준",
+          "en": "Checks before comparing figures"
+        },
+        "rows": [
+          [
+            {
+              "ko": "4분기 매출",
+              "en": "Fourth-quarter revenue"
+            },
+            {
+              "ko": "누적·단일 분기와 단위를 확인합니다.",
+              "en": "Check cumulative versus single-quarter values and units."
+            }
+          ],
+          [
+            {
+              "ko": "연말 부채비율",
+              "en": "Year-end debt-to-equity"
+            },
+            {
+              "ko": "연도별 원표를 빠짐없이 대조합니다.",
+              "en": "Compare every year against the source table."
+            }
+          ],
+          [
+            {
+              "ko": "근사 ROE",
+              "en": "Approximate ROE"
+            },
+            {
+              "ko": "분모와 연율화 방식을 확인합니다.",
+              "en": "Check denominator and annualization."
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "finance-evidence",
+      "title": {
+        "ko": "과제 등급의 근거",
+        "en": "Recheck the basis of the class rating"
+      },
+      "text": {
+        "ko": "과제 기록은 수익성 2점, 안정성 1점, 성장성 3점, 가치 2점으로 종합 C(2점)를 제시합니다. 세부 기준과 가중치는 확인되지 않았습니다. 보고서의 레이더와 등급 산식이 일치하는지도 확인 전입니다. 이 점수를 현재 기업 평가나 투자 권고로 사용할 수 없습니다.\n손익 원표와 팀 발표 그래프는 당시 과제의 근거입니다. 공시·기사 원문과 분기 변환, 비율 정의, 등급 산식을 대조해야 결과를 재현하고 원인을 판단할 수 있습니다.",
+        "en": "The project write-up records profitability 2, stability 1, growth 3, value 2 and an overall C (2 points), but criteria and weights are unavailable.\nThis is not a current assessment or investment recommendation. Reproduction requires checking disclosures, articles, quarterly conversions, ratio definitions, and the rating method."
+      },
+      "evidence": {
+        "ko": "분기 보고서 · 그래프 재구성",
+        "en": "Quarterly analysis · Redrawn charts"
+      }
+    }
+  ],
+  "electricity": [
+    {
+      "id": "electricity-purpose",
+      "title": {
+        "ko": "팀의 모델 선택",
+        "en": "Explain the team's model choice"
+      },
+      "text": {
+        "ko": "6인 팀의 DACON 전력사용량 예측 프로젝트에서 저는 데이터 탐색과 피처, 모델, 평가 결과를 다시 살피고 발표 흐름과 해석을 정리했습니다. 모델 구현과 피처 공학은 팀원들이 맡았습니다.\n팀의 결과를 하나의 점수로 요약하기보다 각 지표가 어떤 오류를 보여 주는지 설명하고, 자체 검증과 대회 제출 기록을 분리했습니다.",
+        "en": "In a six-person DACON forecasting project, I reviewed the analysis, features, models, and evaluation, then presented the interpretation.\nTeammates implemented the models and feature engineering. I kept internal validation separate from the reported competition submission."
+      },
+      "diagram": {
+        "ko": [
+          [
+            "입력",
+            "건물·날씨"
+          ],
+          [
+            "구현",
+            "팀의 피처·모델"
+          ],
+          [
+            "비교",
+            "자체 검증"
+          ],
+          [
+            "발표",
+            "선택·한계"
+          ]
+        ],
+        "en": [
+          [
+            "Input",
+            "Buildings and weather"
+          ],
+          [
+            "Build",
+            "Team features and models"
+          ],
+          [
+            "Compare",
+            "Internal validation"
+          ],
+          [
+            "Present",
+            "Choice and limits"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "electricity-sources",
+      "title": {
+        "ko": "시간과 날씨 입력",
+        "en": "Represent time and weather"
+      },
+      "text": {
+        "ko": "팀은 시간의 주기성을 표현하는 sin·cos, 날씨 변수의 PCA, 냉방률을 피처로 다뤘습니다. 프로젝트 원고에는 학습 204,000행, 테스트 16,800행, 건물 정보 100행이 기재되어 있습니다.\n학습과 검증을 나눈 날짜, 전처리 순서와 데이터 누수 방지 여부는 확인한 자료만으로 확정할 수 없습니다.",
+        "en": "The team used time-cycle sine and cosine, weather PCA, and cooling ratio as features.\nThe write-up lists 204,000 training rows, 16,800 test rows, and 100 building rows. Split dates, preprocessing order, and leakage prevention remain unconfirmed."
+      }
+    },
+    {
+      "id": "electricity-method",
+      "title": {
+        "ko": "서로 다른 세 지표",
+        "en": "Three metrics reveal different errors"
+      },
+      "text": {
+        "ko": "같은 자체 검증 구간에서 Random Forest와 XGBoost의 R²는 각각 0.9952와 0.9943으로 차이가 작았습니다. 상대 오차를 보는 SMAPE는 5.3089와 9.9646으로 차이가 났습니다. 높은 R² 하나만으로 상대 오차를 대신할 수 없는 이유입니다.\nMSE는 큰 오차에 민감한 제곱오차이고 R²는 관측값의 변동을 얼마나 설명하는지 보여 줍니다. 팀 발표 자료에서 숫자는 MSE, 막대는 제곱근을 취한 RMSE입니다.",
+        "en": "On the same internal validation period, Random Forest and XGBoost had R² scores of 0.9952 and 0.9943, but their SMAPE scores were 5.3089 and 9.9646 respectively.\nMSE emphasizes large squared errors. The MSE labels and RMSE bars in the team presentation represent different metrics."
+      },
+      "table": {
+        "title": {
+          "ko": "같은 자체 검증 구간",
+          "en": "Same internal validation period"
+        },
+        "rows": [
+          [
+            {
+              "ko": "Random Forest",
+              "en": "Random Forest"
+            },
+            {
+              "ko": "SMAPE 5.3089 · MSE 64,690.2819 · R² 0.9952",
+              "en": "SMAPE 5.3089 · MSE 64,690.2819 · R² 0.9952"
+            }
+          ],
+          [
+            {
+              "ko": "XGBoost",
+              "en": "XGBoost"
+            },
+            {
+              "ko": "SMAPE 9.9646 · MSE 76,263.9994 · R² 0.9943",
+              "en": "SMAPE 9.9646 · MSE 76,263.9994 · R² 0.9943"
+            }
+          ],
+          [
+            {
+              "ko": "Linear Regression",
+              "en": "Linear Regression"
+            },
+            {
+              "ko": "SMAPE 60.3657 · MSE 6,863,788.1150 · R² 0.4912",
+              "en": "SMAPE 60.3657 · MSE 6,863,788.1150 · R² 0.4912"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "electricity-limits",
+      "title": {
+        "ko": "중요 변수와 상관관계",
+        "en": "Distinguish importance from correlation"
+      },
+      "text": {
+        "ko": "프로젝트 원고는 IDC, 연면적, 냉방률과 병원을 중요 변수로 기록합니다. 제공된 기상 변수 상관 그림은 변수 사이의 관계를 보여 줄 뿐, 이 목록의 중요도 순위나 산출 방법을 증명하지 않습니다.\n어떤 모델의 어떤 방식으로 중요도를 계산했는지 원본과 대조해야 합니다. 상관관계도 전력 사용량의 변화 원인을 곧바로 설명하지는 않습니다.",
+        "en": "The write-up lists IDC, floor area, cooling ratio, and hospitals as important variables.\nThe available weather correlation chart does not establish their ranking or importance method. The model and calculation must be checked. Correlation alone does not establish causation."
+      }
+    },
+    {
+      "id": "electricity-evidence",
+      "title": {
+        "ko": "제출 오차가 커진 이유는 미확인",
+        "en": "Why the submission error remains unexplained"
+      },
+      "text": {
+        "ko": "팀이 고른 Random Forest의 자체 검증 SMAPE는 5.3089였습니다. 제출 때는 데이터 분포나 전처리, 평가 조건이 달랐을 수 있습니다. 제출값 12.2516은 원고 기록이며 대회 성적표는 없고, 어느 원인이 작용했는지도 확인하지 못했습니다.\n다음에는 평가 기간과 계산 조건을 확인하고 과거 여러 시점을 기준으로 재평가할 수 있습니다. 건물·시간대별 오차와 표본 수를 함께 보는 일은 제안이며 수행 결과가 아닙니다.",
+        "en": "The score gap could involve distribution changes, leakage, preprocessing, or evaluation conditions.\nThe write-up records a submission score of 12.2516, but a separate scorecard was unavailable and the cause is unconfirmed. A proposed next step is to check evaluation conditions and compare errors and sample counts across historical periods."
+      },
+      "evidence": {
+        "ko": "검증 비교표 · 제출 기록",
+        "en": "Validation table · Reported submission"
+      }
+    }
+  ]
+}

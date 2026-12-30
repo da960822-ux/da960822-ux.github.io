@@ -21,17 +21,22 @@ function Header({ lang, href, page, id, anchor, query }) {
   const name = ko ? profile.name : 'Yeonseok Jeong'
   const next = ko ? 'en' : 'ko'
   const nextPage = page === 'workshop' ? 'workshop/' : id ? 'projects/' + id + '/' : ''
-  const swap = href(nextPage, query, anchor, next)
   const jump = (target) => (page === 'home' ? '#' + target : href('', {}, target))
   const [current, setCurrent] = useState('')
+  const swap = href(nextPage, query, page === 'project' ? current : anchor, next)
   useEffect(() => {
-    if (page !== 'home') return
-    const sections = Array.from(document.querySelectorAll('main > section[id]'))
+    if (page !== 'home' && page !== 'project') return
+    const sections = Array.from(document.querySelectorAll(
+      page === 'project' ? 'main [id][tabindex="-1"]' : 'main > section[id]',
+    ))
     function watch() {
-      const active = sections.filter((s) => s.getBoundingClientRect().top <= innerHeight * 0.3).at(-1)
-      setCurrent(
-        scrollY + innerHeight >= document.documentElement.scrollHeight - 2 ? 'contact' : active?.id,
-      )
+      // On short screens, demo anchors can land 110px below the sticky mast.
+      const guide = page === 'project' ? Math.max(innerHeight * .3, header.current.offsetHeight + 112) : innerHeight * .3
+      const active = sections.filter((s) => s.getBoundingClientRect().top <= guide).at(-1)
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+        const last = page === 'project' && location.hash !== '#contact' ? sections.at(-1)?.id : 'contact'
+        setCurrent(last)
+      } else setCurrent(active?.id)
     }
     watch()
     window.addEventListener('scroll', watch, { passive: true })
@@ -486,11 +491,35 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
         document.getElementById(history.state.focus)?.focus({ preventScroll: true })
     }
     document.addEventListener('click', remember)
+    let previousHash = location.hash
+    let focusFrame
     function onPop() {
       if (initialPage === 'home') {
         restoring.current = (history.state?.portfolioPage || 'home') !== page
         setFlight(null)
         setPage(history.state?.portfolioPage === 'workshop' ? 'workshop' : 'home')
+      }
+      if (page === 'project') {
+        const from = previousHash
+        previousHash = location.hash
+        cancelAnimationFrame(focusFrame)
+        focusFrame = requestAnimationFrame(() => {
+          // History restores the viewport, but can leave keyboard focus in the previous section.
+          const visible = node => {
+            const rect = node.getBoundingClientRect()
+            return rect.bottom > 0 && rect.top < innerHeight
+          }
+          if (document.activeElement !== document.body && visible(document.activeElement)) return
+          const source = Array.from(document.querySelectorAll('main a[href^="#"]'))
+            .find(link => link.hash === from && visible(link))
+          const target = document.querySelector(':target')
+          let destination = source || target
+          if (destination && !visible(destination)) {
+            const controls = destination.closest('section')?.querySelectorAll('a, button, input, summary')
+            destination = Array.from(controls || []).find(visible)
+          }
+          destination?.focus({ preventScroll: true })
+        })
       }
       readLocation()
     }
@@ -498,6 +527,7 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
     window.addEventListener('hashchange', readLocation)
     window.addEventListener('pageshow', restoreFocus)
     return () => {
+      cancelAnimationFrame(focusFrame)
       document.removeEventListener('click', remember)
       window.removeEventListener('popstate', onPop)
       window.removeEventListener('hashchange', readLocation)

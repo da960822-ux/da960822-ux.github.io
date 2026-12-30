@@ -46,6 +46,7 @@ test('The project page opens with local screens or a fictional demo, and only re
       if (id === 'batmeori') {
         assert.equal((html.match(/id="farm-history"/g) || []).length, 1)
         assert(html.includes('<mark>10</mark>'))
+        assert(html.includes(lang === 'ko' ? '농장주 게시 완료 · 근로자 재확인 필요' : 'Published by the farmer · Worker must confirm again'))
         assert(html.includes(lang === 'ko' ? '양파 15망' : '15 sacks of onions'))
         assert(html.includes(lang === 'ko' ? '양파 20망' : '20 sacks of onions'))
       }
@@ -87,7 +88,7 @@ test('All 16 projects and every case study are present in both static locales', 
       assert(index.includes('id="work-' + p.id + '"'))
       const html = page('projects/' + p.id + '/')
       assert(html.includes(p.title[lang]))
-      assert(html.includes(p.limit[lang]))
+      assert(html.includes('class="deep-evidence"'), p.id)
       assert(html.includes('lang="' + lang + '"'))
     }
     assert.equal((page('workshop/').match(/<td>/g) || []).length, 18)

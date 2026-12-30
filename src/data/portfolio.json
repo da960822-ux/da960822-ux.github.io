@@ -17,7 +17,7 @@
     },
     "intro": {
       "ko": "AirNote에서는 발표자가 손짓으로 글씨를 쓸 수 있도록 손이 잠깐 사라져도 획을 잇는 기능을 만들었습니다. 상품 데이터 검수에서는 첫 판정의 인용을 원문에 대조하고, 근거를 다시 확인할 수 있을 때 두 번째 판정을 요청하도록 구현했습니다.",
-      "en": "For AirNote, I built gesture controls that let presenters keep writing after briefly losing hand tracking. For product data review, I checked the first verdict’s quotation against its source and requested a second verdict when the evidence could be checked again."
+      "en": "For AirNote, I built gesture controls that let presenters keep writing after a brief loss of hand tracking. In product data review, I checked the first verdict’s supporting quote against the source and requested a second verdict when the evidence could be checked again."
     },
     "examples": [
       {
@@ -109,7 +109,7 @@
       },
       "limit": {
         "ko": "공개 시연은 가상 입력과 모의 저장을 사용합니다. 페이지 구조 감시는 별도로 운영하고, 추출 규칙의 수정안은 담당자가 독립 도구에서 검증하고 승인합니다.",
-        "en": "The public demo uses fictional inputs and simulated writes. Page change monitoring runs separately. A reviewer tests and approves proposed extraction rules in an independent tool."
+        "en": "The public demo uses fictional inputs and simulated writes. Page change monitoring runs separately. A reviewer tests and approves proposed extraction rules in an independent CLI."
       },
       "teaser": {
         "ko": "근거가 있는 값만 고치고 저장을 다시 확인하는 검수",
@@ -327,8 +327,10 @@
         "en": "I connected the recording, waiting and retry states to the team’s analysis API."
       },
       "evidenceLinks": [
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/features/interview/hooks/useAnswerRecorder.ts#L90-L106",
-        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/shared/api/polling.ts#L23-L49"
+        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/features/interview/hooks/useAnswerRecorder.ts#L90-L108",
+        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/shared/api/polling.ts#L23-L49",
+        "https://github.com/da960822-ux/facefit/blob/c563771bd414b3ba76ab6322f0e2db14c07fdbeb/src/shared/lib/answer-outbox.ts",
+        "https://github.com/da960822-ux/facefit/blob/5f10ad3e946c23fb9ad16cdd3dc7b55feb8feec5/src/components/facefit/landing/redesign/scenes/Scene06EvidenceScrub.tsx"
       ],
       "decision": {
         "ko": "어떤 답변에 대한 조언인지 알 수 있도록 영상 구간과 코칭 근거를 연결했습니다. 분석을 기다리는 동안에는 다시 시도할 수 있는지도 표시했습니다.",
@@ -454,8 +456,8 @@
       "id": "creator-insights",
       "tier": "core",
       "method": {
-        "ko": "KcELECTRA 오일 미스트 부정 Precision 0.4375 → 0.8047 · XGBoost AUROC 0.667 → 0.80–0.87",
-        "en": "KcELECTRA oil mist negative precision 0.4375 → 0.8047 · XGBoost AUROC 0.667 → 0.80–0.87"
+        "ko": "리뷰 감성 분류 · 제품과 콘텐츠의 평가 기준 분리",
+        "en": "Review sentiment · Separate criteria for product and content"
       },
       "group": "product",
       "period": "2025.10–12",
@@ -464,24 +466,24 @@
         "en": "Beauty reviews and creator partnerships"
       },
       "role": {
-        "ko": "PL · 데이터 분석·지표 설계",
-        "en": "Project Lead · Data Analytics & Metric Design"
+        "ko": "기획·데이터 분석·지표 설계",
+        "en": "Planning · Data analysis · Metric design"
       },
       "status": {
-        "ko": "기업 의뢰 팀 프로젝트 · Render 배포",
-        "en": "Commissioned team project · Deployed on Render"
+        "ko": "기업 의뢰 팀 프로젝트 · 팀 서비스 배포",
+        "en": "Commissioned project · Team deployment"
       },
       "question": {
         "ko": "제품 리뷰로 협업할 크리에이터를 고를 수 있을까요?",
         "en": "Can product reviews tell a brand which creator to work with?"
       },
       "summary": {
-        "ko": "리뷰 12만 건 기반 K-뷰티 크리에이터 매칭 플랫폼에서 리뷰 감성 분석과 제품·크리에이터 평가 지표를 설계하고, 풀스택 서비스를 Render에 배포했습니다.",
-        "en": "I designed review sentiment analysis and product and creator metrics for a K-beauty creator matching platform based on 120,000 reviews, and deployed the full-stack service on Render."
+        "ko": "뷰티 리뷰에서 제품 사용감과 사용법 설명에 대한 반응을 구분했습니다. 저는 분석 기준과 평가 지표를 설계했고, 팀은 이를 서비스에 연결해 배포했습니다.",
+        "en": "I designed criteria to separate reactions to a product from comments on the creator’s instructions. The team integrated the analysis into the service and deployed it."
       },
       "finding": {
-        "ko": "PL로서 뷰티 리뷰 12만 건의 감성 분석과 제품·크리에이터 지표 설계를 이끌었습니다. 팀 평가에서 KcELECTRA의 오일 미스트 부정 분류 정밀도는 0.4375에서 0.8047로, XGBoost의 AUROC는 0.667에서 0.80–0.87로 개선됐습니다. 서비스는 Render에 배포했습니다.",
-        "en": "As Project Lead, I led sentiment analysis of 120,000 beauty reviews and designed the product and creator metrics. In the team evaluation, KcELECTRA’s precision for negative oil mist reviews rose from 0.4375 to 0.8047, and XGBoost AUROC rose from 0.667 to 0.80–0.87. We deployed the full-stack service on Render."
+        "ko": "팀이 기록한 리뷰 분류 결과를 검토했습니다. 협업 후보를 좁히는 모델은 평가 조건이 같은지 확인할 수 없어 수치 비교에서 제외했습니다.",
+        "en": "I reviewed the team’s classification results. The evaluation conditions for partner selection were insufficient for a direct comparison."
       },
       "evidenceLinks": [],
       "decision": {
@@ -600,15 +602,15 @@
       },
       "headline": {
         "ko": "AI가 완료를 보고해도 결과 파일이 없으면 승인을 막도록 설계했습니다.",
-        "en": "I made approval depend on the output file even after an agent reported completion."
+        "en": "I blocked approval when an agent reported completion without delivering the file."
       }
     },
     {
       "id": "dto",
       "tier": "archive",
       "method": {
-        "ko": "서비스 기획 · 4단계 추천·보고서 구조 설계",
-        "en": "Product planning · 4-stage recommendation & report spec"
+        "ko": "서비스 기획 · LangGraph 4노드 구현",
+        "en": "Product planning · Four-node LangGraph implementation"
       },
       "group": "automation",
       "period": "2025",
@@ -617,20 +619,20 @@
         "en": "DTO Dessert"
       },
       "role": {
-        "ko": "PM · 기획·요구사항 설계",
-        "en": "PM · Product Planning & Requirements"
+        "ko": "PM · 요구사항 · LangGraph 경영 상담 구현",
+        "en": "PM · Requirements & LangGraph advisory implementation"
       },
       "status": {
         "ko": "온라인 해커톤 최우수상",
         "en": "Online hackathon · Excellence Award"
       },
       "summary": {
-        "ko": "PM으로서 카페 유형별 메뉴 추천 흐름을 분류·전략 선택·추천·보고서 출력의 네 단계로 설계했습니다. 카페 운영자가 메뉴와 제안 근거를 한 번에 검토할 수 있도록 단계별 요구사항과 보고서 구조를 정의했습니다.",
-        "en": "As PM, I designed a four-stage café-specific menu recommendation flow: classification, strategy selection, recommendation and reporting. I specified each stage and the report structure so operators could review menu suggestions alongside their evidence."
+        "ko": "카페 유형에 맞는 메뉴와 제안 이유를 한 번에 검토할 수 있도록 LangGraph로 분류·전략 선택·추천·보고서 출력의 네 단계를 구현했습니다.",
+        "en": "I implemented a four-node LangGraph workflow that classifies trends, selects a café strategy, suggests menu items and reports the rationale."
       },
       "finding": {
-        "ko": "메뉴 후보와 선정 이유, 참고 자료를 함께 보여 주는 보고서 구조를 정했습니다. 팀원들은 이 요구사항을 네 단계 워크플로에 구현했고, 팀은 온라인 해커톤에서 최우수상을 받았습니다.",
-        "en": "I specified a report that pairs each menu suggestion with its rationale and sources. My teammates implemented those requirements in the four-stage workflow, and the team received an Excellence Award at the online hackathon."
+        "ko": "메뉴 후보와 선정 이유, 참고 자료를 함께 보여 주는 보고서 구조를 정하고 경영 상담의 네 노드를 직접 구현했습니다. 팀은 온라인 해커톤에서 최우수상을 받았습니다.",
+        "en": "I specified the report and implemented the four-node advisory workflow. The team received an Excellence Award at the online hackathon."
       },
       "evidenceLinks": [],
       "decision": {
@@ -642,12 +644,12 @@
         "en": "The public example shows how café type changes the menu recommendation and report rationale for the same trend. The project covered recommendation and report output."
       },
       "teaser": {
-        "ko": "카페에 맞는 신메뉴와 제안 근거",
-        "en": "Menu suggestions tailored to the café"
+        "ko": "LangGraph 4단계로 만드는 카페 맞춤 추천과 보고서",
+        "en": "Café recommendations and reports with a four-node LangGraph"
       },
       "headline": {
-        "ko": "매장 유형에 따라 추천 메뉴와 제안 근거가 달라지도록 네 단계의 요구사항을 설계했습니다.",
-        "en": "I specified a four-stage flow that tailors menu suggestions and their rationale to the café type."
+        "ko": "트렌드 대시보드를 자동 보고서로 바꾸고 경영 상담의 네 단계를 LangGraph로 구현했습니다.",
+        "en": "I turned a trend dashboard into an automated report and implemented its four-node LangGraph advisory flow."
       }
     },
     {
@@ -732,8 +734,8 @@
         "en": "A label alone tells someone little about a match. I compared five factors with the cluster averages to show where the profiles were similar."
       },
       "limit": {
-        "ko": "약 101만 건은 원본 규모입니다. 전처리 후 행 수와 실루엣 점수 산출에 쓴 표본 수는 확인되지 않았습니다.",
-        "en": "The 1.01 million refers to the input dataset. The retained row count and the silhouette sample size are unconfirmed."
+        "ko": "전처리 후 873,173건은 프로젝트 요약에 적힌 값입니다. 실제 군집 입력과 실루엣 점수 산출에 쓴 표본 수는 확인하지 못했습니다.",
+        "en": "The summary reports 873,173 rows after cleaning. The clustering and silhouette sample sizes remain unconfirmed."
       },
       "teaser": {
         "ko": "실루엣 점수와 설명 가능성 사이에서 고른 8가지 유형",
@@ -852,8 +854,8 @@
         "en": "Seoul Commercial District Analysis"
       },
       "role": {
-        "ko": "공공자료 수집·결합·지표 설계·군집화",
-        "en": "Solo Analyst · Data Integration, Metrics & Clustering"
+        "ko": "공공자료 수집·결합 검토·지표와 분류 설계",
+        "en": "Solo analysis · Data joins, metrics and classification design"
       },
       "status": {
         "ko": "개인 분석",
@@ -864,13 +866,13 @@
         "en": "I collected public data on Sinchon and Ahyeon. I aggregated industry sales as currency and hourly foot traffic as people."
       },
       "finding": {
-        "ko": "행정동과 자치구의 경계를 확인한 뒤 업종별 매출액과 시간대별 유동인구를 구분해 분석했습니다.",
-        "en": "I checked the boundaries of each area, then analyzed sales by business type and foot traffic by time of day separately."
+        "ko": "업종별 매출과 유동인구를 따로 집계했습니다. 상권코드와 행정동코드의 대응이 불분명해 지역별 결합 결과는 보류했습니다.",
+        "en": "I summarized sales and foot traffic separately and withheld area-level joins where code mappings were unclear."
       },
       "evidenceLinks": [],
       "decision": {
-        "ko": "집계 지역의 경계가 다르면 같은 동네를 두고도 수치가 달라질 수 있습니다. 자료마다 어느 지역까지 포함하는지 확인하고 비교 단위를 맞췄습니다.",
-        "en": "Differences in geographic units can distort the comparison. I aligned the units and used rules and clusters to interpret spending patterns."
+        "ko": "지역별 집계 범위를 대조해 행정동과 자치구를 구분했습니다. 코드가 연결되지 않은 자료는 상권별 해석에서 제외했습니다.",
+        "en": "I checked geographic coverage and distinguished neighborhoods from districts. Unmatched codes prevented area-level interpretation."
       },
       "limit": {
         "ko": "연령별 집계는 자료마다 단위 표기가 달라 금액과 순위 비교에서 제외했습니다.",
@@ -907,8 +909,8 @@
         "en": "Team Report"
       },
       "summary": {
-        "ko": "분기 자료를 정리하고 Power BI에서 자산, 자본, 매출, 부채총계, 부채비율을 주요 지표로 선정했습니다. 위 그래프는 손익 변동을 따로 살펴본 팀 발표 자료입니다.",
-        "en": "I prepared the quarterly data and selected assets, equity, revenue, liabilities and the debt ratio for Power BI. The chart above is a separate team presentation on earnings."
+        "ko": "분기 자료를 정리하고 Power BI에서 자산, 자본, 매출, 부채총계, 부채비율을 주요 지표로 선정했습니다. 팀 발표에서는 영업이익과 당기순이익이 함께 적자로 바뀐 분기를 짚었습니다.",
+        "en": "I prepared the quarterly data and selected assets, equity, revenue, liabilities and the debt ratio for Power BI. The team presentation identified the quarter when both operating profit and net income turned negative."
       },
       "finding": {
         "ko": "팀 보고서에서 분기별 이익이 크게 변한 시점을 원자료와 다시 대조했습니다.",
@@ -990,7 +992,7 @@
       },
       "copy": {
         "ko": "상품 데이터 검수와 AI 추천 비교 도구를 기획하고 구현했습니다. 검수에서는 배치 품질과 원문 근거를 확인하고, 고친 값은 변경 이력과 다시 대조하도록 만들었습니다. 별도 구조 감시에서 확정된 변경은 LangGraph(interrupt·SQLite 체크포인트) 기반 독립 복구 도구로 검증·승인하도록 설계했습니다.",
-        "en": "I designed and built tools for product data review and AI recommendation comparison. The review checks batch quality and source evidence, then matches corrected values against their change records. Confirmed page changes from separate monitoring are verified and approved in an independent LangGraph tool with interrupt checkpoints in SQLite."
+        "en": "I designed and built tools for product data review and AI recommendation comparison. The review checks batch quality and source evidence, then verifies corrected values against their change records. A reviewer manually hands off confirmed page changes from separate monitoring to an independent LangGraph CLI, where proposed fixes are tested and await human approval at an interrupt with a SQLite checkpoint."
       },
       "projectIds": [
         "review",
@@ -1051,8 +1053,8 @@
         "en": "Gwangju AI Academy · Data Analytics Track (Cohort 6)"
       },
       "copy": {
-        "ko": "상권별 매출과 기업의 재무 자료를 분석했습니다. 해커톤에서는 카페 유형별 4단계 메뉴 제안·보고서 흐름을 기획했습니다.",
-        "en": "I analyzed district sales and corporate financial reports. At a hackathon, I designed a four-stage menu recommendation and reporting workflow tailored by café type."
+        "ko": "상권별 매출과 기업의 재무 자료를 분석했습니다. 해커톤에서는 카페 유형별 메뉴 제안과 보고서 출력을 LangGraph로 구현했습니다.",
+        "en": "I analyzed district sales and corporate financial reports. At a hackathon, I built a four-node LangGraph workflow for café recommendations and reports."
       },
       "projectIds": [
         "districts",

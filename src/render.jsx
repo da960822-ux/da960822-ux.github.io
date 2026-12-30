@@ -22,7 +22,7 @@ export function render(props) {
     (page === 'workshop'
       ? lang === 'ko'
         ? '판정과 재검토, 구조 변경 감시, 마감과 보고, 검증 도구를 18개 가상 사례로 살펴보세요.'
-        : 'Explore 18 fictional scenarios across decision checks, page change monitoring, run reports and verification tools.'
+        : 'Explore 18 simulated scenarios covering verdicts, page monitoring, run reports and verification tools.'
       : data.profile.description[lang] + ' ' + data.profile.bio[lang])
   return {
     title: page === 'home' ? (lang === 'ko' ? '정연석' : 'Yeonseok Jeong') + ' — ' + title : title + ' — ' + (lang === 'ko' ? '정연석' : 'Yeonseok Jeong'),

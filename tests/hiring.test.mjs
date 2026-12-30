@@ -27,7 +27,11 @@ test('The default scene and the annotated video moments are reachable', () => {
     assert.equal(film.chapters.filter(({ at }) => at === film.focusAt).length, 1)
   }
   assert.equal(films.airnote.focusAt, 43)
-  assert.equal(films.facefit.chapters.at(-1).at, 75)
+  assert.deepEqual(films.facefit.chapters.slice(-3).map(c => c.at), [68, 71, 75])
+  assert.match(films.facefit.chapters.at(-2).ko, /결과/)
+  assert.match(films.facefit.chapters.at(-1).en, /preview/)
+  assert.equal(films.batmeori.focusAt, 19)
+  assert.match(films.batmeori.chapters.find(c => c.at === 16).ko, /정리 중/)
 })
 
 test('Playback evidence preserves the last observed point, retry reset and explicit delay', () => {
@@ -45,6 +49,8 @@ test('Playback evidence preserves the last observed point, retry reset and expli
 
 test('The public source and both generated bundles contain no restricted identifiers', () => {
   const restricted = [
+    ['beau', 'tiq'], ['onren', 'der.com'], ['oil ', 'mist'], ['오일 ', '미스트'],
+    ['0.80', '–0.87'], ['0.66', '7 →'], ['stored.status', ': "in_progress"'],
     ['dx', '_v2'], ['dx_', 'repair_graph'], ['DX', 'CHECK'], ['Best', ' Buy'],
     ['Flip', 'kart'], ['Ama', 'zon'], ['12/', '28'], ['fa75', 'd07'],
     ['monitoring_', 'corrections'], ['ai_', 'correction_details'], ['Proton', ' VPN'],

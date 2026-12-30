@@ -223,7 +223,7 @@ function ReviewProcess({ lang, condition }) {
       : [
           ['Screen the batch', 'Check collection quality first. Isolate batches with missing detail records.'],
           ['Gather evidence', 'Gather the source and verified records for the same product. Evidence lookup runs in parallel.'],
-          ['Validate the verdict', 'Resolve explicit values by rule. Check any model-proposed value and quotation against the source.'],
+          ['Validate the verdict', 'Resolve explicit values by rule. Check any model-proposed value and supporting quote against the source.'],
           ['Read back value and history', 'Save confirmed corrections one at a time. Read back the value and the change record for each request.'],
         ]
   return (
@@ -633,11 +633,10 @@ function Partnerships({ lang, query, update, ready }) {
               </div>
               <div className="lens-metrics">
                 <b>{t(creator ? 'creator' : 'product', lang)}</b>
-                <span>KcELECTRA · {tr('부정 정밀도', 'Negative precision')}<strong>0.44 → 0.80</strong></span>
-                <span>XGBoost · AUROC<strong>0.80–0.87</strong></span>
+                <span>{tr('평가 대상', 'Subject')}<strong>{creator ? tr('사용 순서 설명', 'Application steps') : tr('제품 사용감', 'Product texture')}</strong></span>
+                <span>{tr('다음 확인', 'Follow-up')}<strong>{creator ? tr('다른 영상의 반응', 'Other tutorials') : tr('같은 특성의 리뷰', 'Other texture reviews')}</strong></span>
               </div>
-              <small>{tr('점은 선택한 관점을 나타냅니다. 수치는 프로젝트의 모델 평가 결과입니다.',
-                'The dot marks the selected lens. Metrics describe the project models.')}</small>
+              <small>{tr('가상 댓글에서 선택한 평가 대상을 점으로 표시합니다.', 'The dot marks the selected subject in this sample comment.')}</small>
             </div>
             <dl aria-live="polite" aria-atomic="true">
               {lenses[creator ? 'creator' : 'product'].map(([label, value]) => (
@@ -681,7 +680,7 @@ export function Farm({ lang, ready }) {
   const [revision, setRevision] = useState('10')
   const confirmed = revision === '15'
   const latest = revision === '10'
-  const state = confirmed ? tr('확인 완료', 'Confirmed') : latest ? tr('재확인 필요', 'Reconfirm') : tr('확인 전', 'Draft')
+  const published = confirmed || latest
   return (
     <section className="case-evidence-layout case-farm" id="farm-history" tabIndex={-1}>
       <div className="case-figure farm-sheet">
@@ -690,20 +689,21 @@ export function Farm({ lang, ready }) {
         {ready && <div className="case-interaction">
           <Choices label={tr('지시 이력', 'Revision')} name="farm-revision" lang={lang}
             value={revision} onChange={setRevision} options={[
-              ['20', tr('1차 · 20망 (이전)', 'First · 20 sacks (draft)')],
-              ['15', tr('2차 · 15망 (확인 완료)', 'Second · 15 sacks (confirmed)')],
-              ['10', tr('최신 · 10망 (재확인 필요)', 'Latest · 10 sacks (reconfirm)')],
+              ['20', tr('초안 · 20망', 'Draft · 20 sacks')],
+              ['15', tr('v1 · 15망 (확인 완료)', 'v1 · 15 sacks (confirmed)')],
+              ['10', tr('v2 · 10망 (재확인 필요)', 'v2 · 10 sacks (reconfirm)')],
             ]} />
         </div>}
         <div className="farm-latest" role="status" aria-atomic="true">
-          <p>{latest ? tr('최신 지시', 'Current instruction') : tr('이전 지시', 'Earlier instruction')}</p>
+          <p>{latest ? tr('게시 v2', 'Published v2') : confirmed ? tr('게시 v1', 'Published v1') : tr('미게시 초안', 'Unpublished draft')}</p>
           <strong>{tr('양파', 'Onions')} <mark>{revision}</mark>{tr('망', ' sacks')}</strong>
-          <p>{latest ? tr('바뀐 지시를 다시 확인해야 합니다.', 'The revised instruction needs a new confirmation.')
-            : confirmed ? tr('농장주가 확인한 수량으로 두 언어의 안내를 전달합니다.', 'Both translations use the quantity confirmed by the farmer.')
+          <p>{latest ? tr('농장주 게시 완료 · 근로자 재확인 필요', 'Published by the farmer · Worker must confirm again')
+            : confirmed ? tr('농장주 게시 완료 · 근로자 확인 완료', 'Published by the farmer · Confirmed by the worker')
             : tr('농장주가 수량을 확인할 때까지 번역과 전달을 보류합니다.', 'Translation and delivery wait for the farmer to confirm the quantity.')}</p>
           <div className="farm-badges instrument" key={revision}>
-            {['KO', 'VI', 'NE'].map(code => <span key={code} className="signal" data-pass={confirmed}>
-              {code} · {code === 'KO' ? state : confirmed ? tr('전달 완료', 'Sent') : latest ? state : tr('전달 대기', 'On hold')}
+            {['KO', 'VI', 'NE'].map(code => <span key={code} className="signal" data-pass={code === 'KO' ? published : confirmed}>
+              {code} · {code === 'KO' ? (published ? tr('게시 완료', 'Published') : tr('초안', 'Draft'))
+                : confirmed ? tr('확인 완료', 'Confirmed') : latest ? tr('재확인 필요', 'Reconfirm') : tr('전달 대기', 'On hold')}
             </span>)}
           </div>
         </div>
@@ -711,7 +711,7 @@ export function Farm({ lang, ready }) {
           <summary>{tr('변경 이력 보기', 'View instruction history')}</summary>
           <ol>
             <li>
-              <span>{tr('이전 지시 · 농장주 확인', 'Previous revision · confirmed by farm owner')}</span>
+              <span>{tr('게시 v1 · 근로자 확인', 'Published v1 · confirmed by worker')}</span>
               <b>{tr('양파 15망', '15 sacks of onions')}</b>
             </li>
             <li>
@@ -720,13 +720,13 @@ export function Farm({ lang, ready }) {
             </li>
           </ol>
         </details>
-        <p className="farm-print">{tr('최신 지시 10망(재확인 필요) · 이전 지시 15망(농장주 확인) · 최초 기록 20망(확인 전)', 'Latest 10 sacks (reconfirm) · Previous revision 15 sacks (confirmed) · First draft 20 sacks (unconfirmed)')}</p>
+        <p className="farm-print">{tr('게시 v2 10망(근로자 재확인 필요) · 게시 v1 15망(근로자 확인) · 초안 20망', 'v2 · 10 sacks awaiting worker confirmation. v1 · 15 sacks confirmed by worker. Draft · 20 sacks.')}</p>
       </div>
       <div className="case-reading">
         <h3>{tr('확인은 지시마다 따로 받습니다', 'Each revision has its own confirmation')}</h3>
         <p>{tr(
-          '농장주가 15망을 확인한 뒤 10망으로 바꾸면, 10망 지시는 확인 대기 상태로 표시합니다. 이전 확인 기록은 15망 지시에 남습니다.',
-          'If the farm owner confirms 15 sacks and then changes it to 10, the new instruction stays pending. The earlier confirmation belongs to the 15-sack revision.',
+          '농장주가 10망을 미리 보는 동안에는 근로자에게 15망이 보입니다. 10망을 게시하면 두 언어의 안내가 바뀝니다. 근로자의 이전 확인은 15망 지시에 남습니다.',
+          'Workers still see 15 sacks while the farmer previews 10. Publishing the change updates both translations. The worker’s earlier confirmation stays with the 15-sack instruction.',
         )}</p>
         <p>{tr(
           '농장주가 원문의 작업량과 순서를 확인한 뒤 해당 지시를 번역해 근로자에게 전달하도록 설계했습니다.',
@@ -737,18 +737,18 @@ export function Farm({ lang, ready }) {
   )
 }
 
-export default function CaseDemo({ id, ...props }) {
+export default function CaseDemo({ id, part, ...props }) {
   if (id === 'review')
     return (
       <>
-        <div className="case-evidence-layout">
+        {part !== 'monitoring' && <div className="case-evidence-layout">
           <Review {...props} />
           <div className="case-reading">
             <h3>{bilingual(props.lang, '정정 전후에 무엇을 확인할까요?', 'What do we check before and after a correction?')}</h3>
             <ReviewProcess lang={props.lang} condition={props.query.condition} />
           </div>
-        </div>
-        <Monitoring {...props} />
+        </div>}
+        {part !== 'review' && <Monitoring {...props} />}
       </>
     )
   if (id === 'recommendations') return <Recommendations {...props} />

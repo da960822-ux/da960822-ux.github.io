@@ -599,7 +599,6 @@ a:is(:hover, :focus-visible) .arrow {
   background: radial-gradient(ellipse, #ffb68a48, #ffb68a20 34%, transparent 70%);
 }
 [data-lit] .tilt-light { opacity: 1; }
-@view-transition { navigation: auto; }
 @media screen and (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) { animation: archive-page-out .16s ease-in both; }
   ::view-transition-new(root) { animation: archive-page-in .24s var(--ease) both; }

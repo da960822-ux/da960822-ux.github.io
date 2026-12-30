@@ -57,8 +57,8 @@ export function StrokeReplay({ ko }) {
       <div>
         <h2>{ko ? '1ms 차이로 선이 끊기는 이유' : 'Why a single millisecond breaks the line'}</h2>
         <p>{ko
-          ? '손을 빨리 찾더라도 멀리 이동했다면 두 점 사이에 의도하지 않은 선이 그어집니다. 마지막 점에서 280ms 이내에 돌아오고, 정규화한 두 좌표 사이의 거리가 0.14 이하여야만 획을 잇도록 했습니다.'
-          : 'A quick return can still leave a stray line if the hand moved too far. I required both a return within 280 ms of the last point and a distance of at most 0.14 between normalized coordinates.'}</p>
+          ? '손을 빨리 찾더라도 멀리 이동했다면 두 점 사이에 의도하지 않은 선이 그어집니다. 이 시험에서는 마지막 점을 찍고 280ms 이내에 돌아오고, 정규화한 두 좌표 사이의 거리가 0.14 이하여야만 획을 잇도록 했습니다.'
+          : 'A quick return can still leave a stray line if the hand moved too far. This test requires both a return within 280 ms of the last point and a distance of at most 0.14 between normalized coordinates.'}</p>
         <p>{ko
           ? '거리를 0.13으로 고정하면 280ms에는 이어지고 281ms에는 끊깁니다. 시간을 280ms로 고정해도 거리를 0.15로 늘리면 새 획이 시작됩니다.'
           : 'At a distance of 0.13, the stroke connects at 280 ms and restarts at 281 ms. Hold time at 280 ms and increase the distance to 0.15 to see a restart.'}</p>

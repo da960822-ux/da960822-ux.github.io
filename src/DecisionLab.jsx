@@ -103,7 +103,7 @@ function ReviewLab({ lang, query, update, ready }) {
     )}</p>
     <div className="lab-layout">
       {ready && <fieldset>
-        <legend>{t('공개용 가상 사례', 'Fictional test cases')}</legend>
+        <legend>{t('공개용 가상 사례', 'Simulated cases')}</legend>
         {Object.entries(reviewCases).map(([id, entry]) => <label className="lab-evidence-row" key={id}>
           <input type="radio" name="review-lab-case" value={id} checked={caseId === id}
             aria-labelledby={`lab-case-${id}`} aria-describedby={`lab-evidence-${id}`}
@@ -149,7 +149,7 @@ function ReviewLab({ lang, query, update, ready }) {
       </div>
     </div>
     {!ready && <table className="lab-scenario-table">
-      <caption>{t('다른 가상 사례', 'Other fictional cases')}</caption>
+      <caption>{t('다른 가상 사례', 'Other simulated cases')}</caption>
       <thead><tr><th scope="col">{t('사례', 'Case')}</th><th scope="col">{t('결과', 'Result')}</th></tr></thead>
       <tbody>{Object.entries(reviewCases).filter(([id]) => id !== caseId).map(([id, entry]) => {
         const { state } = replayReview(reviewInitial, entry.events).at(-1)

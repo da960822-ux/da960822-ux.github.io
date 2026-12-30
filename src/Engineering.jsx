@@ -19,7 +19,7 @@ const studies = [
   {
     id: 'airnote',
     title: ['손을 다시 찾았을 때 획을 잇는 기준', 'Decide when to reconnect a stroke'],
-    input: ['판서 도중 손 추적이 끊겼다가 280ms 뒤 돌아옵니다. 두 시험에서 돌아온 위치를 바꿉니다.', 'Tracking drops during a stroke and returns after 280 ms. Two test inputs vary where the hand returns.'],
+    input: ['마지막 점을 찍고 280ms 뒤에 손이 돌아옵니다. 손바닥 크기를 0.12로 고정하고 복귀 위치를 바꿉니다.', 'The hand returns 280 ms after the last point. Both trials use a normalized palm size of 0.12 and vary the return position.'],
     rule: ['마지막 유효 좌표에서부터 흐른 시간과 이동 거리가 모두 기준 안에 있어야 획을 잇습니다.', 'The engine checks elapsed time and distance from the last valid point. Both must be within limits.'],
     outcome: ['공개 판서 엔진의 경계 시험에서 거리 0.13은 연결됐고, 0.15는 새 획으로 시작했습니다.', 'The published engine’s boundary tests joined the point at distance 0.13 and started a new stroke at 0.15.'],
     scope: ["팀 프로젝트 · PM·엔지니어링 (최우수상) — MediaPipe 손동작 판별과 판서 복구 엔진을 구현했습니다(음성 매칭은 팀원 구현).","Team project · PM & Engineering (Excellence Award) — Built MediaPipe gesture recognition and the stroke recovery engine (voice matching by teammate)."],
@@ -108,8 +108,8 @@ function ApprovalGate({ alternate: approved, t }) {
             </svg>
             GET /tasks/42 · READ-BACK
           </div>
-          <div className="eng-stored">stored.status: <b>{approved ? '"completed"' : '"in_progress"'}</b></div>
-          <p>✓ {approved ? t('완료 상태 일치 확인', 'Completion confirmed') : t('부분 저장 없음 확인', 'No partial write')}</p>
+          <div className="eng-stored">state <b>{approved ? '== "completed"' : '!= "completed"'}</b></div>
+          <p>✓ {approved ? t('완료 상태 일치 확인', 'Completion confirmed') : t('미완료 상태 확인', 'Task still incomplete')}</p>
         </div>
       </div>
     </div>

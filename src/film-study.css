@@ -86,23 +86,6 @@
   font-weight: 700;
   line-height: 1.1;
 }
-.field-tests {
-  margin-top: 22px;
-  max-width: 36em;
-  font-size: clamp(1.1rem, 1.45vw, 1.32rem);
-}
-.field-tests dt {
-  margin-bottom: 4px;
-  font-weight: 700;
-}
-.field-tests dd {
-  color: var(--black);
-  margin-bottom: 20px;
-}
-.outcome .film-limit {
-  color: var(--muted);
-  font-size: 1.06rem;
-}
 .stroke-proof > div {
   padding-top: 20px;
 }
@@ -246,7 +229,7 @@
   .film-study figure svg {
     max-height: 64px;
   }
-  .field-tests, .film-study > div > p {
+  .film-study > div > p {
     font-size: 13px;
     max-width: none;
   }

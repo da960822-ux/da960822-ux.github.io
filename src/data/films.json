@@ -3,7 +3,7 @@
     "ko": "농장주의 사투리 지시가 베트남어 작업 안내로 바뀌는 과정입니다.",
     "en": "A farmer speaks in a regional dialect. A worker receives step-by-step instructions in Vietnamese.",
     "duration": 54,
-    "focusAt": 16,
+    "focusAt": 19,
     "portrait": true,
     "comparisons": [
       {
@@ -29,6 +29,15 @@
       },
       {
         "at": 16,
+        "ko": "AI가 작업 정리 중",
+        "en": "Processing the recording",
+        "note": {
+          "ko": "농장주가 녹음한 지시에서 작업을 추출하는 중입니다.",
+          "en": "The system is extracting tasks from the farmer’s recording."
+        }
+      },
+      {
+        "at": 19,
         "ko": "수량과 작업 순서 확인",
         "en": "Check quantities and steps",
         "note": {
@@ -134,12 +143,30 @@
         }
       },
       {
-        "at": 75,
-        "ko": "분석 결과와 연습 과제",
-        "en": "Review feedback and next steps",
+        "at": 68,
+        "ko": "답변 녹화",
+        "en": "Record an answer",
         "note": {
-          "ko": "1분 8초에는 답변을 녹화 중입니다. 1분 15초부터 답변을 다시 보고 피드백과 다음 연습 과제를 확인합니다.",
-          "en": "Recording is in progress at 1:08. From 1:15, the candidate reviews the answer, feedback and next practice goals."
+          "ko": "면접 질문이 끝나고 오른쪽에 답변 녹화 상태가 표시됩니다.",
+          "en": "The recording indicator appears beside the interview question."
+        }
+      },
+      {
+        "at": 71,
+        "ko": "면접 결과 목록",
+        "en": "Interview results",
+        "note": {
+          "ko": "지난 면접 화면에 연습 기록이 표시됩니다.",
+          "en": "The interview history page lists earlier practice sessions."
+        }
+      },
+      {
+        "at": 75,
+        "ko": "답변 탐색 기능 소개",
+        "en": "Answer review preview",
+        "note": {
+          "ko": "영상에서 다시 연습할 부분을 찾는 기능을 소개합니다.",
+          "en": "This segment introduces the feature for finding moments to practice in a recorded answer."
         }
       }
     ]

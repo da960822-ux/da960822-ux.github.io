@@ -290,6 +290,60 @@
   .project .folio-role {
     margin-top: 8px;
   }
+  .project .folio-question {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .project .deep-section {
+    display: block;
+    padding-block: 7px;
+    break-inside: auto;
+  }
+  .deep-section > :first-child {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .project .deep-section h2 {
+    font-size: 17px;
+  }
+  .project .deep-content p {
+    max-width: none;
+    line-height: 1.5;
+    orphans: 3;
+    widows: 3;
+  }
+  .deep-index {
+    margin-bottom: 3px;
+  }
+  .deep-table-wrap, .deep-diagram, .deep-flow {
+    margin-top: 8pt;
+  }
+  .deep-table caption {
+    break-after: avoid;
+  }
+  .deep-table tr, .deep-diagram, .deep-flow {
+    break-inside: avoid;
+  }
+  .deep-table :is(th, td) {
+    padding: 5pt 7pt;
+  }
+  .deep-diagram ol, .deep-flow {
+    padding: 7pt;
+  }
+  .deep-content > :has(+ .ink-link) {
+    break-after: avoid;
+  }
+  .deep-content > .ink-link {
+    min-height: 0;
+    margin-top: 4pt;
+  }
+  .project .deep-study .study {
+    padding-block: 7pt;
+  }
+  .project .deep-study .study-figure {
+    margin-block: 6pt;
+    padding-block: 8pt;
+  }
   .project .case-figure {
     padding: 16px;
     break-inside: auto;
@@ -311,6 +365,9 @@
   }
   .project .case-monitor {
     break-before: page;
+  }
+  .project .deep-study :is(.case-monitor, .decision-lab) {
+    break-before: auto;
   }
   .ws .ws-reference-module {
     break-inside: avoid;

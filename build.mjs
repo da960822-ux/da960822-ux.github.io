@@ -147,6 +147,7 @@ async function page(lang, kind, path, id = '', alias = false) {
   const html = `<!doctype html>
 <html lang="${lang}" data-type="software" data-motion="swiss"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@view-transition { navigation: auto; }</style>
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website"><meta name="page-type" content="software"><meta name="site-kind" content="software">

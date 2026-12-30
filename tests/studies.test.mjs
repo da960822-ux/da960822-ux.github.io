@@ -67,23 +67,73 @@ test('Both languages surface LangGraph approval and retain the scope tables and 
     const home = read(`dist/${lang}/index.html`)
     const workshopHtml = read(`dist/${lang}/workshop/index.html`)
     assert(html.includes('id="execution-scope"'))
-    assert(html.includes('class="review-flow"'))
-    const scope = html.slice(html.indexOf('id="execution-scope"'))
-    const summary = scope.match(/<div class="recovery-summary">([\s\S]*?)<\/div><details>/)?.[1]
-    assert(summary, 'Recovery summary must appear before the scope tables')
-    assert.equal((summary.match(/<li>/g) || []).length, 5)
-    for (const term of ['LangGraph', 'StateGraph', 'interrupt', 'SQLite', '.patch']) assert(summary.includes(term), term)
-    assert(scope.includes('module=skills&amp;skill=approval#work-skills'))
+    const repair = html.slice(html.indexOf('id="selector-repair"'), html.indexOf('id="review-records"'))
+    assert.equal((repair.match(/<li\b/g) || []).length, 5)
+    for (const term of ['LangGraph', 'StateGraph', 'triage', 'propose', 'verify_ab', 'approve', 'emit_patch', 'interrupt', 'SQLite', '.patch']) assert(repair.includes(term), term)
+    assert(repair.includes('module=skills&amp;skill=approval#work-skills'))
+    for (const [index, anchor, end] of [[0, 'review-records', 'execution-scope'], [1, 'execution-scope', 'project-nav']]) {
+      const section = html.slice(html.indexOf(`id="${anchor}"`), html.indexOf(end, html.indexOf(`id="${anchor}"`) + anchor.length))
+      for (const row of review.executionScope[index].rows) assert(section.includes(row.title[lang]))
+      assert(!section.includes('<details><summary>' + review.executionScope[index].title[lang]))
+    }
     assert(home.includes(review.method[lang]))
     assert(home.includes(data.career.find(({ projectIds }) => projectIds.includes('review')).copy[lang]))
     for (const copy of [skills.title, skills.question, approval.title, approval.source]) {
       assert(workshopHtml.includes(copy[lang]), copy[lang])
     }
     assert(html.includes('class="lab-scenario-table"'))
-    assert.equal((html.match(/<th scope="row">/g) || []).length, 17)
     assert(html.includes('<code>VERIFY_PENDING</code>'))
     const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;').replaceAll("'", '&#x27;')
     assert(html.includes('<pre><code>' + escape(source.trim()) + '</code></pre>'))
+  }
+})
+
+test('Deep studies use five bilingual sections and preserve their demonstrations', () => {
+  const deep = JSON.parse(read('src/data/deep-studies.json'))
+  assert.deepEqual(Object.keys(deep).sort(), data.projects.map(p => p.id).sort())
+  assert.equal(data.projects.filter(p => p.tier === 'core').length, 8)
+  const links = {
+    review: ['review-demo', 'monitoring', 'lab', 'review-quality', 'review-write', 'selector-repair', 'review-records', 'execution-scope'],
+    recommendations: ['recommendation-demo', 'lab'], 'creator-insights': ['partnership-demo', 'lab'],
+    facefit: ['replay', 'proof', 'scene-heading'], airnote: ['replay', 'proof', 'scene-heading'],
+    batmeori: ['farm-history', 'proof', 'scene-heading'], goat: ['study-title', 'proof'],
+    'ai-office': ['study-title', 'proof'], dto: ['study-title', 'dto-flow'],
+  }
+  for (const lang of ['ko', 'en']) for (const [id, sections] of Object.entries(deep)) {
+    assert.equal(sections.length, 5)
+    assert(sections.at(-1).evidence[lang], id)
+    const steps = sections[0].diagram[lang]
+    assert(steps.length >= 3 && steps.length <= 4 && steps.every(([label, action]) => label && action), id)
+    assert(sections.some(s => s.table?.rows.length), id)
+    const html = read(`dist/${lang}/projects/${id}/index.html`)
+    const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#x27;')
+    assert(html.indexOf('@view-transition') > 0 && html.indexOf('@view-transition') < html.indexOf('rel="stylesheet"'))
+    assert(html.includes('class="deep-diagram"'))
+    assert(html.includes('class="deep-table"'))
+    for (const section of sections) {
+      assert(section.text[lang] && section.title[lang])
+      assert(html.includes(escape(section.title[lang])), section.id)
+      for (const line of section.text[lang].split('\n')) assert(line && html.includes(escape(line)), section.id)
+      assert.equal(html.split(`id="${section.id}"`).length - 1, 1, `${id}/${section.id}`)
+    }
+    for (const anchor of links[id] ?? ['study-title']) assert.equal(html.split(`id="${anchor}"`).length - 1, 1, `${id}/${anchor}`)
+    assert(!html.includes('class="folio-split folio-intro"'))
+    if (id === 'dto') for (const term of ['LangGraph', 'trend', 'subtitle', 'analysis', 'recommendations', 'sources']) assert(html.includes(term))
+  }
+  for (const [id, sections] of Object.entries(deep)) {
+    const korean = sections.reduce((count, section) => count + section.text.ko.replaceAll('\n', '').length, 0)
+    const english = sections.reduce((count, section) => count + section.text.en.trim().split(/\s+/).length, 0)
+    const core = data.projects.find(p => p.id === id).tier === 'core'
+    assert(korean >= (core ? 1200 : 700) && korean <= (core ? 2000 : 1100), `${id} Korean: ${korean}`)
+    assert(english >= (core ? 250 : 150) && english <= (core ? 420 : 240), `${id} English: ${english}`)
+  }
+  assert.equal(deep.review[1].table.rows.length, 4)
+  assert.equal(deep.review[2].table.rows.length, 5)
+  assert.equal(deep.dto[1].table.rows.length, 4)
+  for (const lang of ['ko', 'en']) {
+    const home = read(`dist/${lang}/index.html`)
+    for (const id of ['workshop', 'airnote', 'batmeori', 'goat']) assert(home.includes(`id="cover-${id}"`), id)
   }
 })
