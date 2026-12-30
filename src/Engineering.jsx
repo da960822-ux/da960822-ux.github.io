@@ -21,9 +21,9 @@ const studies = [
     title: ['손을 다시 찾았을 때 획을 잇는 기준', 'Decide when to reconnect a stroke'],
     input: ['마지막 점을 찍고 280ms 뒤에 손이 돌아옵니다. 손바닥 크기를 0.12로 고정하고 복귀 위치를 바꿉니다.', 'The hand returns 280 ms after the last point. Both trials use a normalized palm size of 0.12 and vary the return position.'],
     rule: ['마지막 유효 좌표에서부터 흐른 시간과 이동 거리가 모두 기준 안에 있어야 획을 잇습니다.', 'The engine checks elapsed time and distance from the last valid point. Both must be within limits.'],
-    outcome: ['공개 판서 엔진의 경계 시험에서 거리 0.13은 연결됐고, 0.15는 새 획으로 시작했습니다.', 'The published engine’s boundary tests joined the point at distance 0.13 and started a new stroke at 0.15.'],
-    scope: ["팀 프로젝트 · PM·엔지니어링 (최우수상) — MediaPipe 손동작 판별과 판서 복구 엔진을 구현했습니다(음성 매칭은 팀원 구현).","Team project · PM & Engineering (Excellence Award) — Built MediaPipe gesture recognition and the stroke recovery engine (voice matching by teammate)."],
-    sources: [[1, '획 복귀 분기', 'Stroke recovery logic'], [2, '가까운·먼 복귀 시험', 'Near and distant return tests']],
+    outcome: ['공개 엔진에 입력을 바꿔 넣어 보니 거리 0.13에서는 획을 잇고 0.15에서는 새로 시작했습니다. 이때의 거리 기준은 0.14입니다.', 'In a separate replay of the published engine, a distance of 0.13 continued the stroke and 0.15 started a new one. The limit for this input was 0.14.'],
+    scope: ["PM으로 발표 흐름을 설계하고 MediaPipe 제스처 엔진을 구현했습니다. 음성 주석의 판정 기준도 설계했고 매칭 구현은 팀원이 맡았습니다.","As PM, I designed the presentation flow and built the MediaPipe gesture engine. I defined voice annotation criteria and a teammate implemented matching."],
+    sources: [[1, '획 복귀 분기', 'Stroke recovery logic'], [2, '별도 공개 시험 · 120/680ms', 'Published tests · 120/680 ms']],
   },
   {
     id: 'ai-office',
@@ -325,8 +325,8 @@ export default function Engineering({ lang, href, ready, query = {}, update }) {
     <section className="engineering" id="engineering" aria-labelledby="engineering-title" ref={section}>
       <div className="wrap engineering-shell">
         <header className="engineering-intro">
-          <h2 id="engineering-title">{t('실패를 처리하는 코드', 'Code for the failure paths')}</h2>
-          <p>{t('실패를 어떻게 처리했는지 공개 코드와 가상 실험으로 확인할 수 있습니다.', 'Explore how failures are handled through public code and a fictional experiment.')}</p>
+          <h2 id="engineering-title">{t('제품 안의 기술 결정', 'Engineering decisions')}</h2>
+          <p>{t('녹화, 판서, 작업 승인에서 한 가지 조건을 바꾸면 결과가 어떻게 달라지는지 비교해 보세요.', 'Change one condition in recording, handwriting or approval and compare the outcomes.')}</p>
         </header>
         {interactive && (
           <fieldset className="engineering-choices">

@@ -392,24 +392,24 @@ export default function Archive({ lang, href, openWorkshop }) {
     <section ref={archive} id="archive" className="wrap" aria-labelledby="ar-title">
       <div className="ar-bio">
         <Name lang={lang} />
-        <p className="ar-meta-strip">
-          {lang === 'ko'
-            ? 'Syntrix Corp. · Python · FastAPI · React · TypeScript · 수상 6건 · 원스토어 출시'
-            : 'Syntrix Corp. · Python · FastAPI · React · TypeScript · 6 Awards · 1 Shipped App'}
-        </p>
+        <div className="ar-meta-strip">
+          <a href="#career">{lang === 'ko' ? '신트릭스 · AI 자동화 개발자' : 'Syntrix · AI automation developer'}</a>
+          <a href="#awards">{lang === 'ko' ? '수상 6건' : '6 awards'}</a>
+          <a href="#career-goat">{lang === 'ko' ? '원스토어 출시' : 'App launch'}</a>
+        </div>
         <p className="ar-intro-reveal">
           {lang === 'ko' ? (
             <>
-              상품 검수와 AI 추천 분석을
-              <br /> 자동화하는 도구를 만듭니다.
+              AI 업무 자동화를 직접 구현하는
+              <br /> 제품 기획자입니다.
             </>
           ) : (
-            'I build automation tools for product data verification and AI recommendation analysis.'
+            'I design and build AI products that automate everyday work.'
           )}
         </p>
         <div className="ar-actions ar-intro-reveal">
-          <a className="ar-cta" data-magnetic="" href="#engineering"><span>
-            {lang === 'ko' ? '구현과 코드 보기' : 'Explore code'}
+          <a className="ar-cta" data-magnetic="" id="intro-review" href={href('projects/review/', { from: 'intro' })}><span>
+            {lang === 'ko' ? '검수 자동화 보기' : 'Review system'}
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -428,10 +428,14 @@ export default function Archive({ lang, href, openWorkshop }) {
             {lang === 'ko' ? '시연 영상' : 'Demos'}
           </span></a>
         </div>
-        <a className="ar-proof ink-link" href="#showcase">
-          {lang === 'ko' ? '업무 사례와 판정 실험' : 'Work examples and experiments'}
-          <Arrow />
-        </a>
+        <div className="ar-proof">
+          <a className="ink-link" id="intro-recommendations" href={href('projects/recommendations/', { from: 'intro' })}>
+            {lang === 'ko' ? 'AI 추천 비교' : 'AI recommendations'} <Arrow />
+          </a>
+          <a className="ink-link" href="#engineering">
+            {lang === 'ko' ? '구현과 코드' : 'Code walkthrough'} <Arrow />
+          </a>
+        </div>
       </div>
       <div className="ar-stack">
         <div className="ar-floor" />

@@ -504,6 +504,30 @@
 .farm-history span {
   font-size: 0.875rem;
 }
+@media screen and (max-width: 540px) {
+  .case-review[id] {
+    scroll-margin-top: 18px;
+  }
+  .case-review .case-help {
+    margin: 0 0 8px;
+    line-height: 1.35;
+  }
+  .case-review .review-ledger {
+    margin-top: 7px;
+  }
+  .review-ledger > .review-outcome {
+    grid-row: 1;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 0;
+  }
+  .review-ledger .review-outcome strong {
+    font-size: 0.94rem;
+  }
+  .review-ledger > div:nth-child(-n+2) {
+    border-top: 1px solid var(--rule);
+  }
+}
 @media (max-width: 420px) {
   .case-partnership dl > div {
     grid-template-columns: 1fr;

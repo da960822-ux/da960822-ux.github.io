@@ -71,7 +71,7 @@ function Viewer({ images, index, lang, src, select, close }) {
               </button>
             </>
           )}
-          <button className="viewer-fit" onClick={() => setZoom(!zoom)}>
+          <button className="viewer-fit" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
             {zoomLabel}
           </button>
           <button onClick={() => dialog.current.close()} aria-label={ko ? '닫기' : 'Close'}>
@@ -255,7 +255,7 @@ export default function Media({ id, lang, href, ready }) {
           )}
           {!image && <img className="paper-frame" src={poster} alt="" hidden={!failed} />}
           {image && (
-            <a href={src(image.file)} onClick={(e) => enlarge(e, index)}>
+            <a key={image.file} href={src(image.file)} onClick={(e) => enlarge(e, index)}>
               <img
                 src={src(image.file)}
                 alt={image[lang]}
@@ -313,7 +313,7 @@ export default function Media({ id, lang, href, ready }) {
           </div>
           {ready && !failed && (
             <div className="scene-note" id="scene-note">
-              <h3>
+              <h3 key={detail.at}>
                 <span>{time(detail.at)}</span>
                 {detail[lang]}
               </h3>

@@ -54,7 +54,7 @@ for (const p of projects) {
     assert(p[field].ko && p[field].en, p.id + '/' + field)
   }
 }
-// Routes share one cached ES module. Keep file:// previews usable without a module server.
+// Load case studies only on detail pages. Keep file:// previews self-contained.
 for (const offline of [false, true]) {
   const result = await build({
     ...common,
@@ -70,6 +70,8 @@ for (const offline of [false, true]) {
         output: {
           format: offline ? 'iife' : 'es',
           inlineDynamicImports: offline,
+          // Both entry and detail must import the same React instance, independent of the entry query.
+          manualChunks: offline ? undefined : { app: ['src/App.jsx'] },
           entryFileNames: offline ? 'offline.js' : 'site.js',
           chunkFileNames: 'assets/[name]-[hash].js',
           assetFileNames: '[name][extname]',

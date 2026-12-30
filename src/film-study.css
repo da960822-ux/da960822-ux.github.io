@@ -65,7 +65,6 @@
 }
 .field-slip dl > div {
   padding: clamp(10px, 1.5vw, 24px);
-  border-radius: 5px;
   background: var(--pass-paper);
   border-top: 3px solid var(--sage);
 }
@@ -237,3 +236,14 @@
     break-inside: avoid;
   }
 }
+
+.stroke-evidence {
+  border-block: 1px solid var(--rule);
+  margin-bottom: clamp(32px, 5vw, 72px);
+}
+.stroke-evidence summary {
+  padding-block: 18px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.stroke-evidence summary:is(:hover, :focus-visible) { color: var(--keyword); }

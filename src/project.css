@@ -52,7 +52,7 @@
   gap: clamp(32px, 6vw, 100px);
   padding-block: clamp(28px, 4vw, 58px) clamp(30px, 4.4vw, 64px);
 }
-.folio-title p:not(.folio-question) {
+.folio-title p:first-child {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -76,12 +76,18 @@
   text-decoration-thickness: 1px;
 }
 .folio-role .ink-link::after { display: none; }
+.folio-purpose {
+  margin-top: 14px;
+  font-weight: 650;
+  font-size: clamp(1.13rem, 1.75vw, 1.6rem);
+  line-height: 1.38;
+}
 .folio-question {
-  font-weight: 630;
-  max-width: 57ch;
+  font-weight: 480;
+  max-width: 64ch;
   text-wrap: pretty;
-  margin-top: clamp(14px, 1.65vw, 24px);
-  font-size: clamp(1.16rem, 1.68vw, 1.55rem);
+  margin-top: 9px;
+  font-size: clamp(1.04rem, 1.36vw, 1.32rem);
   line-height: 1.48;
   color: var(--black);
 }
@@ -125,6 +131,7 @@
 .deep-section:first-child {
   border-color: var(--olive);
 }
+.deep-section:target .deep-index { color: var(--fault); font-weight: 700; }
 .deep-section h2 {
   font-size: clamp(1.4rem, 2.35vw, 2.2rem);
   letter-spacing: -.03em;
@@ -487,7 +494,7 @@
     font-size: clamp(2rem, 8.6vw, 3rem);
     line-height: 1.14;
   }
-  .folio-title p:not(.folio-question) {
+  .folio-title p:first-child {
     margin-bottom: 8px;
   }
   .folio-top .date {
@@ -608,3 +615,22 @@
     font-size: 12px;
   }
 }
+
+.scope-link svg { rotate: 135deg; flex: none; }
+.folio-role .scope-link { max-width: 100%; padding-right: 5px; min-height: 0; line-height: 1.5; }
+.folio-role .scope-link:hover { color: var(--keyword); }
+@media screen and (min-width: 961px) {
+  .deep-section > :first-child {
+    position: sticky;
+    top: calc(var(--mast-height) + 32px);
+    align-self: start;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .deep-section:target .deep-index { animation: find-chapter 300ms var(--ease); }
+  .next-project strong { transition: color 150ms; }
+}
+.next-project:is(:hover, :focus-visible) strong { color: var(--fault); }
+@keyframes find-chapter { from { transform: translateX(-6px); } }
+
+.deep-study > :is(.media-gallery, .media-spread) { margin-bottom: clamp(36px, 5vw, 76px); }

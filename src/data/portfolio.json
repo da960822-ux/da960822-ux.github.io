@@ -16,16 +16,16 @@
       "en": "AI & Automation Developer"
     },
     "intro": {
-      "ko": "AirNote에서는 발표자가 손짓으로 글씨를 쓸 수 있도록 손이 잠깐 사라져도 획을 잇는 기능을 만들었습니다. 상품 데이터 검수에서는 첫 판정의 인용을 원문에 대조하고, 근거를 다시 확인할 수 있을 때 두 번째 판정을 요청하도록 구현했습니다.",
-      "en": "For AirNote, I built gesture controls that let presenters keep writing after a brief loss of hand tracking. In product data review, I checked the first verdict’s supporting quote against the source and requested a second verdict when the evidence could be checked again."
+      "ko": "AirNote에서 PM으로 발표 흐름을 설계하고 손짓으로 자료를 가리키고 판서하고 넘기는 제스처 엔진을 구현했습니다. 상품 데이터 검수에서는 원문 근거로 정정·유지·보류를 구분하고 저장 결과를 다시 확인하는 프로그램을 만들었습니다.",
+      "en": "As AirNote’s PM, I designed the presentation flow and built the gesture engine for pointing, writing and changing slides. At work, I built a system that checks product data against its source and verifies each saved change."
     },
     "examples": [
       {
         "id": "airnote",
-      "tier": "core",
+        "tier": "core",
         "copy": {
-          "ko": "발표하다 손이 잠깐 사라지면, 쓰던 획은 어떻게 이을까요?",
-          "en": "How do you reconnect a pen stroke when a presenter’s hand slips out of view?"
+          "ko": "발표 중 자연스러운 손짓과 페이지를 넘기는 명령을 어떻게 구분할까요?",
+          "en": "How can a webcam tell a presenter’s hand gesture from a command to turn the page?"
         }
       },
       {
@@ -37,8 +37,8 @@
       }
     ],
     "bio": {
-      "ko": "AI가 내놓은 답을 언제 쓸 수 있는지 확인하는 일을 합니다. 팀 프로젝트에서는 PM과 개발 리드(PL)를 맡아 제스처 판별과 영상 녹화 기능을 구현했습니다.",
-      "en": "I build checks around AI output. In team projects, I worked as a PM and tech lead and implemented gesture recognition and browser recording."
+      "ko": "밭머리에서는 농장주의 말을 작업별로 나눠 근로자가 보고 따라 할 영상과 연결했습니다. AirNote에서는 발표자가 손짓으로 자료를 넘기고 판서하는 제스처 엔진을 만들었습니다.",
+      "en": "I matched a farmer’s spoken instructions to videos workers can follow in Batmeori. In AirNote, I built the gesture engine for writing on slides and changing pages."
     },
     "roleProof": {
       "ko": "상품 데이터 검수 프로그램과 AI 추천 비교 도구는 기획부터 개발, 검증까지 직접 맡았습니다.",
@@ -83,8 +83,8 @@
         "en": "Product data review automation"
       },
       "role": {
-        "ko": "기획·구현 · 검수 파이프라인·검증",
-        "en": "Lead · Verification Pipeline"
+        "ko": "기획·개발·검증",
+        "en": "Product design · Development · Verification"
       },
       "status": {
         "ko": "실무 구축 · 운영 검수",
@@ -95,8 +95,8 @@
         "en": "When can I fill in a missing review count with zero?"
       },
       "summary": {
-        "ko": "수집 상태가 나쁜 배치는 먼저 격리했습니다. 근거 조회와 판정은 병렬로 처리하고, 확정 값은 한 건씩 저장한 뒤 값과 변경 이력을 다시 확인했습니다. 확정된 페이지 구조 변경은 별도 LangGraph 도구에서 오프라인 A/B 시험과 사람 승인을 거쳐 패치 파일로 분리했습니다.",
-        "en": "I isolated poor-quality batches before review. Evidence lookup and verdicts ran in parallel. I saved confirmed corrections one at a time and read back each value and its change record. Confirmed page structure changes are verified in a separate LangGraph tool through offline A/B testing and human approval before producing a patch file."
+        "ko": "검수 담당자가 수집된 상품 정보를 확인할 수 있도록 검수 기준과 파이프라인을 기획·구현했습니다. 근거가 부족한 값은 보류하고 정정 후 저장 결과와 이력을 다시 확인합니다.",
+        "en": "I designed and built a product data review pipeline that checks source evidence, holds uncertain cases, and verifies corrected values against their change records."
       },
       "finding": {
         "ko": "같은 값을 두 번 제출할 수 있는 상황을 나눠 판단했습니다. 제출 응답이 끊긴 경우에는 값과 이번 요청의 변경 기록을 다시 확인하도록 설계했습니다.",
@@ -112,12 +112,12 @@
         "en": "The public demo uses fictional inputs and simulated writes. Page change monitoring runs separately. A reviewer tests and approves proposed extraction rules in an independent CLI."
       },
       "teaser": {
-        "ko": "근거가 있는 값만 고치고 저장을 다시 확인하는 검수",
-        "en": "Correcting values with evidence and verifying each write"
+        "ko": "수집 오류와 실제 누락을 가려내고, 고친 값이 저장됐는지까지 확인합니다.",
+        "en": "A missing value can mean a failed collection or a gap in the source. The system checks both and verifies each correction."
       },
       "headline": {
-        "ko": "근거가 있는 값만 고치고, 고친 뒤에는 값과 변경 이력을 다시 확인했습니다.",
-        "en": "I corrected values with supporting evidence and read back each correction and its change record."
+        "ko": "상품 원문을 병렬로 대조하고 검증된 정정만 순서대로 저장하도록 설계했습니다. 저장 응답이 끊겨도 값과 요청 이력을 함께 읽어 중복 정정을 막습니다.",
+        "en": "I built parallel source checks and a single write path for verified changes. After an interrupted response, the system checks the value and the request history before retrying."
       },
       "executionScope": [
         {
@@ -250,8 +250,8 @@
       "id": "recommendations",
       "tier": "core",
       "method": {
-        "ko": "반복 수집 및 첫 추천 횟수 집계와 같은 기간 상품 대조",
-        "en": "Repeated collection, first-recommendation counts and period-matched product checks"
+        "ko": "GEO · 반복 수집 · 첫 추천과 판매 목록 대조",
+        "en": "GEO · Repeated sampling · First picks and listings"
       },
       "group": "automation",
       "period": "2026",
@@ -260,8 +260,8 @@
         "en": "AI Recommendation Analytics Tool"
       },
       "role": {
-        "ko": "기획·구현 · GEO 수집·추천 분석",
-        "en": "Lead · GEO Collection & Analytics"
+        "ko": "기획·개발·검증",
+        "en": "Product design · Development · Verification"
       },
       "status": {
         "ko": "실무 구축 · GEO 분석 도구·시운전 검증",
@@ -272,8 +272,8 @@
         "en": "Can a stable brand count hide a change in model?"
       },
       "summary": {
-        "ko": "AI가 먼저 추천하는 상품을 추적하는 GEO(생성형 엔진 최적화) 분석 도구를 만들었습니다. 두 AI 서비스의 쇼핑 답변을 반복 수집해 단순 언급과 추천을 구분하고 가장 먼저 추천한 상품을 모델별로 집계합니다.",
-        "en": "I built a GEO (Generative Engine Optimization) analysis tool that tracks the products AI recommends first. It repeatedly collects shopping advice from two AI services, separates mentions from recommendations and counts first recommendations by model."
+        "ko": "두 AI 서비스의 응답을 반복 수집하고 단순 언급과 실제 추천을 구분해 모델별로 비교했습니다. 같은 시기의 판매 목록과 대조하는 기준도 설계했습니다.",
+        "en": "I built a tool that repeatedly collects responses from two AI services, separates mentions from recommendations, and checks identified models against a contemporaneous product list."
       },
       "finding": {
         "ko": "비로그인 시운전에서 같은 질문에 대한 답변을 비교했습니다. 한 사례에서는 모든 답변에 같은 브랜드가 추천됐지만 회차마다 모델 조합이 달랐습니다.",
@@ -289,12 +289,12 @@
         "en": "The pilot repeated the same question and matched recommended models to listings and specifications from the same period. The public home and commute demo uses fictional responses."
       },
       "teaser": {
-        "ko": "같은 브랜드, 다른 모델",
-        "en": "Same brand, different models"
+        "ko": "AI가 같은 브랜드를 계속 추천해도, 첫 번째로 권하는 모델은 바뀝니다.",
+        "en": "A brand can keep its place while AI assistants change which model they recommend first."
       },
       "headline": {
-        "ko": "같은 질문에 같은 브랜드가 추천돼도 회차마다 추천 모델 조합은 달랐습니다.",
-        "en": "Repeating a prompt kept the brand but changed the models recommended."
+        "ko": "두 AI에 같은 구매 질문을 반복해 단순 언급과 첫 추천을 구분했습니다. 브랜드 합계에 가려진 모델 변화를 찾아 당시 판매 목록과 규격까지 대조했습니다.",
+        "en": "I asked two AI services the same shopping questions repeatedly, separated mentions from first choices and checked model changes against listings and specifications from the same period."
       }
     },
     {
@@ -312,15 +312,15 @@
       },
       "role": {
         "ko": "PL · 프론트엔드",
-        "en": "Tech Lead · Frontend"
+        "en": "Project lead · Frontend"
       },
       "status": {
         "ko": "핵심프로젝트 최우수상 · 웹 배포",
         "en": "SMHRD Capstone Project · Excellence Award · Live Web App"
       },
       "summary": {
-        "ko": "PL·프론트엔드로서 질문, 답변 녹화, 피드백 확인으로 이어지는 면접 연습 흐름을 설계했습니다. React·TypeScript로 녹화 화면을 만들고 팀의 분석 API를 연결해 답변 영상과 피드백을 함께 볼 수 있게 했습니다.",
-        "en": "As Tech Lead and frontend engineer, I designed the practice flow from interview questions to recorded answers and feedback. I built the recording UI in React and TypeScript and integrated the team’s analysis API so candidates could review each answer alongside its feedback."
+        "ko": "PL로 준비·면접·리포트의 사용자 흐름을 설계하고 React 기반 녹화 화면과 팀 분석 API 연동을 구현했습니다. 분석 모델과 백엔드는 팀이 맡았습니다.",
+        "en": "As project lead, I designed the preparation-to-report flow and built the recording interface and integration with the team’s analysis API."
       },
       "finding": {
         "ko": "녹화부터 분석 대기, 재시도까지 화면 상태를 팀의 분석 API와 연결했습니다.",
@@ -341,20 +341,20 @@
         "en": "The demo shows the interview practice UI. The retry examples come from running the published polling function with mock API responses."
       },
       "teaser": {
-        "ko": "면접 답변과 피드백을 같은 구간에",
-        "en": "Feedback tied to the right moment"
+        "ko": "공고에 맞춘 모의면접 뒤, 피드백을 받은 답변 구간을 돌려 보고 다시 연습합니다.",
+        "en": "Practice for a specific job, replay the moment behind each suggestion and try the answer again."
       },
       "headline": {
-        "ko": "답변이 바뀌면 이전 녹화 조각을 버리고, 분석 결과를 기다리는 동안에는 일시 오류만 재시도합니다.",
-        "en": "When the answer changes, I discard stale recording chunks and retry only transient errors while polling for analysis results."
+        "ko": "PL로 공고와 경험 등록부터 재연습까지 설계했습니다. 브라우저에서 답변을 녹화하고, 팀의 분석 API를 연결해 영상과 개선 문장을 함께 확인하는 화면을 구현했습니다.",
+        "en": "As project lead, I designed the flow from uploading a job posting to practicing again. I built browser recording and connected the team’s analysis API so candidates could review their video alongside suggested wording."
       }
     },
     {
       "id": "airnote",
       "tier": "core",
       "method": {
-        "ko": "JavaScript · 판서 엔진 입력 재생",
-        "en": "JavaScript · stroke engine replay"
+        "ko": "JavaScript · 손 위치 보정 · 발표 도구 전환",
+        "en": "JavaScript · Calibration · Tool switching"
       },
       "group": "product",
       "period": "2026.05–06",
@@ -363,16 +363,16 @@
         "en": "AirNote"
       },
       "role": {
-        "ko": "PM · 엔지니어링",
-        "en": "PM · Engineering"
+        "ko": "PM · MediaPipe 제스처 엔진",
+        "en": "PM · MediaPipe gesture engine"
       },
       "status": {
         "ko": "실전프로젝트 최우수상",
         "en": "SMHRD Applied Project · Excellence Award"
       },
       "summary": {
-        "ko": "PM으로서 발표 흐름을 설계하고 MediaPipe 기반 제스처 엔진을 구현했습니다. 발표자의 손이 다시 보이면 그리던 획을 이을지 새로 시작할지 판단합니다.",
-        "en": "As PM, I designed the presentation flow and built the MediaPipe-based gesture engine. When the presenter’s hand reappears, the engine decides whether to reconnect the interrupted stroke or start a new one."
+        "ko": "AirNote는 손동작으로 PDF를 제어하고 발표 내용을 음성으로 기록하는 팀 프로젝트입니다. 저는 PM으로 발표 흐름을 설계하고, 손 위치를 보정해 포인터와 판서, 페이지 이동으로 바꾸는 엔진을 구현했습니다.",
+        "en": "AirNote lets presenters control PDFs by hand and save spoken notes. I managed the project and built the gesture engine for pointing, drawing and turning pages."
       },
       "finding": {
         "ko": "두 조건에 따라 획을 잇거나 새로 시작하도록 했습니다. PM으로서 팀의 발표 시연 순서와 기능을 합칠 때의 기준도 정했습니다.",
@@ -381,7 +381,8 @@
       "evidenceLinks": [
         "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/js/gesture/advancedGestureEngine.js",
         "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/js/gesture/engines/freeWritingEngine.js#L139-L162",
-        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/tests/gesture-engines.test.js#L34-L72"
+        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/Front_engine_split_gesture_fix/tests/gesture-engines.test.js#L34-L72",
+        "https://github.com/2026-SMHRD-IS-GAI-3/Noblackboard/blob/2f5816dbb833b02ada711b23e4cfb9a78b9f2eb1/README.md#L381-L389"
       ],
       "decision": {
         "ko": "손이 멀리 이동한 뒤에도 이전 획을 이으면 화면에 긴 선이 생깁니다. 손이 보이지 않았던 시간과 다시 나타난 위치를 함께 살폈습니다.",
@@ -392,20 +393,20 @@
         "en": "A teammate built the speech matching feature. The replay here checks the pen engine only."
       },
       "teaser": {
-        "ko": "손을 놓쳤을 때 획을 잇는 기준",
-        "en": "When to reconnect a pen stroke"
+        "ko": "손끝으로 슬라이드에 쓰고 넘기면, 말한 내용은 해당 문장 옆에 주석으로 남습니다.",
+        "en": "Write and turn slides by hand while spoken notes attach to the relevant text."
       },
       "headline": {
-        "ko": "손 추적이 끊겼을 때 마지막 좌표와 시간으로 획을 이을지 결정했습니다.",
-        "en": "I used time and distance to reconnect interrupted strokes."
+        "ko": "4인 팀 PM으로 발표 준비부터 회고까지 설계했습니다. 손동작을 포인터·판서·페이지 이동으로 바꾸는 엔진을 구현하고, 음성 주석이 붙을 문장을 고르는 기준을 설계했습니다.",
+        "en": "As PM of four, I designed the presentation and review flow, built the gesture engine for pointing, writing and changing slides, and defined how spoken annotations are matched to slide text."
       }
     },
     {
       "id": "batmeori",
       "tier": "core",
       "method": {
-        "ko": "통합 시험 9/9 · 합성 음성 12/14",
-        "en": "Integration 9/9 · synthetic speech 12/14"
+        "ko": "양파·딸기 작업 영상 8개 · 음성 지시 분석",
+        "en": "Eight onion and strawberry videos · Speech analysis"
       },
       "group": "service",
       "period": "2026.09",
@@ -414,42 +415,44 @@
         "en": "Batmeori"
       },
       "role": {
-        "ko": "PL · 기획·AI 엔지니어링·통합",
-        "en": "Project Lead · Product, AI Engineering & Integration"
+        "ko": "AI 로직 · 작업 분류와 영상 매칭",
+        "en": "AI logic · Task classification and video matching"
       },
       "status": {
         "ko": "AI 솔버톤 최우수상",
         "en": "AI Solverthon · Excellence Award"
       },
       "summary": {
-        "ko": "농작업 지시에서 순서와 수량, 장소를 뽑아내고 농장주가 확인한 내용만 베트남어와 네팔어로 전달하도록 AI 처리 기준을 설계했습니다.",
-        "en": "I designed the AI logic that breaks spoken farm instructions into steps, quantities and locations. The farmer confirms the details before workers receive them in Vietnamese or Nepali."
+        "ko": "농장주의 한마디가 작업 순서에 맞춘 영상 안내로 바뀝니다. 저는 음성에서 작업을 분류해 검수된 영상을 연결하고, 수량과 장소를 근로자의 언어로 함께 전달하는 기준을 설계했습니다.",
+        "en": "I turned spoken farm instructions into a sequence of reviewed task videos, with quantities and locations provided in the worker’s language."
       },
       "finding": {
         "ko": "팀은 합성 음성으로 시작해 실제 AI와 데이터베이스를 연결한 9단계 통합 시험을 마쳤습니다. 별도로 진행한 음성 인식 시험에서는 14회 중 12회 통과했습니다.",
         "en": "Our team tested a nine-step workflow with synthetic speech, a live AI service and a database. A separate speech recognition test passed 12 of 14 trials."
       },
       "evidenceLinks": [
+        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/ai/lib/visual-match.mjs#L30-L34",
+        "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/assets/asset_manifest.csv",
         "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/evals/results/2026-09-04-full-workflow-e2e.md#L19-L28",
         "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/ai/tests/structure-v2-contract.test.mjs#L9-L31",
         "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/README.md",
         "https://github.com/da960822-ux/kidding/blob/bf34e47ee20a122015a8fed2f03f65fbb12c516e/evals/results/2026-09-04-dialect-resume-review.md#L40-L45"
       ],
       "decision": {
-        "ko": "“양파 스무 망 캐고 다듬어서 크기별로 골라라”는 말에는 여러 작업이 들어 있습니다. 번역 전에 수량과 순서를 분리하고, 농장주가 빠진 정보를 보완해 전달하도록 했습니다.",
-        "en": "“Harvest twenty bags of onions, trim them and sort them by size” contains several tasks. I separated steps and quantities so the farmer could check missing information before translation."
+        "ko": "양파를 다듬는 동작은 영상으로 보여 주고 농장마다 달라지는 수량과 장소는 근로자의 언어로 안내합니다.",
+        "en": "Video shows how to trim onions. Quantities and locations vary by farm and appear in the worker’s language."
       },
       "limit": {
-        "ko": "합성 음성 7건을 두 번씩 시험해 ‘캐서→해서’ 오인식으로 수확이 반복 누락되는 것을 잡아냈습니다. 이 결과가 번역 전에 농장주가 원음과 지시를 확인하도록 설계한 근거입니다. 시험 범위는 합성 음성입니다.",
-        "en": "Testing seven synthetic speech samples twice exposed a recurring error that dropped the harvest step. That finding supports having the farmer verify the instructions against the recording before translation. The speech evaluation used synthetic audio."
+        "ko": "양파와 딸기의 작업 영상 8개를 미리 제작하고 검수했습니다. 해당 작업의 승인 영상이 없으면 글과 음성으로 안내합니다.",
+        "en": "Eight reviewed clips cover onion and strawberry tasks. When no approved clip matches, workers still receive text and speech."
       },
       "teaser": {
-        "ko": "양파 스무 망을 캐라는 말을 다국어 작업 지시로",
-        "en": "From spoken instructions to multilingual task steps"
+        "ko": "농장주가 한 문장으로 지시하면 근로자는 작업 순서대로 영상을 보고 따라 합니다.",
+        "en": "A farmer speaks one sentence. Workers see how to do each task in a sequence of videos."
       },
       "headline": {
-        "ko": "번역 전에 농장주가 작업과 수량을 확인하고, 지시가 바뀌면 다시 확인받도록 설계했습니다.",
-        "en": "I required review before translation and a new sign-off after edits."
+        "ko": "“양파를 캐서 다듬고 크기별로 골라 옮겨라”를 수확·손질·선별·운반으로 나누고, 각 단계에 맞는 검수 영상을 연결하는 AI 로직을 맡았습니다.",
+        "en": "I designed the logic that breaks “dig up the onions, trim them, sort by size and move them” into four tasks and matches each one to a reviewed video."
       }
     },
     {
@@ -466,8 +469,8 @@
         "en": "Beauty reviews and creator partnerships"
       },
       "role": {
-        "ko": "기획·데이터 분석·지표 설계",
-        "en": "Planning · Data analysis · Metric design"
+        "ko": "기획 · AI 모델 설계 · 데이터 분석",
+        "en": "Planning · AI model design · Data analysis"
       },
       "status": {
         "ko": "기업 의뢰 팀 프로젝트 · 팀 서비스 배포",
@@ -478,8 +481,8 @@
         "en": "Can product reviews tell a brand which creator to work with?"
       },
       "summary": {
-        "ko": "뷰티 리뷰에서 제품 사용감과 사용법 설명에 대한 반응을 구분했습니다. 저는 분석 기준과 평가 지표를 설계했고, 팀은 이를 서비스에 연결해 배포했습니다.",
-        "en": "I designed criteria to separate reactions to a product from comments on the creator’s instructions. The team integrated the analysis into the service and deployed it."
+        "ko": "기업 의뢰 팀 프로젝트에서 뷰티 리뷰와 크리에이터 데이터를 보고서로 연결했습니다. 저는 서비스 기획, AI 모델 설계, 데이터 분석과 분석 정의서 작성을 맡았습니다.",
+        "en": "In this client-sponsored team project, we connected beauty reviews and creator data to reports. I worked on planning, AI model design, data analysis and the analysis specification."
       },
       "finding": {
         "ko": "팀이 기록한 리뷰 분류 결과를 검토했습니다. 협업 후보를 좁히는 모델은 평가 조건이 같은지 확인할 수 없어 수치 비교에서 제외했습니다.",
@@ -495,20 +498,20 @@
         "en": "Reactions to a product and reactions to its coverage are different signals. Sales impact requires a separate study."
       },
       "teaser": {
-        "ko": "제품 반응과 협업 후보를 평가하는 기준",
-        "en": "Product sentiment and creator fit"
+        "ko": "“발림성이 좋아요”와 “바르는 법을 잘 알려줘요”를 나눠 협업할 크리에이터를 찾습니다.",
+        "en": "“It goes on smoothly” and “She shows me how to apply it” point to different reasons for a partnership."
       },
       "headline": {
-        "ko": "제품 평가와 콘텐츠 평가를 나눠 협업 후보를 비교하는 지표를 설계했습니다.",
-        "en": "I separated product reactions from feedback on the content when designing partner evaluation metrics."
+        "ko": "약 12만 건의 뷰티 리뷰를 다룬 팀에서 감성 분류 모델을 설계하고, 제품 평가와 영상 반응을 구분하는 크리에이터 6차원 비교 지표를 만들었습니다.",
+        "en": "On a team working with about 120,000 beauty reviews, I designed a sentiment model and six creator metrics that distinguish product feedback from reactions to videos."
       }
     },
     {
       "id": "goat",
       "tier": "core",
       "method": {
-        "ko": "OpenAPI 명세 · 요청 스키마 검증",
-        "en": "OpenAPI · request schema checks"
+        "ko": "초기 서버 · OpenAPI · 지도와 저장",
+        "en": "Initial server · OpenAPI · Maps and saves"
       },
       "group": "product",
       "period": "2026",
@@ -517,16 +520,16 @@
         "en": "GOAT · Exploring Gangwon"
       },
       "role": {
-        "ko": "PM · 초기 백엔드·API 설계",
-        "en": "PM · Early Backend & OpenAPI"
+        "ko": "PM · 서비스 기획·초기 백엔드",
+        "en": "PM · Product design · Initial backend"
       },
       "status": {
         "ko": "팀 출시 · 원스토어 · 여행지 61곳",
         "en": "Team release · ONE store · 61 destinations"
       },
       "summary": {
-        "ko": "PM으로서 서비스를 기획하고 초기 서버를 개발했으며, 강원 여행지 61곳을 다루는 OpenAPI 명세와 요청 스키마 검증을 작성했습니다. 팀은 여행지 비교 앱을 원스토어에 출시했습니다.",
-        "en": "As PM, I planned the service, built the initial server, and worked on the OpenAPI specification and request schema checks for 61 Gangwon destinations. The team shipped the travel comparison app on ONE store."
+        "ko": "여행자가 사진 속 분위기와 닮은 강원 여행지 세 곳을 비교하도록 기획했습니다. 초기 서버와 API 명세를 만들었고 팀은 앱을 원스토어에 출시했습니다.",
+        "en": "I planned a scene-led journey for comparing three Gangwon destinations and built the initial server and API specification. The team released the app on ONE store."
       },
       "finding": {
         "ko": "팀은 강원 여행지 61곳을 담은 앱을 원스토어에 출시했습니다. 저는 초기 서버를 개발하고, 분위기나 참조 카드로 추천을 요청할 때 화면과 서버가 주고받을 데이터를 OpenAPI에 정의했습니다.",
@@ -547,20 +550,20 @@
         "en": "The release is listed on ONE store. The public repository contains the 61-place catalog and the OpenAPI contract. The team’s schema test verifies that each request accepts exactly one valid mood ID or reference-card ID."
       },
       "teaser": {
-        "ko": "사진 한 장에서 여행지 세 곳으로",
-        "en": "From one image to three destinations"
+        "ko": "“이 사진 같은 곳, 강원에도 있을까?” 장면을 고르면 여행지 세 곳이 실제 사진으로 나옵니다.",
+        "en": "“Where in Gangwon looks like this?” Pick a scene to compare real photos of three destinations."
       },
       "headline": {
-        "ko": "분위기나 사진 카드 하나를 고르면 여행지 세 곳을 돌려주는 API를 설계했습니다.",
-        "en": "I designed an API that takes a mood or a reference card and returns three destinations."
+        "ko": "PM으로 사진의 닮은 점과 차이, 방문 조건을 비교하고 로그인 없이 저장하는 흐름을 기획했습니다. 초기 서버와 API 명세를 만들고 팀과 함께 61곳을 담은 앱을 출시했습니다.",
+        "en": "As PM, I designed how travelers compare photos and visit conditions and save places without signing in. I built the initial server and API specification for the team’s released app covering 61 destinations."
       }
     },
     {
       "id": "ai-office",
       "tier": "core",
       "method": {
-        "ko": "승인 거절 후 작업 상태 재조회",
-        "en": "Read back state after a rejected approval"
+        "ko": "React · FastAPI · 업무 배정과 산출물 검증",
+        "en": "React · FastAPI · Delegation and verification"
       },
       "group": "automation",
       "period": "2026.07–08",
@@ -569,16 +572,16 @@
         "en": "AI Office"
       },
       "role": {
-        "ko": "개인 개발 · 풀스택",
-        "en": "Solo · Full-Stack"
+        "ko": "개인 기획·풀스택 개발",
+        "en": "Solo product design · Full-stack development"
       },
       "status": {
         "ko": "로컬 실행 도구와 승인 테스트",
         "en": "Local app and approval tests"
       },
       "summary": {
-        "ko": "Python, FastAPI와 React로 AI 작업 승인 절차를 만들었습니다. 최종 파일, 검증 기록, 독립 검토가 확인되기 전에는 완료를 막고, 승인 거절로 HTTP 409가 반환된 뒤 저장된 작업 상태를 다시 조회합니다.",
-        "en": "I built an AI task approval gate with Python, FastAPI and React. It blocks completion until the final file, verification record and independent review are confirmed, then reads back the stored task state after an HTTP 409 rejection."
+        "ko": "여러 AI에 맥락을 반복 전달하고 결과를 확인하는 부담을 줄이기 위해 업무 배정, 상태 확인과 완료 근거를 연결했습니다. 서비스 기획부터 실행 구조와 화면까지 개인 개발했습니다.",
+        "en": "I designed and built a local platform that connects AI task assignment, execution status, artifacts, and review so users can inspect the evidence behind completed work."
       },
       "finding": {
         "ko": "접수한 요청이 담당자와 실행 단계로 나뉘고, 결과 파일과 검증 기록이 한 화면에 모입니다. 결과 파일이 빠지면 승인을 거부하도록 시험 조건을 작성했습니다.",
@@ -597,12 +600,12 @@
         "en": "The screen shows a fictional café task running locally with simulated model responses. The linked tests check rejection and stored state when the output file is missing."
       },
       "teaser": {
-        "ko": "결과 파일이 빠진 AI 작업",
-        "en": "When an AI task has no output file"
+        "ko": "요청 하나로 AI 팀을 꾸리고, 결과 파일과 검증 기록이 있어야 일을 마칩니다.",
+        "en": "One request assembles an AI team. Closing the job requires the files and test records."
       },
       "headline": {
-        "ko": "AI가 완료를 보고해도 결과 파일이 없으면 승인을 막도록 설계했습니다.",
-        "en": "I blocked approval when an agent reported completion without delivering the file."
+        "ko": "기획·구현·검수를 역할별 AI에 배정하는 로컬 작업실을 혼자 개발했습니다. 완료 보고가 와도 파일, 검증 결과, 독립 검토 중 하나라도 빠지면 승인을 막습니다.",
+        "en": "I built a local workspace that assigns planning, implementation and review to separate AI roles. A completion message cannot close a task without the artifact, test results and an independent review."
       }
     },
     {
@@ -619,16 +622,16 @@
         "en": "DTO Dessert"
       },
       "role": {
-        "ko": "PM · 요구사항 · LangGraph 경영 상담 구현",
-        "en": "PM · Requirements & LangGraph advisory implementation"
+        "ko": "PM · 기획·LangGraph 개발",
+        "en": "PM · Product design · LangGraph development"
       },
       "status": {
         "ko": "온라인 해커톤 최우수상",
         "en": "Online hackathon · Excellence Award"
       },
       "summary": {
-        "ko": "카페 유형에 맞는 메뉴와 제안 이유를 한 번에 검토할 수 있도록 LangGraph로 분류·전략 선택·추천·보고서 출력의 네 단계를 구현했습니다.",
-        "en": "I implemented a four-node LangGraph workflow that classifies trends, selects a café strategy, suggests menu items and reports the rationale."
+        "ko": "PM으로 요구사항을 정리하고 카페 유형에 맞춰 트렌드를 해석해 신메뉴와 홍보 방안을 보고서로 만드는 LangGraph 상담 흐름을 구현했습니다.",
+        "en": "As PM, I defined requirements and implemented a LangGraph workflow that turns dessert trends into café-specific menu and marketing recommendations."
       },
       "finding": {
         "ko": "메뉴 후보와 선정 이유, 참고 자료를 함께 보여 주는 보고서 구조를 정하고 경영 상담의 네 노드를 직접 구현했습니다. 팀은 온라인 해커톤에서 최우수상을 받았습니다.",
@@ -644,12 +647,12 @@
         "en": "The public example shows how café type changes the menu recommendation and report rationale for the same trend. The project covered recommendation and report output."
       },
       "teaser": {
-        "ko": "LangGraph 4단계로 만드는 카페 맞춤 추천과 보고서",
-        "en": "Café recommendations and reports with a four-node LangGraph"
+        "ko": "무화과가 유행할 때, 우리 카페에서 팔 메뉴와 홍보안을 한 보고서에 담습니다.",
+        "en": "A fig trend becomes a menu and marketing brief tailored to a café."
       },
       "headline": {
-        "ko": "트렌드 대시보드를 자동 보고서로 바꾸고 경영 상담의 네 단계를 LangGraph로 구현했습니다.",
-        "en": "I turned a trend dashboard into an automated report and implemented its four-node LangGraph advisory flow."
+        "ko": "PM으로 카페 사장님이 바로 읽을 제안서를 기획했습니다. 트렌드와 매장 유형을 판별해 신메뉴와 홍보 전략을 보고서로 만드는 네 단계를 LangGraph로 구현했습니다.",
+        "en": "As PM, I designed a brief for café owners and built four LangGraph nodes to classify trends, identify the shop type, recommend menu items and produce the report."
       }
     },
     {
@@ -666,16 +669,16 @@
         "en": "May 18 Historical Figure Matcher"
       },
       "role": {
-        "ko": "PM·역사 고증·매칭 방식·사업 모델 설계",
-        "en": "PM · Historical Research & Matching Design"
+        "ko": "PM · 매칭 설계 · 역사 자료 검토",
+        "en": "PM · Matching design · Historical research"
       },
       "status": {
         "ko": "캠프 해커톤 대상",
         "en": "Bootcamp Hackathon · Grand Prize"
       },
       "summary": {
-        "ko": "성향 질문에 답하면 12가지 특성을 바탕으로 5·18 실존 인물 67명과 비교하고, 해당 인물의 기록을 읽을 수 있도록 기획했습니다.",
-        "en": "I designed a questionnaire that compares 12 traits with the profiles of 67 people connected to the May 18 uprising and leads readers to historical records."
+        "ko": "5·18을 처음 접하는 사람을 위해 질문에서 인물의 기록으로 이어지는 서비스를 기획했습니다. 저는 PM으로 매칭 구조와 역사 자료 검토, 사업 모델을 맡았습니다.",
+        "en": "We proposed a path from a personality questionnaire to historical records for people new to the May 18 Gwangju Uprising. I was PM and designed the matching approach, historical review and business model."
       },
       "finding": {
         "ko": "역사 자료를 검토하고 답변과 인물의 특성을 연결하는 기준을 정했습니다.",
@@ -691,20 +694,20 @@
         "en": "The comparison helps visitors explore an archive. It is not a judgment of a historical figure."
       },
       "teaser": {
-        "ko": "성향 질문에서 5·18 인물의 기록까지",
-        "en": "A questionnaire that leads to historical records"
+        "ko": "성향 질문에 답하면 나와 닮은 5·18 실존 인물의 카드에서 당시 기록으로 이어집니다.",
+        "en": "Answer a few questions, meet a person from the May 18 uprising and follow their card to historical records."
       },
       "headline": {
-        "ko": "성향 질문과 인물의 행동을 같은 12개 특성으로 비교하고, 매칭 이유를 기록에 연결하도록 기획했습니다.",
-        "en": "I matched answers to documented actions on 12 traits and linked each match to its source."
+        "ko": "PM으로 실존 인물 67명의 기록을 12가지 특성으로 해석하고, 응답과 인물을 코사인 유사도로 연결하는 방식을 설계했습니다. 팀은 얼굴 합성 카드도 시도했습니다.",
+        "en": "As PM, I designed a cosine similarity match between responses and 12 traits drawn from records of 67 people. The team prototyped personalized face composites for the cards."
       }
     },
     {
       "id": "souldog",
       "tier": "archive",
       "method": {
-        "ko": "KMeans · 실루엣 점수 비교",
-        "en": "KMeans · silhouette scores"
+        "ko": "Big Five · KMeans · 캐릭터 이미지 프롬프트",
+        "en": "Big Five · KMeans · Character prompts"
       },
       "group": "data",
       "period": "2026.05",
@@ -713,16 +716,16 @@
         "en": "SoulDog"
       },
       "role": {
-        "ko": "팀장·전처리·군집 분석·캐릭터 프롬프트",
-        "en": "Team Lead · Preprocessing, Clustering & Prompts"
+        "ko": "팀장 · 성격 데이터 분석 · 매칭 설계",
+        "en": "Team lead · Personality analysis · Matching design"
       },
       "status": {
         "ko": "데이터 해커톤 반 1등",
         "en": "Data Hackathon · 1st Place (Track)"
       },
       "summary": {
-        "ko": "약 101만 건의 원본 성격 검사 응답을 전처리하고 문항의 일관성을 확인했습니다. 다섯 요인 점수로 KMeans 군집 수를 비교했습니다.",
-        "en": "I cleaned a source dataset of roughly 1.01 million personality responses, checked item consistency and compared KMeans cluster counts using five traits."
+        "ko": "Big Five 성격 데이터로 사용자를 강아지 페르소나와 연결하는 팀 프로젝트입니다. 저는 팀장으로 데이터 정제와 신뢰도 검토, 군집·거리 매칭과 이미지 프롬프트를 맡았습니다.",
+        "en": "Our team connected users to dog personas using Big Five personality data. As team lead, I worked on data preparation, reliability checks, clustering, distance matching and image prompts."
       },
       "finding": {
         "ko": "군집 수에 따른 점수와 각 유형의 특성을 설명할 수 있는지를 함께 검토해 8개 유형으로 정했습니다.",
@@ -738,12 +741,12 @@
         "en": "The summary reports 873,173 rows after cleaning. The clustering and silhouette sample sizes remain unconfirmed."
       },
       "teaser": {
-        "ko": "실루엣 점수와 설명 가능성 사이에서 고른 8가지 유형",
-        "en": "Why we used eight profiles despite a lower silhouette score"
+        "ko": "강아지 캐릭터 여덟 중 왜 이 강아지가 나와 닮았는지, 성격 점수로 보여 줍니다.",
+        "en": "Which of eight dogs is closest to you, and which personality scores explain the match?"
       },
       "headline": {
-        "ko": "분리 점수가 가장 높은 2개 군집과 성격 차이를 더 세밀하게 설명하는 8개 유형을 비교했습니다.",
-        "en": "I compared the best-separated two clusters with eight more specific personality profiles."
+        "ko": "팀장으로 성격 검사 응답 약 101만 건을 전처리했습니다. Big Five 점수로 여덟 유형을 나누고 사용자와 각 유형의 거리를 계산해 매칭 이유를 보여 줬습니다.",
+        "en": "As team lead, I prepared about 1.01 million questionnaire responses. I clustered Big Five scores into eight profiles and used distances to explain each match."
       }
     },
     {
@@ -760,16 +763,16 @@
         "en": "Jariso · Voice-first community concept"
       },
       "role": {
-        "ko": "PM·접근성·음성 대화와 프롬프트 설계",
-        "en": "PM · Accessibility, Voice UX & Prompts"
+        "ko": "PM · 음성 UX · AI 프롬프트 설계",
+        "en": "PM · Voice UX · AI prompt design"
       },
       "status": {
         "ko": "이스트소프트 혁신상",
         "en": "ESTsoft Innovation Award"
       },
       "summary": {
-        "ko": "어르신이 키보드 없이 동네 모임을 찾을 수 있게 AI가 먼저 말을 거는 대화와 방언을 해석하는 프롬프트를 설계했습니다.",
-        "en": "I designed a voice-first concept for older adults to find local events. Our prototype used Figma and sample conversations to show how the assistant could initiate an invitation and clarify intent."
+        "ko": "시니어의 사회활동과 디지털 접근 장벽을 낮추기 위한 음성 중심 서비스 기획입니다. 저는 PM으로 사용자 흐름, 발화 보정·의도 추출 프롬프트와 접근성 기준을 설계했습니다.",
+        "en": "This voice-first service concept addresses barriers to older adults’ social participation and digital access. As PM, I designed the journey, speech-correction and intent-extraction prompts, and accessibility criteria."
       },
       "finding": {
         "ko": "모임을 권하고 의사를 다시 확인하는 장면을 Figma 화면과 대화 예시로 시연했습니다.",
@@ -785,12 +788,12 @@
         "en": "Figma screens and sample dialogue demonstrate invitations and clarification. End-to-end speech integration was outside the validation scope."
       },
       "teaser": {
-        "ko": "어르신에게 먼저 말을 거는 모임 안내",
-        "en": "A voice assistant that starts the conversation"
+        "ko": "“이번 주 동네 바둑모임에 나오실래요?” AI 마반장이 먼저 말을 겁니다.",
+        "en": "“Want to join the neighborhood Go club this week?” The voice assistant starts the conversation."
       },
       "headline": {
-        "ko": "“구경만 할래요”를 참가 신청으로 처리하지 않도록 의사를 한 번 더 묻는 대화를 설계했습니다.",
-        "en": "I designed a confirmation step so “I just want to watch” would not turn into a booking."
+        "ko": "PM으로 어르신이 검색이나 타이핑 없이 모임을 찾도록 기획했습니다. 사투리를 해석하고 관심과 참여 의사를 구분하는 프롬프트를 설계해 Figma와 AI로 시연했습니다.",
+        "en": "As PM, I designed the voice flow and prompts to interpret dialect and tell interest from intent to join. We demonstrated it with Figma and AI."
       }
     },
     {
@@ -807,16 +810,16 @@
         "en": "Market Companion"
       },
       "role": {
-        "ko": "가격 자료 연결 기준·추천 조건 설계",
-        "en": "Product Design · Price Matching & Recommendation Rules"
+        "ko": "AI 서비스 기획 · 데이터 설계",
+        "en": "AI service planning · Data design"
       },
       "status": {
         "ko": "공공데이터 경진대회 예선 통과",
         "en": "Public Data Competition · Preliminary Finalist"
       },
       "summary": {
-        "ko": "전통시장에서 장을 볼 때 품목별 가격 추이와 대체할 수 있는 품목을 함께 비교하는 서비스를 기획했습니다.",
-        "en": "I designed a shopping service concept that combines public price data and alternative products to help market shoppers decide what to buy and when."
+        "ko": "전통시장 이용자가 가격을 보고 다음 구매 행동을 정하도록 돕는 팀 서비스 기획입니다. 저는 공공데이터 연결 기준과 가격 예측·대체품 추천 로직을 설계했습니다.",
+        "en": "Our team proposed a service that helps traditional-market shoppers decide what to buy and when. I designed public-data connections and the price-forecasting and substitution logic."
       },
       "finding": {
         "ko": "품목별 가격 자료를 어떤 기준으로 연결하고 언제 대체 품목을 제안할지 정했습니다.",
@@ -832,20 +835,20 @@
         "en": "The concept defines price-data connections and when to suggest substitutes. Savings and forecast accuracy were outside the validation scope."
       },
       "teaser": {
-        "ko": "오늘 가격과 대체 품목을 한눈에",
-        "en": "Prices and alternatives at a glance"
+        "ko": "오늘 살지, 며칠 기다릴지, 다른 품목으로 바꾸면 얼마를 아낄지 한 화면에서 비교합니다.",
+        "en": "Compare buying now, waiting and switching items, including the potential savings."
       },
       "headline": {
-        "ko": "품목명이 같아도 기준일과 판매 단위, 결제 혜택을 확인한 뒤 가격을 비교하도록 설계했습니다.",
-        "en": "I designed checks for date, quantity and payment discounts before comparing two prices."
+        "ko": "전통시장 장보기를 위해 공공데이터 5종과 구매자 제보를 연결하고, 판매 단위와 결제 혜택을 맞춰 구매 시기·대체품·절약액을 제안하는 방식을 설계했습니다.",
+        "en": "I designed a shopping guide for traditional markets that combines five public datasets and shopper reports, accounting for unit sizes and payment discounts before estimating savings."
       }
     },
     {
       "id": "districts",
       "tier": "archive",
       "method": {
-        "ko": "공공 API · 집계 단위와 결합 기준",
-        "en": "Public APIs · units and join criteria"
+        "ko": "Python · 공공데이터 7종 · 상권 3유형",
+        "en": "Python · Seven sources · Three district profiles"
       },
       "group": "data",
       "period": "2025.09",
@@ -854,16 +857,16 @@
         "en": "Seoul Commercial District Analysis"
       },
       "role": {
-        "ko": "공공자료 수집·결합 검토·지표와 분류 설계",
-        "en": "Solo analysis · Data joins, metrics and classification design"
+        "ko": "개인 분석 · 공공데이터 · 지표 설계",
+        "en": "Solo analysis · Public data · Metric design"
       },
       "status": {
         "ko": "개인 분석",
         "en": "Solo Analysis"
       },
       "summary": {
-        "ko": "신촌과 아현의 상권을 비교하려고 공공자료를 모았습니다. 업종별 매출은 금액으로, 시간대별 유동인구는 인원으로 나눠 집계했습니다.",
-        "en": "I collected public data on Sinchon and Ahyeon. I aggregated industry sales as currency and hourly foot traffic as people."
+        "ko": "신촌·아현의 소비 패턴을 살펴보기 위해 공공데이터 7종을 모아 매출 집중도와 업종 비중을 정의했습니다. 회식·배달·관광 유형을 구분하는 기준을 세우고 지역 코드가 다른 자료를 결합할 때의 한계를 검토했습니다.",
+        "en": "For a personal analysis of Sinchon and Ahyeon, I defined sales concentration and industry mix, developed criteria for three district types and checked the limits of joining different geographic codes."
       },
       "finding": {
         "ko": "업종별 매출과 유동인구를 따로 집계했습니다. 상권코드와 행정동코드의 대응이 불분명해 지역별 결합 결과는 보류했습니다.",
@@ -879,20 +882,20 @@
         "en": "Age group units differed across sources, so I left those amounts and rankings out of the comparison."
       },
       "teaser": {
-        "ko": "지역별 집계 범위와 업종별 매출 비교",
-        "en": "Comparing sales and geographic coverage"
+        "ko": "평일 저녁과 주말에 매출이 몰리는 곳은 어떻게 다를까? 신촌·아현의 상권을 분석했습니다.",
+        "en": "How do weeknight and weekend spending differ across Sinchon and Ahyeon?"
       },
       "headline": {
-        "ko": "신촌·아현의 업종별 매출과 유동인구를 비교하고, 단위가 어긋난 연령 자료는 순위에서 뺐습니다.",
-        "en": "I compared sales and foot traffic in two neighborhoods and excluded age rankings with inconsistent units."
+        "ko": "공공데이터 7종을 모아 저녁·주말 매출 집중도와 업종 비중으로 회식·배달·관광 상권을 구분할 기준을 세웠습니다. 지역 코드가 다른 자료의 결합 한계도 확인했습니다.",
+        "en": "I used seven public sources to define dining, delivery and tourism profiles based on sales timing and industry mix. I also identified geographic codes that could not be reliably joined."
       }
     },
     {
       "id": "finance",
       "tier": "archive",
       "method": {
-        "ko": "분기별 손익 · 부채비율 해석",
-        "en": "Quarterly profit and debt ratios"
+        "ko": "Python · 16개 분기 · 핵심 지표 5개",
+        "en": "Python · 16 quarters · Five KPIs"
       },
       "group": "data",
       "period": "2025",
@@ -901,16 +904,16 @@
         "en": "Financial analysis in Power BI"
       },
       "role": {
-        "ko": "분기 자료 정제·Power BI 구축·보고서 작성",
-        "en": "Data Analyst · Quarterly Prep, Power BI & Reporting"
+        "ko": "재무 데이터 분석 · Power BI · 보고서",
+        "en": "Financial analysis · Power BI · Reporting"
       },
       "status": {
         "ko": "팀 분석 보고서",
         "en": "Team Report"
       },
       "summary": {
-        "ko": "분기 자료를 정리하고 Power BI에서 자산, 자본, 매출, 부채총계, 부채비율을 주요 지표로 선정했습니다. 팀 발표에서는 영업이익과 당기순이익이 함께 적자로 바뀐 분기를 짚었습니다.",
-        "en": "I prepared the quarterly data and selected assets, equity, revenue, liabilities and the debt ratio for Power BI. The team presentation identified the quarter when both operating profit and net income turned negative."
+        "ko": "4인 팀이 건설사의 2021~2024년 재무를 살펴본 기업분석 과제입니다. 저는 분기 지표 수집·정제, Power BI 구축, 보고서 작성과 팀의 투자 등급 산정에 참여했습니다.",
+        "en": "Our four-person team analyzed a construction company’s finances from 2021 to 2024. I collected and prepared quarterly indicators, built Power BI views, contributed to the report and participated in the team rating."
       },
       "finding": {
         "ko": "팀 보고서에서 분기별 이익이 크게 변한 시점을 원자료와 다시 대조했습니다.",
@@ -926,20 +929,20 @@
         "en": "The analysis covers 2021 through 2024."
       },
       "teaser": {
-        "ko": "16개 분기 중 영업이익과 순이익이 함께 적자로 바뀐 시점",
-        "en": "A quarter when operating profit and net income both turned negative"
+        "ko": "16개 분기 중 단 한 번의 적자, 건설사의 재무 평가에 어떻게 반영했을까요?",
+        "en": "How did one loss-making quarter in 16 affect a construction company’s classroom rating?"
       },
       "headline": {
-        "ko": "16개 분기를 나란히 놓고 영업이익과 순이익이 함께 적자로 바뀐 2022년 1분기를 찾았습니다.",
-        "en": "Across 16 quarters, I identified Q1 2022 as the point when operating profit and net income both turned negative."
+        "ko": "건설사 재무 자료를 정제해 Power BI 대시보드를 구축했습니다. 2022년 1분기 손실과 이후 수익성, 부채 추이를 대조해 팀 과제의 투자 등급 C 산정에 참여했습니다.",
+        "en": "I cleaned quarterly financial data and built a Power BI dashboard comparing the first-quarter loss in 2022 with later profitability and debt. I contributed to the team’s class-project rating of C."
       }
     },
     {
       "id": "electricity",
       "tier": "archive",
       "method": {
-        "ko": "팀 모델 검토 · SMAPE 해석",
-        "en": "Team model review · interpreting SMAPE"
+        "ko": "세 모델의 SMAPE · MSE · R² 비교",
+        "en": "Three models · SMAPE · MSE · R²"
       },
       "group": "data",
       "period": "2025.07",
@@ -948,16 +951,16 @@
         "en": "DACON Electricity Demand Forecasting"
       },
       "role": {
-        "ko": "팀 분석 검토·결과 해석·발표",
-        "en": "Analysis Reviewer · Interpretation & Presentation"
+        "ko": "분석 결과 검토 · 해석 · 발표",
+        "en": "Analysis review · Interpretation · Presentation"
       },
       "status": {
         "ko": "6인 팀 · 결과 발표",
         "en": "6-Member Team · Results Presentation"
       },
       "summary": {
-        "ko": "팀이 비교한 세 모델의 특성과 최종 모델을 선택한 이유를 정리해 발표했습니다.",
-        "en": "I presented our team’s comparison of three forecasting models, explained the final choice and examined why the submission error differed from our validation results."
+        "ko": "건물과 기상 정보를 활용한 전력사용량 예측 대회 팀 프로젝트입니다. 저는 팀원들이 수행한 탐색·피처·모델링 결과를 재검토하고 평가와 모델 선택 과정을 발표했습니다.",
+        "en": "In a team electricity forecasting competition, I reviewed teammates’ exploration, features and modeling, then presented the evaluation and model selection."
       },
       "finding": {
         "ko": "두 평가 구간의 차이를 검토하고 모델을 선택할 때 팀이 사용한 기준을 설명했습니다.",
@@ -973,12 +976,12 @@
         "en": "I presented the team’s comparison of three models on the same validation period and the difference in submission results. A shift in the data is one possible explanation."
       },
       "teaser": {
-        "ko": "같은 검증 구간에서 비교한 세 모델의 오차",
-        "en": "Errors across three models on one validation window"
+        "ko": "건물 전력 예측에서 R²는 둘 다 0.99를 넘었지만 상대 오차는 거의 두 배 차이 났습니다.",
+        "en": "Two electricity forecasts both scored above 0.99 on R², yet one had almost twice the relative error."
       },
       "headline": {
-        "ko": "팀이 세 모델 중 Random Forest를 고른 이유와 자체 검증에서 확인할 수 없는 점을 발표했습니다.",
-        "en": "I presented why our team selected Random Forest and what our validation could not establish."
+        "ko": "팀이 구현한 모델의 자체 검증 결과를 재검토하고, Random Forest와 XGBoost의 SMAPE 5.3089와 9.9646을 비교해 모델 선택 근거를 발표했습니다.",
+        "en": "I reviewed the team’s internal validation and presented the model choice, comparing SMAPE of 5.3089 for Random Forest with 9.9646 for XGBoost."
       }
     }
   ],
@@ -1003,12 +1006,12 @@
       "period": "2026.09",
       "kind": "project",
       "title": {
-        "ko": "밭머리 · 농작업 지시와 번역",
-        "en": "Structuring farm instructions with Batmeori"
+        "ko": "밭머리 · 말로 내린 지시를 작업 영상으로",
+        "en": "Batmeori · From speech to task videos"
       },
       "copy": {
-        "ko": "농장주가 확인한 지시만 근로자에게 전달하고, 수량이 바뀌면 최신 지시를 다시 확인하도록 설계했습니다.",
-        "en": "I designed a confirmation step for farm instructions and a second check when quantities changed."
+        "ko": "사투리 한 문장에 섞인 여러 작업을 분류하고, 근로자가 동작을 보며 따라 할 수 있게 각 작업에 맞는 검수 영상을 연결했습니다.",
+        "en": "I separated tasks in a single spoken request and matched each to a reviewed clip so workers could follow the movements."
       },
       "projectIds": [
         "batmeori"
@@ -1037,8 +1040,8 @@
         "en": "Smart Human Resources Development Institute · Generative AI application development program"
       },
       "copy": {
-        "ko": "AirNote에서는 발표자의 손동작을 판별하는 기능을, FaceFit에서는 녹화한 면접 답변과 피드백을 함께 보는 화면을 만들었습니다.",
-        "en": "I built gesture recognition for AirNote and the interface for reviewing recorded answers alongside feedback in FaceFit."
+        "ko": "AirNote의 PM으로 손짓으로 발표를 진행하고 말로 주석을 남기는 흐름을 설계해 제스처 엔진을 구현했습니다. FaceFit에서는 내 답변 영상에서 코칭 근거를 확인하는 화면을 만들었습니다.",
+        "en": "As AirNote’s PM, I designed the gesture and voice flow and built the gesture engine. For FaceFit, I built the screen that pairs coaching evidence with recorded answers."
       },
       "projectIds": [
         "airnote",

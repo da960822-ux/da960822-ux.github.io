@@ -805,9 +805,18 @@
   border-bottom: 1px dashed var(--rule);
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .ws-result-changed { animation: ws-result-in .26s var(--ws-ease) both; }
-  .ws-decision-changed > div { animation: ws-decision-in .25s .12s var(--ws-ease) both; }
-  .ws-decision-changed > div + div { animation-delay: .18s; }
+  .ws-result-changed { position: relative; }
+  .ws-result-changed::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -3px;
+    width: 3px;
+    background: #ffb68a;
+    transform-origin: bottom;
+    animation: ws-result-in .26s var(--ws-ease) both;
+  }
+  .ws-decision-changed > div { animation: ws-decision-in .22s var(--ws-ease) both; }
+  .ws-decision-changed > div + div { animation-delay: .05s; }
 }
 .ws-demo-kicker {
   margin: 0 0 2px;
@@ -998,11 +1007,11 @@
   }
 }
 @keyframes ws-result-in {
-  from { clip-path: inset(0 0 100% 0); }
-  to { clip-path: inset(0); }
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
 }
 @keyframes ws-decision-in {
-  from { opacity: 0; transform: translateY(5px); }
+  from { opacity: .8; transform: translateY(5px); }
 }
 
 @container (max-width: 1100px) {

@@ -93,15 +93,8 @@
   }
   .showcase .showcase-paper-head,
   .showcase .showcase-table > *,
-  .showcase .response-line,
-  .showcase .instruction-history {
-    padding: 4pt 0;
-  }
-  .showcase .response-line strong,
-  .showcase .instruction-history strong { font-size: 18pt; }
-  .showcase .instruction-history span { font-size: 13pt; }
-  .showcase .instruction-history { gap: 8pt; }
-  .showcase .showcase-instruction p { margin-top: 4pt; }
+  .showcase .response-line { padding: 4pt 0; }
+  .showcase .response-line strong { font-size: 18pt; }
   .showcase .showcase-row p { font-size: 10pt; line-height: 1.5; }
   #projects.chapter {
     break-before: page;

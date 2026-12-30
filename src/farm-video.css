@@ -1,0 +1,51 @@
+.farm-video {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+  align-items: center;
+  gap: 14px clamp(16px, 3vw, 48px);
+  margin: 0;
+  padding: clamp(18px, 2.5vw, 44px);
+  background: #193728;
+  color: #fffcf1;
+  container-type: inline-size;
+  scroll-margin-top: 90px;
+}
+.farm-video h3 { font-size: clamp(1.12rem, 5cqw, 2.2rem); margin: 0; line-height: 1.24; }
+.farm-video p, .farm-video figcaption { font-size: .9rem; line-height: 1.6; color: #d0e2cf; }
+.farm-video p { margin: 8px 0 16px; }
+.farm-video video { width: 100%; aspect-ratio: 1; background: #12261c; }
+.farm-video figcaption { grid-column: 1 / -1; }
+.farm-video div a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  padding: 9px 3px;
+  min-height: 48px;
+  border-top: 1px solid #73917e;
+  gap: 10px;
+  font-size: clamp(.92rem, 2.8cqw, 1.24rem);
+  line-height: 1.45;
+}
+.farm-video small { font-family: var(--mono); font-size: .8rem; }
+.farm-video b { font-size: .9em; }
+.farm-video div a:is(:hover, [aria-current]) { color: #ffdc79; }
+.farm-video div a[aria-current] { box-shadow: inset 3px 0 #ffdc79; padding-left: 12px; background: #294b38; }
+.farm-video :focus-visible { outline: 3px solid #ffdc79; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .farm-video div a { transition: padding-left .2s ease-out, color .15s, background-color .15s; }
+}
+.showcase-row > .farm-video { grid-area: 1 / 1 / -1; }
+.deep-study > .farm-video { max-width: 1030px; margin: 0 auto clamp(40px, 6vw, 84px); }
+@media (min-width: 701px) and (max-width: 1040px), (max-width: 560px) {
+  .farm-video { grid-template-columns: 1fr; }
+  .farm-video video { max-width: 300px; justify-self: center; }
+}
+@media (max-width: 700px) {
+  .showcase-row > .farm-video { grid-area: auto; }
+}
+@media print {
+  .farm-video { display: block; padding: 0; background: none; break-inside: avoid; }
+  .farm-video video, .farm-video p { display: none; }
+  .farm-video div a { min-height: 0; padding: 3pt; }
+  .showcase-row > .farm-video { grid-row: 1 / 3; }
+}

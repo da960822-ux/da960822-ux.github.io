@@ -612,3 +612,13 @@ html:has(.screen-viewer[open]) {
     padding-block: 6px;
   }
 }
+
+.viewer-fit[aria-pressed='true'] { color: #ffb688; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .viewer-scroll, .media-frame > a, .scene-note h3 { animation: frame-change 210ms var(--ease); }
+  .media-zoom-icon, .viewer-tools button, .media-thumbs a img { transition: transform 160ms var(--ease), background-color 150ms; }
+  .viewer-tools button:active { transform: scale(.94); }
+  .media-spread a:is(:hover,:focus-visible) .media-zoom-icon { transform: scale(1.14); }
+  .media-thumbs a:is(:hover, :focus-visible) img { transform: scale(1.03); }
+}
+@keyframes frame-change { from { opacity: .68; transform: translateY(4px); } }

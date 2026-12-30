@@ -35,6 +35,7 @@ export function selections({ page, project }, raw) {
     if (data.awards.some((entry) => entry.projectId === project.id)) pick('from', ['awards'])
     if (background.skills.some((entry) => entry.projectId === project.id)) pick('from', ['skills'])
     if (['airnote', 'goat', 'batmeori'].includes(project.id)) pick('from', ['archive'])
+    if (['review', 'recommendations'].includes(project.id)) pick('from', ['intro'])
     if (project.id === 'airnote') pick('from', ['questions'])
     if (['airnote', 'facefit', 'batmeori'].includes(project.id)) pick('from', ['featured'])
     if (['ai-office', 'airnote', 'facefit', 'review'].includes(project.id)) pick('from', ['engineering'])
@@ -44,6 +45,7 @@ export function selections({ page, project }, raw) {
       pick('group', [project.group, ...(project.tier === 'core' ? ['core'] : [])])
     }
     if (project.id === 'review') {
+      pick('stage', ['batch', 'parallel', 'check', 'write'])
       pick('condition', ['unknown', 'explicit-zero', 'equal', 'unconfirmed'])
       pick('panel', ['partial', 'recovered'])
       if (out.from === 'workshop') pick('origin', ['monitoring'])

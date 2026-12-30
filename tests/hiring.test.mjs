@@ -7,11 +7,25 @@ const { projects } = json('portfolio')
 const { trace, edges, polling } = json('replays')
 const films = json('films')
 
-test('Every case opens with its own decision and points to the matching revision of public evidence', () => {
+test('Every case opens with its purpose and individual contribution and points to the matching revision of public evidence', () => {
   for (const lang of ['ko', 'en']) {
     assert.equal(new Set(projects.map((p) => p.headline[lang])).size, 16)
     for (const project of projects) {
       const html = readFileSync('dist/' + lang + '/projects/' + project.id + '/index.html', 'utf8')
+      const purpose = html.indexOf('class="folio-purpose">' + project.teaser[lang].replaceAll('&', '&amp;'))
+      assert(purpose > 0 && purpose < html.indexOf('class="folio-question">'), project.id)
+      const body = html.indexOf('class="deep-section')
+      const firstProof = {review: 'id="review-map"', recommendations: 'id="recommendation-demo"', 'creator-insights': 'id="partnership-demo"', batmeori: 'id="task-video"'}[project.id] ?? 'class="media-'
+      const evidence = html.indexOf(['dto', 'jariso', 'market'].includes(project.id) ? 'id="study-title"' : firstProof, purpose)
+      assert(evidence > purpose && evidence < body, project.id)
+      if (films[project.id]) {
+        assert(html.indexOf('<video') > purpose && html.indexOf('<video') < html.indexOf('class="deep-section'), project.id)
+      }
+      if (project.id === 'airnote') {
+        assert(html.indexOf('id="airnote-gesture"') < html.indexOf('id="replay"'))
+        assert(html.indexOf('id="replay"') < html.indexOf('id="airnote-voice"'))
+        assert(html.includes('README.md#L381-L389'))
+      }
       assert(html.includes('class="folio-question">' + project.headline[lang].replaceAll('&', '&amp;')), project.id)
       for (const url of project.evidenceLinks) {
         assert(html.includes('href="' + url + '"'), url)
@@ -30,7 +44,14 @@ test('The default scene and the annotated video moments are reachable', () => {
   assert.deepEqual(films.facefit.chapters.slice(-3).map(c => c.at), [68, 71, 75])
   assert.match(films.facefit.chapters.at(-2).ko, /결과/)
   assert.match(films.facefit.chapters.at(-1).en, /preview/)
-  assert.equal(films.batmeori.focusAt, 19)
+  assert.equal(films.batmeori.focusAt, 24)
+  for (const lang of ['ko', 'en']) {
+    for (const path of ['', 'projects/batmeori/']) {
+      const html = readFileSync('dist/' + lang + '/' + path + 'index.html', 'utf8')
+      assert.equal(html.match(/tasks\.mp4#t=[0246]"/g)?.length, 4)
+      assert(html.includes('id="task-video"'))
+    }
+  }
   assert.match(films.batmeori.chapters.find(c => c.at === 16).ko, /정리 중/)
 })
 

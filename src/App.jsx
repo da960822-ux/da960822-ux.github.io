@@ -25,7 +25,10 @@ function Header({ lang, href, page, id, anchor, query }) {
   const [current, setCurrent] = useState('')
   const swap = href(nextPage, query, page === 'project' ? current : anchor, next)
   useEffect(() => {
-    if (page !== 'home' && page !== 'project') return
+    if (page !== 'home' && page !== 'project') {
+      setCurrent('')
+      return
+    }
     const sections = Array.from(document.querySelectorAll(
       page === 'project' ? 'main [id][tabindex="-1"]' : 'main > section[id]',
     ))
@@ -236,6 +239,8 @@ function Index({ lang, root, href, query, update, ready }) {
   const lastCount = useRef(count)
   function filter(next) {
     if (matchMedia(motionQuery).matches) {
+      // Finish the previous layout before Flip snapshots temporary row dimensions.
+      Flip.killFlipsOf(entries.current.children)
       previous.current = Flip.getState(entries.current.children)
     }
     update({ group: next })
@@ -414,6 +419,44 @@ function Credentials({ lang, href }) {
   )
 }
 
+function ContactEmail({ ko }) {
+  const email = 'dusehfl011@naver.com'
+  const [status, setStatus] = useState('')
+  const [available, setAvailable] = useState(false)
+  const timer = useRef()
+  const latest = useRef(0)
+  useEffect(() => {
+    setAvailable(!!navigator.clipboard?.writeText)
+    return () => {
+      latest.current++
+      clearTimeout(timer.current)
+    }
+  }, [])
+  async function copy() {
+    const request = ++latest.current
+    clearTimeout(timer.current)
+    let result
+    try {
+      await navigator.clipboard.writeText(email)
+      result = ko ? '복사 완료' : 'Copied'
+    } catch {
+      result = ko ? '주소를 직접 복사해 주세요' : 'Select the address to copy'
+    }
+    if (request !== latest.current) return
+    setStatus(result)
+    timer.current = setTimeout(() => setStatus(''), 2600)
+  }
+  return <span className="contact-email">
+    <a className="ink-link" href={'mailto:' + email}>{email}</a>
+    {available && <button type="button" onClick={copy} aria-label={ko ? '이메일 주소 복사' : 'Copy email address'}>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <rect x="7" y="6" width="10" height="12" rx="2" /><path d="M4 14H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1" />
+      </svg>
+    </button>}
+    <span role="status">{status}</span>
+  </span>
+}
+
 function Footer({ lang, href, page }) {
   const ko = lang === 'ko'
   return (
@@ -427,7 +470,7 @@ function Footer({ lang, href, page }) {
           <External url={profile.github} lang={lang}>
             {ko ? 'GitHub 프로필 보기' : 'View GitHub profile'}
           </External>
-          <a className="ink-link" href="mailto:dusehfl011@naver.com">dusehfl011@naver.com</a>
+          <ContactEmail ko={ko} />
           <External url="https://www.linkedin.com/in/%EC%97%B0%EC%84%9D-%EC%A0%95-358842393/" lang={lang}>LinkedIn</External>
           <a className="ink-link" href="#top">
             {ko ? '맨 위로' : 'Back to top'}
@@ -642,10 +685,10 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
           <>
             <Archive {...props} openWorkshop={openWorkshop} />
             <Screenings {...props} />
-            <Engineering {...props} />
             <Questions {...props} />
-            <Showcase {...props} />
             <Index {...props} />
+            <Engineering {...props} />
+            <Showcase {...props} />
             <Career {...props} />
             <Credentials {...props} />
           </>

@@ -1,9 +1,9 @@
 {
   "batmeori": {
-    "ko": "농장주의 사투리 지시가 베트남어 작업 안내로 바뀌는 과정입니다.",
-    "en": "A farmer speaks in a regional dialect. A worker receives step-by-step instructions in Vietnamese.",
+    "ko": "농장주의 한마디가 수확·손질·선별·운반 네 단계의 영상으로 바뀝니다.",
+    "en": "One spoken instruction becomes four videos showing how to harvest, trim, sort and move onions.",
     "duration": 54,
-    "focusAt": 19,
+    "focusAt": 24,
     "portrait": true,
     "comparisons": [
       {
@@ -47,11 +47,11 @@
       },
       {
         "at": 24,
-        "ko": "베트남어로 안내 듣기",
-        "en": "Listen in Vietnamese",
+        "ko": "작업 영상 네 단계 보기",
+        "en": "Follow four task videos",
         "note": {
-          "ko": "농장주가 전달을 누르면 근로자가 베트남어로 안내를 듣습니다. 수확에서 선별로 넘어가면 예시 영상도 바뀝니다.",
-          "en": "After the farmer taps Send, the worker can listen in Vietnamese. The video guide changes as the worker moves from harvesting to sorting."
+          "ko": "농장주가 확인한 순서에 맞춰 양파를 캐고, 다듬고, 크기별로 나누고, 옮기는 영상이 차례로 재생됩니다.",
+          "en": "The worker sees the four actions in order, from harvesting to trimming, sorting and transport."
         }
       },
       {
@@ -110,8 +110,8 @@
     ]
   },
   "facefit": {
-    "ko": "지원 직무를 고르고 모의면접을 진행한 뒤, 답변별 피드백을 확인합니다.",
-    "en": "Select a role, practice an interview and review feedback on each answer.",
+    "ko": "내가 녹화한 답변에서 코칭의 근거를 찾고 다시 연습할 부분을 정합니다.",
+    "en": "Review the evidence in each recorded answer and choose what to practice next.",
     "duration": 93,
     "focusAt": 55,
     "chapters": [

@@ -219,3 +219,19 @@ test('Review accepts only the five named Lab cases and maps every old bit combin
   assert.deepEqual(selections(page, { labCase: '__proto__', lab: '101' }), { labCase: 'confirmed' })
   assert.deepEqual(selections(page, { labCase: 'other', lab: 'invalid' }), {})
 })
+
+test('Homepage proof links return to their trigger and preserve review stage on language change', () => {
+  for (const lang of ['ko', 'en']) {
+    const home = readFileSync('dist/' + lang + '/index.html', 'utf8')
+    for (const id of ['review', 'recommendations']) {
+      assert(home.includes('id="intro-' + id + '"'))
+      assert(home.includes('projects/' + id + '/index.html?from=intro'))
+      assert.equal(selections(detail(id), { from: 'intro' }).from, 'intro')
+    }
+  }
+  for (const stage of ['batch', 'parallel', 'check', 'write']) {
+    assert.deepEqual(selections(detail('review'), { stage }), { stage })
+    assert.deepEqual(selections(detail('facefit'), { stage }), {})
+  }
+  assert.deepEqual(selections(detail('review'), { stage: 'invalid' }), {})
+})

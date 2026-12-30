@@ -40,11 +40,11 @@ function FarmStudy({ ko, children }) {
             : 'The demo shows processing at 0:16, the tasks and quantity at 0:19, and replay and send controls at 0:20. This review lets the farmer restore any steps the transcription missed before the instructions are translated and sent.'}</p>
           <DecisionRows rows={ko ? [
             ['지시가 빠졌거나 불명확함', '확인이 필요한 항목을 표시합니다. 농장주가 내용을 채우거나 현장에서 알려 주기로 정합니다.'],
-            ['농장주가 내용을 확인함', '확인한 수량과 작업 순서를 베트남어·네팔어 작업 안내로 전달합니다.'],
+            ['농장주가 내용을 확인함', '각 작업에 맞는 영상을 연결하고, 수량과 장소를 근로자의 언어로 안내합니다.'],
             ['전달한 지시가 바뀜', '두 언어의 안내를 바꿉니다. 이전 확인은 당시 지시에 남기고, 새 지시를 다시 확인받습니다.'],
           ] : [
             ['Missing or unclear details', 'Flag the gap so the farmer can fill it in or explain it in the field.'],
-            ['Farmer confirms the instruction', 'Deliver the checked quantities and sequence in Vietnamese and Nepali.'],
+            ['Farmer confirms the instruction', 'Match a clip to each task and provide quantities and locations in the worker’s language.'],
             ['A sent instruction changes', 'Update both translations. Keep the earlier acknowledgment on its revision and request a new one.'],
           ]} />
           <a className="ink-link" href="#farm-history">{ko ? '수량이 바뀐 예시 보기' : 'See a sample revision'} ↓</a>
@@ -59,52 +59,55 @@ function FarmStudy({ ko, children }) {
 function StrokeStudy({ ko }) {
   return (
     <>
-      <section className="film-study">
-        <figure className="stroke-proof instrument">
-          <figcaption>{ko ? '판서 코드의 두 가지 시험 입력' : 'Two test cases for the pen tool'}</figcaption>
-          {trace.map(({lastSeenAt, at, lost, elapsed, dist, action}) => {
-            const near = action === 'bridge'
-            return (
-            <div key={at}>
-              <p>
-                <span>{lastSeenAt} → {at} ms · {elapsed} ms</span>
-                <b>{near ? (ko ? '가까이 복귀 · 획 연결' : 'Near · continue') : (ko ? '멀리 복귀 · 새 획' : 'Far · restart')}</b>
-              </p>
-              <svg viewBox="0 0 440 116" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
-                <TargetRing x={164} y={58} radius={50} />
-                <path d="M7 62Q54 49 97 57T164 58" strokeWidth="5" />
-                <circle className="stroke-point" cx="164" cy="58" r="4" fill="currentColor" />
-                <g stroke="#ff985e">
-                  {near ? (
-                    <>
-                      <path d="M164 58 L175 56Q233 49 297 55T429 54" strokeWidth="5" />
-                      <circle className="stroke-point" cx="175" cy="56" r="4" strokeWidth="3" />
-                    </>
-                  ) : (
-                    <>
-                      <circle className="stroke-point" cx="396" cy="72" r="5" strokeWidth="3" />
-                      <path d="M396 72Q417 68 429 70" strokeWidth="5" />
-                    </>
-                  )}
-                </g>
-              </svg>
-              <StrokeLimits elapsed={elapsed} distance={dist} />
-              <small>{ko ? '추적 끊김' : 'Tracking lost'} {lost} ms · {ko ? '이동 거리' : 'Distance'} {dist}</small>
-            </div>
-          )})}
-          <small>{ko
-            ? '경과 시간은 마지막 점을 기록한 시각부터 셉니다. 첫 시험에서는 180ms에 추적이 끊겼지만, 마지막 점은 100ms에 찍혔습니다.'
-            : 'Time starts at the last recorded point. The first test loses tracking at 180 ms, but the last point was recorded at 100 ms.'}</small>
-        </figure>
-        <div>
-          <h2>{ko ? '마지막 점에서 다시 이을지 결정하는 두 조건' : 'When to join the last point to the next one'}</h2>
-          <p>{ko
-            ? '43초에 발표 화면으로 돌아오고 49초에는 손끝을 움직여 밑줄을 긋습니다. 밑줄을 긋다 손을 놓치면 마지막으로 손이 보인 시각과 위치를 기준으로 삼습니다. 짧은 시간 안에 가까운 곳으로 돌아와야 두 점을 잇습니다.'
-            : 'The slides return at 0:43. At 0:49, the presenter underlines a phrase using a fingertip. If tracking drops mid-stroke, the pen uses the time and position of the last visible point. It connects the next point only if the hand returns soon enough and close enough.'}</p>
-          <a className="ink-link" href="#scene-heading">{ko ? '영상에서 장면 선택' : 'Choose a video scene'} ↑</a>
-        </div>
-      </section>
-      <StrokeReplay ko={ko} />
+      <div id="airnote-stroke" tabIndex={-1}><StrokeReplay ko={ko} /></div>
+      <details className="stroke-evidence">
+        <summary>{ko ? '공개 회귀 시험 두 건과 비교하기' : 'Compare with the two published regression cases'}</summary>
+        <section className="film-study">
+          <figure className="stroke-proof instrument">
+            <figcaption>{ko ? '판서 코드의 두 가지 시험 입력' : 'Two test cases for the pen tool'}</figcaption>
+            {trace.map(({lastSeenAt, at, lost, elapsed, dist, action}) => {
+              const near = action === 'bridge'
+              return (
+              <div key={at}>
+                <p>
+                  <span>{lastSeenAt} → {at} ms · {elapsed} ms</span>
+                  <b>{near ? (ko ? '가까이 복귀 · 획 연결' : 'Near · continue') : (ko ? '멀리 복귀 · 새 획' : 'Far · restart')}</b>
+                </p>
+                <svg viewBox="0 0 440 116" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
+                  <TargetRing x={164} y={58} radius={50} />
+                  <path d="M7 62Q54 49 97 57T164 58" strokeWidth="5" />
+                  <circle className="stroke-point" cx="164" cy="58" r="4" fill="currentColor" />
+                  <g stroke="#ff985e">
+                    {near ? (
+                      <>
+                        <path d="M164 58 L175 56Q233 49 297 55T429 54" strokeWidth="5" />
+                        <circle className="stroke-point" cx="175" cy="56" r="4" strokeWidth="3" />
+                      </>
+                    ) : (
+                      <>
+                        <circle className="stroke-point" cx="396" cy="72" r="5" strokeWidth="3" />
+                        <path d="M396 72Q417 68 429 70" strokeWidth="5" />
+                      </>
+                    )}
+                  </g>
+                </svg>
+                <StrokeLimits elapsed={elapsed} distance={dist} />
+                <small>{ko ? '추적 끊김' : 'Tracking lost'} {lost} ms · {ko ? '이동 거리' : 'Distance'} {dist}</small>
+              </div>
+            )})}
+            <small>{ko
+              ? '경과 시간은 마지막 점을 기록한 시각부터 셉니다. 첫 시험에서는 180ms에 추적이 끊겼지만, 마지막 점은 100ms에 찍혔습니다.'
+              : 'Time starts at the last recorded point. The first test loses tracking at 180 ms, but the last point was recorded at 100 ms.'}</small>
+          </figure>
+          <div>
+            <h2>{ko ? '마지막 점에서 다시 이을지 결정하는 두 조건' : 'When to join the last point to the next one'}</h2>
+            <p>{ko
+              ? '공개 테스트는 120ms 뒤 가까운 위치로 돌아온 경우와 680ms 뒤 먼 위치로 돌아온 경우를 비교합니다. 위의 네 가지 입력은 시간과 거리의 영향을 따로 보기 위해 추가로 재현한 사례입니다.'
+              : 'The published test compares a nearby return after 120 ms with a distant one after 680 ms. I replayed the four inputs above separately to isolate the effects of time and distance.'}</p>
+            <a className="ink-link" href="#scene-heading">{ko ? '영상에서 장면 선택' : 'Choose a video scene'} ↑</a>
+          </div>
+        </section>
+      </details>
     </>
   )
 }

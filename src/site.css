@@ -933,9 +933,8 @@ a:is(:hover, :focus-visible) .arrow {
   .mast nav .arrow, .mast .nav-count { display: none; }
   .mast nav .ink-link { min-width: 0; }
 }
-@media screen and (max-width: 340px) {
-  :root { --mast-height: 135px; }
-  .mast nav { flex-wrap: wrap; justify-content: flex-start; gap: 0 12px; }
+@media screen and (max-width: 370px) {
+  .mast nav a:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1015,3 +1014,39 @@ a:is(:hover, :focus-visible) .arrow {
 .entry-badges .project-tier { margin-bottom: 0; }
 .project-tier.award { background: #f5dfcf; color: #8c2e0c; border: 1px solid #d9a88c; }
 .project-tier.prod { background: #e1ead6; color: #243b12; border: 1px solid #9ab47e; }
+
+.contact-email {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  user-select: text;
+}
+.contact-email button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+}
+.contact-email button:is(:hover, :focus-visible) { background: #ffffff20; }
+.contact-email [role=status] {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  right: 0;
+  padding: 4px 10px;
+  background: var(--paper);
+  color: var(--olive);
+  font-size: .92rem;
+  font-weight: 650;
+  pointer-events: none;
+}
+.contact-email [role=status]:empty { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .contact-email [role=status] { animation: copy-note 180ms var(--ease); }
+  .contact-email button:active svg { transform: scale(.88); }
+  .contact-email button svg { transition: transform 100ms; }
+}
+@keyframes copy-note { from { transform: translateY(5px); opacity: .5; } }

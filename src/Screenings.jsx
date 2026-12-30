@@ -3,6 +3,7 @@ import { Arrow, number, projectName } from './shared.jsx'
 import { featured } from './data/portfolio.json' with { type: 'json' }
 import films from './data/films.json'
 import screens from './data/screens.json'
+import FarmVideo from './FarmVideo.jsx'
 import Captions from './Captions.jsx'
 import { gsap, useGSAP, ScrollTrigger, motionQuery } from './motion.js'
 import { TiltLight } from './Motion.jsx'
@@ -65,6 +66,7 @@ function Film({ id, href, lang, active, ready }) {
     event.preventDefault()
     dialog.current.showModal()
     if (failed) player.current.load()
+    if (id === 'batmeori') player.current.currentTime = clip.focusAt
     player.current.play().catch(() => {
       /* Native controls remain available. */
     })
@@ -175,14 +177,15 @@ export default function Screenings({ lang, href, ready }) {
       const outgoing = section.current.querySelector('#film-' + last)
       const incoming = section.current.querySelector('#film-' + active)
       const shutter = incoming.querySelector('.film-shutter')
+      // The selected poster must stay tabbable from the first frame.
       gsap.timeline()
         .set(outgoing, { autoAlpha: 1 }, 0)
-        .set(incoming, { autoAlpha: 0, xPercent: 2.2, clipPath: 'inset(0 0 0 9%)' }, 0)
         .to(outgoing, { autoAlpha: 0, xPercent: -1.6, duration: .16, ease: 'power2.in',
           clearProps: 'opacity,visibility,transform' }, 0)
-        .to(incoming, { autoAlpha: 1, xPercent: 0, clipPath: 'inset(0 0 0 0)', duration: .29,
-          ease: 'power3.out', clearProps: 'opacity,visibility,transform,clipPath' }, .16)
-        .fromTo(shutter, { opacity: 1 }, { opacity: 0, duration: .16, immediateRender: false }, .18)
+        .fromTo(incoming, { opacity: .45, xPercent: 2.2, clipPath: 'inset(0 0 0 9%)' },
+          { opacity: 1, xPercent: 0, clipPath: 'inset(0 0 0 0)', duration: .29,
+            ease: 'power3.out', clearProps: 'opacity,transform,clipPath' }, 0)
+        .fromTo(shutter, { opacity: 1 }, { opacity: 0, duration: .16 }, 0)
     }, section)
     return () => media.revert()
   }, { dependencies: [active], revertOnUpdate: true, scope: section })
@@ -265,14 +268,6 @@ function animateShowcase(visual) {
           { opacity: 1, scaleX: 1, duration: .12, ease: 'power2.out' }, time)
     }
     timeline.set(totals, { autoAlpha: 0 }).set(finalTotals, { autoAlpha: 1 })
-  } else {
-    timeline
-      .fromTo(visual.querySelectorAll('.instruction-strike'), { scaleX: 0 },
-        { scaleX: 1, duration: .18, stagger: .18, ease: 'power2.inOut' }, 0)
-      .fromTo(visual.querySelector('.instruction-wipe'), { clipPath: 'inset(0 100% 0 0)' },
-        { clipPath: 'inset(0)', duration: .24, ease: 'power2.out' }, .36)
-      .fromTo(visual.querySelector('.instruction-latest'), { opacity: 0, scale: 1.24, y: -4 },
-        { opacity: 1, scale: 1, y: 0, duration: .19, ease: 'power4.in' }, .39)
   }
   return timeline
 }
@@ -320,8 +315,8 @@ export function Showcase({ lang, href, ready }) {
   return (
     <section className="showcase wrap" id="showcase" aria-labelledby="showcase-title" ref={section}>
       <div className="showcase-intro">
-        <h2 id="showcase-title">{ko ? '대표 사례' : 'Featured cases'}</h2>
-        <p>{ko ? '상품 데이터 검수와 AI 추천 비교에 어떤 기준을 썼는지, 농작업 지시가 바뀌면 무엇을 다시 확인하는지 보여드립니다.' : 'Explore how I checked a review count, counted recommendations and handled a revised instruction.'}</p>
+        <h2 id="showcase-title">{ko ? '업무 판단 예시' : 'Decisions in practice'}</h2>
+        <p>{ko ? '상품 데이터 검수와 AI 추천 비교에 어떤 기준을 썼는지, 농장주의 말이 어떻게 작업 영상으로 바뀌는지 보여드립니다.' : 'Explore how I checked a review count, counted recommendations and matched spoken instructions to task videos.'}</p>
       </div>
       <article className="showcase-row" aria-labelledby="showcase-review-title">
         <h3 id="showcase-review-title">{ko ? '빈칸과 0건은 다릅니다' : 'A blank is not zero'}</h3>
@@ -353,23 +348,12 @@ export function Showcase({ lang, href, ready }) {
         <div className="showcase-copy"><p>{ko ? '가상 응답에서 첫 추천은 모두 M1입니다. 네 번씩 비교하면 집에서는 네 번, 출퇴근길에는 한 번만 M1을 추천합니다.' : 'Both sample scenarios start with M1. Across four answers, M1 appears four times for home use and once for commuting.'}</p><a id="showcase-recommendations" href={href('projects/recommendations/', { from: 'showcase' })}>{ko ? '응답 비교 보기' : 'Explore the comparison'} <Arrow /></a></div>
       </article>
       <article className="showcase-row" aria-labelledby="showcase-batmeori-title">
-        <h3 id="showcase-batmeori-title">{ko ? '바뀐 지시는 다시 확인합니다' : 'Confirm a changed instruction'}</h3>
-        <div className="showcase-visual showcase-instruction" data-tilt-surface="">
-          <TiltLight />
-          <div className="showcase-plate" role="img" aria-label={ko ? '가상 수정 지시: 20망에서 15망, 최신 10망으로 변경' : 'Sample instruction revised from 20 to 15 to 10 bags'}>
-            <div className="showcase-paper-head"><span>{ko ? '수정 지시서' : 'INSTRUCTION'}</span><span>{ko ? '가상 예시' : 'SAMPLE'}</span></div>
-            <div className="instruction-history">
-              <span>20 <small>{ko ? '망' : 'bags'}</small><i className="instruction-strike" /></span>
-              <span>15 <small>{ko ? '망' : 'bags'}</small><i className="instruction-strike" /></span>
-              <strong className="instruction-latest">
-                <i className="instruction-wipe" />10 <small>{ko ? '망 · 최신 지시' : 'bags · latest'}</small>
-              </strong>
-            </div>
-            <p>{ko ? '수량이 바뀌면 다시 확인합니다.' : 'A changed quantity needs confirmation again.'}</p>
-          </div>
-          {replay}
+        <h3 id="showcase-batmeori-title">{ko ? '농장주가 말하면 근로자는 영상으로 보고 따라 합니다' : 'A spoken instruction becomes four videos to follow'}</h3>
+        <FarmVideo {...{ lang, href }} />
+        <div className="showcase-copy">
+          <p>{ko ? '“잎하고 뿌리 다듬고”에서는 양파를 손질하는 손동작이, “크기별로 골라서”에서는 양파를 나누는 장면이 나옵니다. 밭머리는 한 문장을 작업별로 나눠 그 순서대로 영상을 연결합니다.' : '“Trim the leaves and roots” shows how to handle the onion. “Group them by size” switches to sorting. Batmeori splits one instruction into tasks and pairs each with a reviewed clip.'}</p>
+          <a id="showcase-batmeori" href={href('projects/batmeori/', { from: 'showcase' })}>{ko ? '밭머리 영상 연결 방식 보기' : 'How Batmeori matches videos'} <Arrow /></a>
         </div>
-        <div className="showcase-copy"><p>{ko ? '15망을 확인한 뒤 지시가 10망으로 바뀌면, 이전 확인은 이력에 남기고 새 수량을 다시 보여 줍니다.' : 'The latest quantity is kept separate from earlier instructions, so confirmation does not carry over.'}</p><a id="showcase-batmeori" href={href('projects/batmeori/', { from: 'showcase' }, 'farm-history')}>{ko ? '변경 이력 보기' : 'Explore the history'} <Arrow /></a></div>
       </article>
     </section>
   )

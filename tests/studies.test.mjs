@@ -110,7 +110,11 @@ test('Deep studies use five bilingual sections and preserve their demonstrations
     const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;').replaceAll("'", '&#x27;')
     assert(html.indexOf('@view-transition') > 0 && html.indexOf('@view-transition') < html.indexOf('rel="stylesheet"'))
-    assert(html.includes('class="deep-diagram"'))
+    assert(html.includes('href="#' + sections.at(-1).id + '"'))
+    if (id === 'review') {
+      assert.equal((html.match(/name="stage"/g) || []).length, 4)
+      assert(html.includes('id="map-rule"'))
+    } else assert(html.includes('class="deep-diagram"'))
     assert(html.includes('class="deep-table"'))
     for (const section of sections) {
       assert(section.text[lang] && section.title[lang])

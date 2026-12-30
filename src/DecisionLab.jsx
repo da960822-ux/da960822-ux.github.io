@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { replayReview } from './rules/review.mjs'
 import { reviewCases, reviewInitial } from './data/review-lab.mjs'
 import { compareAnswers } from './rules/recommend.mjs'
@@ -86,11 +86,13 @@ function ReviewLab({ lang, query, update, ready }) {
   const ko = lang === 'ko'
   const t = (korean, english) => ko ? korean : english
   const [followedCase, setFollowedCase] = useState(null)
+  const resultHeading = useRef(null)
   const scenario = reviewCases[caseId]
   const followed = followedCase === caseId
   const events = followed ? [...scenario.events, ...scenario.followUp] : scenario.events
   const trace = replayReview(reviewInitial, events)
   const result = trace.at(-1)
+  const verdict = t(...reviewStates[result.state])
   const next = followed
     ? t('현재 값과 이번 요청의 변경 기록을 모두 확인했습니다.', 'The current value and the change record for this request are verified.')
     : t(...scenario.summary)
@@ -102,19 +104,29 @@ function ReviewLab({ lang, query, update, ready }) {
       'This experiment processes fictional requests in sequence. To verify a write, read back the value and the change record for that request.',
     )}</p>
     <div className="lab-layout">
-      {ready && <fieldset>
-        <legend>{t('공개용 가상 사례', 'Simulated cases')}</legend>
-        {Object.entries(reviewCases).map(([id, entry]) => <label className="lab-evidence-row" key={id}>
-          <input type="radio" name="review-lab-case" value={id} checked={caseId === id}
-            aria-labelledby={`lab-case-${id}`} aria-describedby={`lab-evidence-${id}`}
-            onChange={() => {
-              setFollowedCase(null)
-              update({ labCase: id })
-            }} />
-          <span id={`lab-case-${id}`}>{t(...entry.label)}</span>
-          <span className="lab-evidence" id={`lab-evidence-${id}`}>{t(...entry.evidence)}</span>
-        </label>)}
-      </fieldset>}
+      {ready && <div className="lab-inputs">
+        <div className="lab-result-preview">
+          <strong key={result.state} aria-hidden="true">{verdict}</strong>
+          <button type="button" aria-controls="review-lab-result" onClick={() => {
+            const heading = resultHeading.current
+            heading.focus({ preventScroll: true })
+            heading.scrollIntoView({ block: 'start' })
+          }}>{t('결과 보기', 'View result')}</button>
+        </div>
+        <fieldset>
+          <legend>{t('공개용 가상 사례', 'Simulated cases')}</legend>
+          {Object.entries(reviewCases).map(([id, entry]) => <label className="lab-evidence-row" key={id}>
+            <input type="radio" name="review-lab-case" value={id} checked={caseId === id}
+              aria-labelledby={`lab-case-${id}`} aria-describedby={`lab-evidence-${id}`}
+              onChange={() => {
+                setFollowedCase(null)
+                update({ labCase: id })
+              }} />
+            <span id={`lab-case-${id}`}>{t(...entry.label)}</span>
+            <span className="lab-evidence" id={`lab-evidence-${id}`}>{t(...entry.evidence)}</span>
+          </label>)}
+        </fieldset>
+      </div>}
       <div className="lab-monitor instrument">
         <div className="lab-top">
           <b className="signal">{t('실행 결과', 'Output')}</b>
@@ -123,15 +135,23 @@ function ReviewLab({ lang, query, update, ready }) {
             update({ labCase: null })
           }}>{t('초기 입력 복원', 'Reset inputs')}</button>}
         </div>
-        <div className="lab-output" role="status" aria-atomic="true">
-          <h3>{t(...reviewStates[result.state])} <code>{result.state}</code></h3>
-          <ol className="lab-state-path" aria-label={t('상태 전이', 'State transitions')}>
+        <div className="lab-output">
+          <h3 id="review-lab-result" ref={resultHeading} tabIndex={ready ? -1 : undefined}>
+            <span role="status" aria-atomic="true">{verdict}</span> <code>{result.state}</code>
+          </h3>
+          <ol key={caseId + result.state} className="lab-state-path" aria-label={t('상태 전이', 'State transitions')}>
             {trace.map(({ state }, i) => {
               const event = events[i - 1]?.type
               if (event === 'MOCK_WRITE') return null
-              return <li key={i}><code>{state}</code>{event === 'READ_BACK' && <small>{event}</small>}</li>
+              return <li key={i} aria-current={i === trace.length - 1 ? 'step' : undefined}>
+                <code>{state}</code>{event === 'READ_BACK' && <small>{event}</small>}
+              </li>
             })}
           </ol>
+          {ready && scenario.action && <button type="button" className="lab-follow-up"
+            aria-disabled={followed} onClick={() => !followed && setFollowedCase(caseId)}>
+            {followed ? t('확인 완료', 'Verified') : t(...scenario.action)}
+          </button>}
           <dl className="lab-trace">
             <div><dt>{t('재조회 값', 'Current value')}</dt><dd>{result.current ?? t('빈칸', 'Blank')}</dd></div>
             <div><dt>{t('요청', 'Request')}</dt><dd>{result.requestId ?? result.requests.at(-1) ?? '—'}</dd></div>
@@ -144,8 +164,6 @@ function ReviewLab({ lang, query, update, ready }) {
           <p><b>{t('근거', 'Evidence')}</b> {t(...scenario.evidence)}</p>
           <p><b>{t('다음 확인', 'Follow-up')}</b> {next}</p>
         </div>
-        {ready && scenario.action && <button type="button" className="lab-follow-up"
-          aria-disabled={followed} onClick={() => setFollowedCase(caseId)}>{t(...scenario.action)}</button>}
       </div>
     </div>
     {!ready && <table className="lab-scenario-table">

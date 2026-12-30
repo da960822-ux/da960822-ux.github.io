@@ -78,11 +78,13 @@ function Pipeline({ t, ready }) {
       </ol>
       <div role="status" aria-atomic="true">
         <div className="pipeline-report" key={branch}>
-          <small>{t('시연용 요약 · 실제 보고서는 위의 다섯 필드를 사용합니다.', 'Demo excerpt · The full report uses the five fields above.')}</small>
-          <pre><code>{JSON.stringify({ recommendation, reason, sources: [report, segment] }, null, 2)}</code></pre>
-          <b>{t('제안 이유 비교', 'Rationale comparison')}</b>
-          <p>− {rows[1 - branch][0]} · {rows[1 - branch][2]}</p>
-          <p>+ {segment} · {reason}</p>
+          <small>{report} · {segment}</small>
+          <strong>{recommendation}</strong>
+          <p>{reason}</p>
+          <details>
+            <summary>{t('시연용 출력 데이터', 'Example output data')}</summary>
+            <pre><code>{JSON.stringify({ recommendation, reason, sources: [report, segment] }, null, 2)}</code></pre>
+          </details>
         </div>
       </div>
     </div>}
@@ -145,7 +147,7 @@ export default function Study({ id, lang, ready }) {
       return <Sheet
         title={t('무화과는 그대로 두고 매장 유형을 바꿉니다', 'Keep the trend and change the café')}
         label={t('설명용 시나리오 · 같은 무화과 메뉴 후보 비교', 'Illustrative scenario · Same fig menu candidates')}
-        copy={t('직접 구현한 LangGraph는 분류·전략 선택·추천·보고서 출력의 네 단계입니다. 아래 비교는 매장 조건에 따라 메뉴와 제안 이유가 달라지는 모습을 보여 줍니다.', 'I implemented the four-stage LangGraph for classification, strategy, recommendation, and reporting. This example shows how the café format changes the menu and its rationale.')}
+        copy={t('직접 구현한 LangGraph는 분류·전략 선택·추천·보고서 출력의 네 단계입니다. 이 비교는 매장 조건에 따라 메뉴와 제안 이유가 달라지는 모습을 보여 줍니다.', 'I implemented the four-stage LangGraph for classification, strategy, recommendation, and reporting. This example shows how the café format changes the menu and its rationale.')}
         note={t('표의 두 조건은 보고서 후보를 바탕으로 만든 설명용 시나리오입니다. 비교할 항목은 메뉴 이름과 매장 조건을 반영한 제안 이유입니다.', 'The two rows use the original report’s candidates in an illustrative scenario. Compare the suggested menu item and how its rationale addresses the café’s constraints.')}>
         <Pipeline t={t} ready={ready} />
       </Sheet>

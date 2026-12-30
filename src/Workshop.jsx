@@ -481,7 +481,9 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
             </div>
           </fieldset>
           <div className={`ws-result${feedback.count ? ' ws-result-changed' : ''}`} key={`result-${module.id}-${choice.id}`}>
-            <p className="ws-telemetry">{ko ? '시연' : 'DEMO'} · {ko ? module.title.ko : module.title.en.toUpperCase()}</p>
+            <p className="ws-telemetry">
+              {ko ? '시연' : 'DEMO'} · {ko ? module.title.ko : module.title.en.toUpperCase()} · {(isSkills ? choice.title : choice.label)[lang]}
+            </p>
             <p className="ws-demo-kicker">{ui.demo[lang]}</p>
             <p className="ws-result-text">{result}</p>
           </div>

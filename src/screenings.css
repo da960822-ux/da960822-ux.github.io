@@ -501,33 +501,6 @@ body:has(.film-theatre[open]) {
 .response-dots i { display: block; width: 24px; height: 8px; background: #3d6747; }
 .response-dots .omitted { background: transparent; border: 1px solid #61775c; }
 .showcase-paper-head, .showcase-table > span { font-size: .95rem; }
-.showcase-instruction { background: #f0d6ae; }
-.instruction-history { display: flex; align-items: baseline; flex-wrap: wrap; gap: clamp(14px, 3vw, 36px); padding-top: 25px; }
-.instruction-history span { position: relative; color: #67513b; font-size: clamp(1.5rem, 3vw, 2.5rem); }
-.instruction-strike {
-  position: absolute;
-  inset-inline: -0.08em;
-  top: 51%;
-  height: 2px;
-  border-top: 2px solid currentColor;
-  rotate: -5deg;
-  transform-origin: left center;
-}
-.instruction-latest {
-  position: relative;
-  isolation: isolate;
-  font-size: clamp(3rem, 6vw, 5.5rem);
-  color: #893611;
-}
-.instruction-wipe {
-  position: absolute;
-  z-index: -1;
-  inset: 29% -.12em 14%;
-  background: #ffb68a9c;
-}
-.instruction-history small { font-size: max(.3em, .96rem); display: inline-block; }
-.showcase-instruction p { margin: 20px 0 0; }
-
 .showcase-row > h3 { grid-area: 2 / 2; margin: 18px 0; font-size: clamp(1.65rem, 2.8vw, 3rem); line-height: 1.2; letter-spacing: -.035em; word-break: keep-all; }
 .showcase-copy { grid-area: 3 / 2; }
 .showcase-copy p { max-width: 31rem; line-height: 1.75; }
@@ -567,7 +540,7 @@ body:has(.film-theatre[open]) {
 }
 @media print {
   .showcase { break-inside: auto; }
-  .showcase-visual, .review-stamp, .response-dots i, .instruction-latest, .instruction-strike, .instruction-wipe {
+  .showcase-visual, .review-stamp, .response-dots i {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;

@@ -166,13 +166,13 @@
   "batmeori": [
     {
       "file": "01.webp",
-      "ko": "베트남어 작업 지시의 첫 단계입니다. 음성 안내 버튼과 사전 제작한 예시 영상이 표시됩니다.",
+      "ko": "근로자가 양파 수확 영상을 보며 동작을 따라 하고, 수량과 장소를 베트남어로 확인하는 화면입니다.",
       "en": "The first step of the Vietnamese task guide shows audio controls and a prerecorded sample clip.",
       "width": 1100,
       "height": 1585,
       "title": {
-        "ko": "베트남어 단계 안내",
-        "en": "Vietnamese step guide"
+        "ko": "양파 수확 영상 안내",
+        "en": "Onion harvest video guide"
       }
     },
     {
