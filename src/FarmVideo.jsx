@@ -4,13 +4,13 @@ import './farm-video.css'
 
 // Four two-second excerpts from the worker's screen, in the order spoken.
 const steps = [
-  ['양파 스무 망 캐갖고', '수확', 'Dig up twenty bags of onions', 'Harvest'],
-  ['잎하고 뿌리 다듬고', '손질', 'Trim the leaves and roots', 'Trim'],
-  ['크기별로 골라서', '선별', 'Group them by size', 'Sort'],
-  ['창고로 날러 불어', '운반', 'Take them to storage', 'Move'],
+  ['양파 스무 망 캐갖고', '수확', 'Dig up twenty bags of onions', 'Harvest', 'ONION_HARVEST'],
+  ['잎하고 뿌리 다듬고', '손질', 'Trim the leaves and roots', 'Trim', 'ONION_TRIMMING'],
+  ['크기별로 골라서', '선별', 'Group them by size', 'Sort', 'ONION_SORTING'],
+  ['창고로 날러 불어', '운반', 'Take them to storage', 'Move', 'ONION_TRANSPORT'],
 ]
 
-export default function FarmVideo({ lang, href }) {
+export default function FarmVideo({ lang, href, showMatch }) {
   const ko = lang === 'ko'
   const player = useRef(null)
   const [step, setStep] = useState(0)
@@ -40,6 +40,10 @@ export default function FarmVideo({ lang, href }) {
           onClick={event => jump(event, i)}>
           <small>{number(i + 1)}</small><span>{row[ko ? 0 : 2]}</span><b>{row[ko ? 1 : 3]}</b>
         </a>)}
+      {showMatch && <div className="farm-match" role="status" aria-atomic="true">
+        <code>{steps[step][4]}</code>
+        <span key={step}>→ {ko ? steps[step][1] + ' 영상' : steps[step][3] + ' video'}</span>
+      </div>}
     </div>
     <video controls muted playsInline preload="none" src={src} ref={player}
       poster={href('art/media/batmeori/tasks.webp')}

@@ -3,6 +3,8 @@ import { gsap, useGSAP, motionQuery } from './motion.js'
 import {
   createWorkshopVfx, impact, boot, transmission, combineImpacts, combineBoot, burstDuration,
 } from './workshopVfx.js'
+import ReviewRun from './ReviewRun.jsx'
+import SystemAtlas from './SystemAtlas.jsx'
 import content from './data/workshop.json' with { type: 'json' }
 import './workshop.css'
 
@@ -134,7 +136,9 @@ function Console({ url, active, entry, choices, pulse, effect, lang, enhanced,
       reels.timeScale(reelRates[panel.dataset.module])
       const engine = createWorkshopVfx(canvas.current, panel, () => burst.current?.time())
       vfx.current = engine
+      // The console enters view below the diagram. Start its CRT sweep here.
       const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !panel.dataset.starting) panel.dataset.starting = 'fade'
         reels.paused(!entry.isIntersecting)
         burst.current?.paused(!entry.isIntersecting)
         engine.visible(entry.isIntersecting)
@@ -150,6 +154,7 @@ function Console({ url, active, entry, choices, pulse, effect, lang, enhanced,
         tap.current?.revert()
         tap.current = null
         panel.removeAttribute('data-paused')
+        panel.removeAttribute('data-starting')
         spin.current = null
       }
     }, chassis)
@@ -375,10 +380,12 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
   const isSkills = module.id === 'skills'
   const choices = isSkills ? skills : module.choices
   const choiceKey = isSkills ? 'skill' : 'scenario'
-  const choice = choices.find(({ id }) => id === query[choiceKey]) ?? choices[0]
+  const firstChoice = { retry: 'accepted', structure: 'changed', telegram: 'sent', skills: 'approval' }
+  const choice = choices.find(({ id }) => id === (query[choiceKey] || firstChoice[module.id])) ?? choices[0]
   const result = (isSkills ? choice.sample : choice.result)[lang]
-  const related = { from: 'workshop', module: module.id, [choiceKey]: choice.id, via: query.from }
+  const related = { from: 'workshop', module: module.id, [choiceKey]: choice.id, station: query.station, via: query.from }
   const fromQuestion = query.from === 'questions'
+  const fromIntro = query.from === 'intro'
 
   function chooseModule(id, effect = id === 'skills' ? 'combine' : 'switch') {
     if (id === module.id) {
@@ -386,7 +393,7 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
       return
     }
     const next = modules.find((device) => device.id === id)
-    const nextResult = id === 'skills' ? skills[0].sample : next.choices[0].result
+    const nextResult = id === 'skills' ? skills[0].sample : next.choices.find(c => c.id === firstChoice[id]).result
     update({ module: id, scenario: null, skill: null })
     setFeedback(({ count }) => ({
       count: count + 1,
@@ -402,6 +409,19 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
     setFeedback(({ count }) => ({ count: count + 1, text: `${label}. ${nextResult}`, effect: 'switch' }))
   }
 
+  function explore(id, example) {
+    const isTool = id === 'skills'
+    const device = modules.find(item => item.id === id)
+    const entry = (isTool ? skills : device.choices).find(item => item.id === example)
+    update({ module: id, scenario: isTool ? null : example, skill: isTool ? example : null }, 'review-console')
+    setFeedback(({ count }) => ({
+      count: count + 1, text: (isTool ? entry.sample : entry.result)[lang], effect: isTool ? 'combine' : 'switch',
+    }))
+    const deck = document.getElementById('review-console')
+    deck.focus({ preventScroll: true })
+    deck.scrollIntoView({ block: 'start', behavior: matchMedia(motionQuery).matches ? 'smooth' : 'instant' })
+  }
+
   function chooseSkillDirect(skillId) {
     const entry = skills.find(({ id }) => id === skillId)
     update({ module: 'skills', scenario: null, skill: skillId })
@@ -412,14 +432,33 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
 
   return (
     <div className={`ws wrap${enhanced ? ' ws-enhanced' : ''}`}>
-      <div className="ws-heading">
-        <a className="ws-return" href={href('', {}, fromQuestion ? 'question-retry' : 'cover-workshop')}>
+      <div className="ws-top">
+        <a className="ws-return" href={href('', {}, fromQuestion ? 'question-retry' : fromIntro ? 'intro-workshop' : 'cover-workshop')}>
           <span aria-hidden="true">←</span>
-          {fromQuestion ? (ko ? '질문으로 돌아가기' : 'Back to the question') : ui.returnArchive[lang]}
+          {fromQuestion ? (ko ? '질문으로 돌아가기' : 'Back to the question') : fromIntro ? (ko ? '첫 화면으로 돌아가기' : 'Back to overview') : ui.returnArchive[lang]}
         </a>
-        <h1 tabIndex={-1}>{ui.workshop[lang]}</h1>
+        <nav aria-label={ko ? '시스템 탐색' : 'Explore this system'}>
+          <a href="#parallel-run">{ko ? '병렬 처리 재생' : 'Play the workflow'} ↓</a>
+          <a href="#review-console">{ko ? '18개 사례 시연' : '18 scenarios'} ↓</a>
+          <a href={href('projects/review/', { ...related, origin: 'atlas' })}>{ko ? '설계와 구현 근거' : 'Implementation notes'} ↗</a>
+        </nav>
+      </div>
+      <div className="ws-heading">
+        <div>
+          <span>{ko ? '실무 프로젝트  /  기획 · 개발 · 검증' : 'PRODUCTION SYSTEM  /  DESIGN · DEVELOPMENT · VALIDATION'}</span>
+          <h1 tabIndex={-1}>{ui.workshop[lang]}</h1>
+        </div>
         <p>{ui.workshopIntro[lang]}</p>
         {legacyWorkshop && <p className="ws-update-note" role="status">{ui.updated[lang]}</p>}
+      </div>
+      <div id="system-atlas" tabIndex={-1}>
+        <SystemAtlas {...{ lang, href, query, update }} ready={enhanced} onExplore={explore} />
+      </div>
+      <ReviewRun lang={lang} ready={enhanced} />
+      <div id="review-console" className="ws-console-header" tabIndex={-1}>
+        <h2>{ko ? '자동화 작업실' : 'Automation workshop'}</h2>
+        <p>{ko ? '장치와 상황을 바꾸면 검수 결과와 다음 조치가 달라집니다.' : 'Change the device and the evidence to see how the decision changes.'}</p>
+        <a href="#system-atlas">{ko ? '도면으로' : 'System map'} ↑</a>
       </div>
       <div className="ws-control-deck">
         <Console
@@ -530,6 +569,8 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
         <a id="related-recommendations" href={href('projects/recommendations/', related)}>
           {ko ? 'AI 추천 결과 비교하기' : 'Compare AI recommendations'} <span aria-hidden="true">↗</span>
         </a>
+        <a id="related-ai-office" href={href('projects/ai-office/', related)}>AI Office ↗</a>
+        <a id="related-dto" href={href('projects/dto/', related)}>{ko ? 'DTO 디저트' : 'DTO Dessert'} ↗</a>
       </nav>
     </div>
   )

@@ -41,7 +41,7 @@ test('The project page opens with local screens or a fictional demo, and only re
       assert.equal(html.includes('<video'), !!films[id])
       if (!films[id]) continue
       assert.equal((html.match(/<track /g) || []).length, 2)
-      assert(html.includes(path + 'poster.webp') && html.includes(path + 'demo.mp4'))
+      assert(html.includes(path + (id === 'airnote' ? 'gesture.webp' : 'poster.webp')) && html.includes(path + 'demo.mp4'))
       assert.equal(selections(detail(id), { from: 'featured' }).from, 'featured')
       if (id === 'batmeori') {
         assert.equal((html.match(/id="farm-history"/g) || []).length, 1)
@@ -103,7 +103,7 @@ test('Workshop cases survive a return through the monitoring section', () => {
     telegram: ['pending', 'partial-run', 'sent', 'already-sent', 'unknown-delivery'],
     skills: ['approval', 'replay', 'live-eval'],
   }
-  assert.equal(lab.defaultModule, 'structure')
+  assert.equal(lab.defaultModule, 'retry')
   assert.deepEqual(lab.modules.map(mod => mod.id), Object.keys(expected))
   for (const mod of lab.modules) {
     const skills = mod.id === 'skills'
@@ -223,6 +223,8 @@ test('Review accepts only the five named Lab cases and maps every old bit combin
 test('Homepage proof links return to their trigger and preserve review stage on language change', () => {
   for (const lang of ['ko', 'en']) {
     const home = readFileSync('dist/' + lang + '/index.html', 'utf8')
+    assert(home.includes('id="intro-workshop" href="../' + lang + '/workshop/index.html?from=intro"'))
+    assert.equal(selections(workshop, { from: 'intro' }).from, 'intro')
     for (const id of ['review', 'recommendations']) {
       assert(home.includes('id="intro-' + id + '"'))
       assert(home.includes('projects/' + id + '/index.html?from=intro'))
@@ -234,4 +236,25 @@ test('Homepage proof links return to their trigger and preserve review stage on 
     assert.deepEqual(selections(detail('facefit'), { stage }), {})
   }
   assert.deepEqual(selections(detail('review'), { stage: 'invalid' }), {})
+})
+
+test('Workshop stations link to real sections and scenarios and survive the return route', async () => {
+  const { stations } = await import('../src/data/atlas.mjs')
+  const review = readFileSync('dist/ko/projects/review/index.html', 'utf8')
+  const page = readFileSync('dist/ko/workshop/index.html', 'utf8')
+  assert.equal(new Set(stations.map(([id]) => id)).size, 12)
+  assert.equal((page.match(/class="run-lane"/g) || []).length, 5)
+  assert.deepEqual(selections(workshop, { station: 'invalid' }), {})
+  for (const [station, , , , , , anchor, sample] of stations) {
+    assert(review.includes('id="' + anchor + '"'), anchor)
+    assert(page.includes('value="' + station + '"'), station)
+    const query = { station }
+    if (sample) {
+      query.module = sample[0]
+      query[sample[0] === 'skills' ? 'skill' : 'scenario'] = sample[1]
+    }
+    const via = selections(detail('review'), { ...query, from: 'workshop', origin: 'atlas' })
+    assert.equal(via.origin, 'atlas')
+    assert.deepEqual(selections(workshop, via), query)
+  }
 })

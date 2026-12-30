@@ -49,3 +49,19 @@
   .farm-video div a { min-height: 0; padding: 3pt; }
   .showcase-row > .farm-video { grid-row: 1 / 3; }
 }
+
+.farm-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  border-top: 1px solid #73917e;
+  padding: 16px 3px 0;
+  font-size: 1rem;
+}
+.farm-match code { color: #d0e2cf; font: .9rem var(--mono); }
+.farm-match span { color: #ffdc79; font-weight: 700; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .farm-match span { animation: farm-match-in .24s ease-out both; }
+  @keyframes farm-match-in { from { opacity: 0; transform: translateX(-7px); } }
+}

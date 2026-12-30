@@ -5,6 +5,20 @@ import films from './data/films.json'
 import Captions from './Captions.jsx'
 import './media.css'
 
+const airScenes = films.airnote.chapters.flatMap((scene) => scene.at === 43 ? [
+  { ...scene, ko: '손끝으로 가리키기', en: 'Point with a fingertip',
+    note: { ko: '검지를 들면 발표 자료 위에서 포인터가 손끝을 따라 움직입니다.', en: 'Raise an index finger and the pointer follows it across the slide.' } },
+  { at: 49, ko: '밑줄 긋기', en: 'Underline a phrase',
+    note: { ko: '슬라이드의 문구에 밑줄을 긋고 형광펜으로 강조합니다.', en: 'The presenter underlines text and adds a highlight on the slide.' } },
+] : scene)
+
+const goatSteps = [
+  { ko: '‘바다 카페거리’ 사진을 고릅니다.', en: 'Choose the photo of a seaside café street.' },
+  { ko: '추천 세 곳 중 안목해변 카페거리가 사진과 닮은 점을 확인합니다.', en: 'Compare three matches and see why Anmok Beach Café Street fits.' },
+  { ko: '여행 순서를 보고 안목해변 카페거리를 카카오맵에서 엽니다.', en: 'Check the itinerary and open the café street in KakaoMap.' },
+  { ko: '로그인 없이 기기에 저장한 안목해변 카페거리를 확인한 시험 화면입니다.', en: 'The test screen shows the same place saved locally while signed out.' },
+]
+
 function time(seconds) {
   return Math.floor(seconds / 60) + ':' + number(Math.floor(seconds % 60))
 }
@@ -108,14 +122,17 @@ export default function Media({ id, lang, href, ready }) {
   const [open, setOpen] = useState(false)
   const [chapter, setChapter] = useState(null)
   const [failed, setFailed] = useState(false)
-  const detail = film?.chapters.find((scene) => scene.at === (chapter ?? film.focusAt)) ?? film?.chapters[0]
+  const air = id === 'airnote'
+  const goat = id === 'goat'
+  const scenes = air ? airScenes : film?.chapters
+  const detail = scenes?.find((scene) => scene.at === (chapter ?? film.focusAt)) ?? scenes?.[0]
   const stage = useRef(null)
   const video = useRef(null)
   const trigger = useRef(null)
   const image = images[index]
   const src = (file) => href('art/media/' + id + '/' + file)
   const movie = src('demo.mp4')
-  const poster = src('poster.webp')
+  const poster = src(air ? 'gesture.webp' : 'poster.webp')
   const expand = ko ? '크게 보기' : 'Enlarge'
   const demo = ko ? '시연 영상' : 'Video demo'
   const spread = !film && images.length >= 3 && images.every((item) => item.width < item.height)
@@ -172,9 +189,10 @@ export default function Media({ id, lang, href, ready }) {
   )
   if (spread)
     return (
-      <div className="media-spread" style={{ '--screens': images.length }}>
+      <div className={goat ? 'media-spread goat-story' : 'media-spread'} style={{ '--screens': images.length }}>
         {images.map((item, i) => (
           <a key={item.file} href={src(item.file)} onClick={(e) => enlarge(e, i)}>
+            {goat && <span className="goat-step"><small>{number(i + 1)}</small><b>{item.title[lang]}</b></span>}
             <img
               src={src(item.file)}
               alt=""
@@ -193,14 +211,14 @@ export default function Media({ id, lang, href, ready }) {
               <circle cx="10" cy="10" r="7" />
               <path d="M15 15 22 22M10 6v8M6 10h8" />
             </svg>
-            <span>
+            {goat ? <span>{goatSteps[i][lang]}</span> : <span>
               <small>{number(i + 1)}</small>
               <span>
                 <b>{item.title[lang]}</b>
                 {item[lang]}
               </span>
-              <span className="sr-only">{expand}</span>
-            </span>
+            </span>}
+            <span className="sr-only">{expand}</span>
           </a>
         ))}
         {viewer}
@@ -210,7 +228,7 @@ export default function Media({ id, lang, href, ready }) {
   const single = !film && images.length === 1
   const portrait = image ? image.width < image.height : film.portrait
   return (
-    <div className={'media-gallery' + (single ? ' media-single' : film ? ' media-film' : '')}>
+    <div className={'media-gallery' + (single ? ' media-single' : film ? ' media-film' : '') + (air ? ' air-film' : '')}>
       <figure ref={stage} className={'media-stage' + (portrait ? ' is-portrait' : '')}>
         {!image && !failed && (
           <div className="media-actions">
@@ -247,7 +265,7 @@ export default function Media({ id, lang, href, ready }) {
               onPlaying={() => setFailed(false)}
               onTimeUpdate={(event) => {
                 const t = event.currentTarget.currentTime
-                setChapter(film.chapters.filter((scene) => scene.at <= t).at(-1)?.at)
+                setChapter(scenes.filter((scene) => scene.at <= t).at(-1)?.at)
               }}
             >
               <Captions id={id} lang={lang} />
@@ -277,6 +295,11 @@ export default function Media({ id, lang, href, ready }) {
               ? (ko ? '영상을 열 수 없습니다. 아래 정지 화면과 장면 설명을 확인하세요.' : 'Video unavailable. See the stills and scene notes below.')
               : film[lang]}
           </p>
+          {air && !image && !failed && (
+            <a className="air-play" href={movie + '#t=' + film.focusAt} onClick={(e) => play(e, film.focusAt)}>
+              {ko ? '제스처부터 재생' : 'Play gestures'}
+            </a>
+          )}
           {image ? (
             <a href={src(image.file)} onClick={(e) => enlarge(e, index)} className="ink-link">
               <svg
@@ -321,7 +344,7 @@ export default function Media({ id, lang, href, ready }) {
             </div>
           )}
           <div className="media-chapters scene-links">
-            {film.chapters.map((scene) => (
+            {scenes.map((scene) => (
               <div key={scene.at}>
                 {failed ? (
                   <h3 className="scene-label">
@@ -350,10 +373,10 @@ export default function Media({ id, lang, href, ready }) {
           <h2 id="project-screens" tabIndex={-1}>{ko ? '프로젝트 화면' : 'Project screens'}</h2>
           <div className="media-thumbs">
             {film && (
-              <a href={movie} aria-current={!image && !failed || undefined} onClick={(e) => play(e)}>
-                <img loading="lazy" src={poster} alt="" />
+              <a href={movie} aria-current={!image && !failed || undefined} onClick={(e) => play(e, air && !failed ? 0 : undefined)}>
+                <img loading="lazy" src={src('poster.webp')} alt="" />
                 <span>
-                  {failed ? (ko ? '영상 다시 재생' : 'Retry playback') : demo}
+                  {failed ? (ko ? '영상 다시 재생' : 'Retry playback') : air ? (ko ? '처음부터 재생' : 'Play from start') : demo}
                   <small>▶ {time(film.duration)}</small>
                 </span>
               </a>

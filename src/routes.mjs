@@ -1,3 +1,4 @@
+import { stations } from './data/atlas.mjs'
 import data from './data/portfolio.json' with { type: 'json' }
 import background from './data/background.json' with { type: 'json' }
 import workshop from './data/workshop.json' with { type: 'json' }
@@ -40,7 +41,7 @@ export function selections({ page, project }, raw) {
     if (['airnote', 'facefit', 'batmeori'].includes(project.id)) pick('from', ['featured'])
     if (['ai-office', 'airnote', 'facefit', 'review'].includes(project.id)) pick('from', ['engineering'])
     if (['review', 'recommendations', 'batmeori'].includes(project.id)) pick('from', ['showcase'])
-    if (['review', 'recommendations'].includes(project.id)) pick('from', ['workshop'])
+    if (['review', 'recommendations', 'ai-office', 'dto'].includes(project.id)) pick('from', ['workshop'])
     if (!out.from || out.from === 'projects') {
       pick('group', [project.group, ...(project.tier === 'core' ? ['core'] : [])])
     }
@@ -48,7 +49,7 @@ export function selections({ page, project }, raw) {
       pick('stage', ['batch', 'parallel', 'check', 'write'])
       pick('condition', ['unknown', 'explicit-zero', 'equal', 'unconfirmed'])
       pick('panel', ['partial', 'recovered'])
-      if (out.from === 'workshop') pick('origin', ['monitoring'])
+      if (out.from === 'workshop') pick('origin', ['monitoring', 'atlas'])
       pick('labCase', Object.keys(reviewCases))
       if (!out.labCase && typeof raw.lab === 'string' && Object.hasOwn(legacyLab, raw.lab))
         out.labCase = legacyLab[raw.lab]
@@ -64,9 +65,10 @@ export function selections({ page, project }, raw) {
       out.lab = raw.lab
     }
   }
-  if (page === 'workshop') pick('from', ['archive', 'questions'])
+  if (page === 'workshop') pick('from', ['archive', 'questions', 'intro'])
   if (page === 'workshop' || out.from === 'workshop') {
-    if (out.from === 'workshop') pick('via', ['archive', 'questions'])
+    if (out.from === 'workshop') pick('via', ['archive', 'questions', 'intro'])
+    pick('station', stations.map(([id]) => id))
     pick('module', Object.keys(scenarios))
     const mod = out.module || workshop.defaultModule
     const key = mod === 'skills' ? 'skill' : 'scenario'

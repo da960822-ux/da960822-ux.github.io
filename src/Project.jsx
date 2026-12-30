@@ -46,7 +46,7 @@ const sources = {
 const caseProjects = ['review', 'recommendations', 'creator-insights']
 
 function Back({ lang, href, query, project: { id } }) {
-  const { from, group, module, scenario, skill, origin, via } = query
+  const { from, group, module, scenario, skill, origin, via, station } = query
   const destinations = {
     intro: ['intro-' + id, '첫 화면으로 돌아가기', 'Back to overview'],
     archive: ['cover-' + id, '색인함으로 돌아가기', 'Back to the archive'],
@@ -57,13 +57,13 @@ function Back({ lang, href, query, project: { id } }) {
     showcase: ['showcase-' + id, '업무 판단 예시로 돌아가기', 'Back to decisions in practice'],
     awards: ['awards-' + id, '수상 내역으로 돌아가기', 'Back to awards'],
     skills: ['skills-' + id, '기술과 활용 사례로 돌아가기', 'Back to skills'],
-    workshop: ['related-' + (origin || id), '자동화 작업실로 돌아가기', 'Back to the workshop'],
+    workshop: [origin === 'atlas' ? 'system-atlas' : 'related-' + (origin || id), '자동화 작업실로 돌아가기', 'Back to the workshop'],
     projects: ['work-' + id, '프로젝트 목록으로', 'Back to projects'],
   }
   const [target, ko, en] = destinations[from] || destinations.projects
   const url =
     from === 'workshop'
-      ? href('workshop/', { module, scenario, skill, from: via }, target)
+      ? href('workshop/', { module, scenario, skill, station, from: via }, target)
       : href('', from === 'engineering' ? selections({ page: 'home' }, { engine: id }) : { group }, target)
   return (
     <a className="back ink-link" href={url}>
@@ -112,7 +112,7 @@ function DeepStudy({ project: p, lang, href, query, update, ready }) {
     return <DeepTable lang={lang} table={{ title, rows: rows.map(row => [row.title, row.description]) }} />
   }
   return <div className="deep-study">
-    {p.id === 'batmeori' && <FarmVideo {...{ lang, href }} />}
+    {p.id === 'batmeori' && <FarmVideo {...{ lang, href }} showMatch />}
     {isCase && p.id !== 'review' && demo()}
     {p.id !== 'batmeori' && (showExampleFirst ? study : media)}
     {deepStudies[p.id].map((section, index) => <React.Fragment key={section.id}>
@@ -193,6 +193,12 @@ export default function Project(props) {
           <dd>{p.status[lang]}</dd>
           <dt>{ko ? '검증 범위' : 'Scope'}</dt>
           <dd><a className="ink-link scope-link" href={'#' + scope.id}>{scope.evidence[lang]} <Arrow /></a></dd>
+          {p.id === 'review' && <>
+            <dt>{ko ? '실행 예시' : 'Simulation'}</dt>
+            <dd><a className="ink-link" href={href('workshop/', {}, 'parallel-run')}>{ko ? '상품 5건 병렬 처리 재생' : 'Five products in parallel'} <Arrow /></a></dd>
+            <dt>{ko ? '전체 구조' : 'Architecture'}</dt>
+            <dd><a className="ink-link" href={href('workshop/', {}, 'system-atlas')}>{ko ? '시스템 도면과 시연' : 'System map and demos'} <Arrow /></a></dd>
+          </>}
           {p.id === 'facefit' && <>
             <dt>{ko ? '서비스' : 'Service'}</dt>
             <dd><External lang={lang} url="https://facefit-yeonseok.verdantfoxglove64.chatgpt.site/">{ko ? '배포 서비스 보기' : 'Open live service'}</External></dd>

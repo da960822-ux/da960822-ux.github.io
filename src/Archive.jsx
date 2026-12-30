@@ -382,7 +382,7 @@ export default function Archive({ lang, href, openWorkshop }) {
       event.metaKey
     )
       return
-    const link = event.currentTarget
+    const link = document.getElementById('cover-workshop')
     const { left, top, width, bottom } = link.parentElement.getBoundingClientRect()
     const full = !!ready.current && matchMedia(large).matches && top >= -140 && bottom <= innerHeight + 180
     const shift = link.querySelector('.ar-face').getBoundingClientRect().top - link.getBoundingClientRect().top
@@ -408,8 +408,8 @@ export default function Archive({ lang, href, openWorkshop }) {
           )}
         </p>
         <div className="ar-actions ar-intro-reveal">
-          <a className="ar-cta" data-magnetic="" id="intro-review" href={href('projects/review/', { from: 'intro' })}><span>
-            {lang === 'ko' ? '검수 자동화 보기' : 'Review system'}
+          <a className="ar-cta" data-magnetic="" id="intro-workshop" href={href('workshop/', { from: 'intro' })} onClick={start}><span>
+            {lang === 'ko' ? '검수 자동화 체험' : 'Try the system'}
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -429,11 +429,14 @@ export default function Archive({ lang, href, openWorkshop }) {
           </span></a>
         </div>
         <div className="ar-proof">
+          <a className="ink-link" id="intro-review" href={href('projects/review/', { from: 'intro' })}>
+            {lang === 'ko' ? '검수 설계' : 'Design notes'} <Arrow />
+          </a>
           <a className="ink-link" id="intro-recommendations" href={href('projects/recommendations/', { from: 'intro' })}>
-            {lang === 'ko' ? 'AI 추천 비교' : 'AI recommendations'} <Arrow />
+            {lang === 'ko' ? 'AI 추천 비교' : 'AI picks'} <Arrow />
           </a>
           <a className="ink-link" href="#engineering">
-            {lang === 'ko' ? '구현과 코드' : 'Code walkthrough'} <Arrow />
+            {lang === 'ko' ? '구현과 코드' : 'Code'} <Arrow />
           </a>
         </div>
       </div>
@@ -447,7 +450,6 @@ export default function Archive({ lang, href, openWorkshop }) {
             cover={cover}
             url={href(cover.id === 'workshop' ? 'workshop/' : `projects/${cover.id}/`, {
               from: 'archive',
-              ...(cover.id === 'workshop' && { module: 'structure', scenario: 'unreadable' }),
             })}
             onClick={cover.id === 'workshop' ? start : undefined}
           />
@@ -462,8 +464,6 @@ const large = '(min-width:960px) and (min-height:680px) and (pointer:fine)'
 // The live destination shares the document; direct visits retain ordinary links.
 export function ArchiveTransition({ href, from, onDone }) {
   const layer = useRef(null)
-  const startup = useRef(null)
-  useEffect(() => () => clearTimeout(startup.current), [])
 
   useGSAP(
     () => {
@@ -472,17 +472,14 @@ export function ArchiveTransition({ href, from, onDone }) {
         onDone()
         return
       }
-      const stage = document.querySelector('[data-console-stage]')
+      const stage = document.getElementById('system-atlas')
       const target = stage?.getBoundingClientRect()
       const done = onDone
       if (!target?.width || target.top < 0) {
         done()
         return
       }
-      const full = from.full && matchMedia(large).matches && target.bottom <= innerHeight &&
-        Math.abs(target.height - (target.width * 510) / 1586) <= 3
-      stage.dataset.starting = full ? 'morph' : 'fade'
-      startup.current = setTimeout(() => stage.removeAttribute('data-starting'), 1550)
+      const full = from.full && matchMedia(large).matches && target.top < innerHeight
       const timeline = gsap.timeline({ onComplete: done, defaults: { ease: 'power2.out' } })
       if (!full) {
         timeline.from(stage, { opacity: 0.55, duration: 0.24 })
@@ -493,13 +490,12 @@ export function ArchiveTransition({ href, from, onDone }) {
         const rest = layer.current.querySelectorAll('.ar-case,.ar-button,.ar-cover:not(.ar-workshop)')
         const { left, top, width } = frame.getBoundingClientRect()
         const ratio = width / 681
-        const deck = stage.closest('.ws-control-deck')
         const lamp = layer.current.querySelector('.ar-lamp')
-        // Keep the controls and their engraved labels behind the same moving edge.
+        // Reveal the system drawing from the printed folder illustration.
         const wipe = { duration: 0.21, ease: 'power1.inOut' }
         timeline
           .set(layer.current, { visibility: 'visible' })
-          .set(deck, { clipPath: 'inset(0% 100% 0% 0%)' })
+          .set(stage, { clipPath: 'inset(0% 100% 0% 0%)' })
           .to(layer.current.querySelector('.ar-button'), { y: 2, duration: 0.1 }, 0)
           .fromTo(frame, { y: from.shift || 0 }, { y: -48, duration: 0.16 }, 0.1)
           .fromTo(press, { rotation: 4, skewX: -5 }, { rotation: 0, skewX: 0, duration: 0.16 }, 0.1)
@@ -516,7 +512,7 @@ export function ArchiveTransition({ href, from, onDone }) {
             },
             0.26,
           )
-          .to(deck, { clipPath: 'inset(0% 0% 0% 0%)', ...wipe }, 0.51)
+          .to(stage, { clipPath: 'inset(0% 0% 0% 0%)', ...wipe }, 0.51)
           .fromTo(press, { clipPath: 'inset(0% 0% 0% 0%)' },
             { clipPath: 'inset(0% 0% 0% 100%)', ...wipe }, 0.51)
           .set(

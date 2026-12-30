@@ -538,9 +538,12 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
     let focusFrame
     function onPop() {
       if (initialPage === 'home') {
-        restoring.current = (history.state?.portfolioPage || 'home') !== page
+        // Native fragment navigation creates a history entry without the folder state.
+        const destination = history.state?.portfolioPage ??
+          (location.pathname.endsWith('/workshop/') || location.pathname.endsWith('/workshop/index.html') ? 'workshop' : 'home')
+        restoring.current = destination !== page
         setFlight(null)
-        setPage(history.state?.portfolioPage === 'workshop' ? 'workshop' : 'home')
+        setPage(destination)
       }
       if (page === 'project') {
         const from = previousHash
@@ -629,13 +632,13 @@ export default function App({ Project, page: initialPage, id, lang, root: initia
       history.replaceState(history.state, '', '#' + hash + (suffix(next) || '?'))
     }
   }
-  function update(changes) {
+  function update(changes, destination) {
     const next = selections({ page, project }, { ...query, ...changes })
     if (changes.condition === 'unknown') delete next.condition
-    let hash = anchor
+    let hash = destination ?? anchor
     if ('group' in changes && anchor.startsWith('work-')) hash = 'projects'
     if ('engine' in changes && anchor.startsWith('engine-') && anchor !== 'engine-review') hash = 'engineering'
-    if (page === 'workshop' && workshopAnchorModule(anchor) && next.module) hash = 'work-' + next.module
+    if (page === 'workshop' && workshopAnchorModule(hash) && next.module) hash = 'work-' + next.module
     replaceLocation(next, hash)
     setState({ ...state, query: next, anchor: hash, legacyWorkshop: false })
   }

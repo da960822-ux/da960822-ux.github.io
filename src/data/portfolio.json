@@ -73,8 +73,8 @@
       "id": "review",
       "tier": "core",
       "method": {
-        "ko": "배치 품질 검사 · 저장 재조회 · LangGraph 승인형 복구",
-        "en": "Batch quality checks · write readback · LangGraph approval recovery"
+        "ko": "예약 검수 · 병렬 원문 확인 · 직렬 저장 · 별도 감시와 사람 승인 복구",
+        "en": "Scheduled review · Parallel evidence checks · Serial writes · Human-approved repair"
       },
       "group": "automation",
       "period": "2026",
@@ -95,8 +95,8 @@
         "en": "When can I fill in a missing review count with zero?"
       },
       "summary": {
-        "ko": "검수 담당자가 수집된 상품 정보를 확인할 수 있도록 검수 기준과 파이프라인을 기획·구현했습니다. 근거가 부족한 값은 보류하고 정정 후 저장 결과와 이력을 다시 확인합니다.",
-        "en": "I designed and built a product data review pipeline that checks source evidence, holds uncertain cases, and verifies corrected values against their change records."
+        "ko": "예약 검수부터 원문 판정, 저장 확인과 보고까지 연결했습니다. 별도 감시는 구조 변경을 찾아 사람이 승인하는 복구 도구로 인계합니다.",
+        "en": "I connected scheduled review, source-based decisions, write verification and reporting. Separate monitoring hands confirmed page changes to a human-approved repair tool."
       },
       "finding": {
         "ko": "같은 값을 두 번 제출할 수 있는 상황을 나눠 판단했습니다. 제출 응답이 끊긴 경우에는 값과 이번 요청의 변경 기록을 다시 확인하도록 설계했습니다.",
@@ -250,8 +250,8 @@
       "id": "recommendations",
       "tier": "core",
       "method": {
-        "ko": "GEO · 반복 수집 · 첫 추천과 판매 목록 대조",
-        "en": "GEO · Repeated sampling · First picks and listings"
+        "ko": "반복 질문 · 언급과 첫 추천 분리 · 모델·규격 대조",
+        "en": "Repeated questions · Mentions and first choices · Model and variant matching"
       },
       "group": "automation",
       "period": "2026",
@@ -272,8 +272,8 @@
         "en": "Can a stable brand count hide a change in model?"
       },
       "summary": {
-        "ko": "두 AI 서비스의 응답을 반복 수집하고 단순 언급과 실제 추천을 구분해 모델별로 비교했습니다. 같은 시기의 판매 목록과 대조하는 기준도 설계했습니다.",
-        "en": "I built a tool that repeatedly collects responses from two AI services, separates mentions from recommendations, and checks identified models against a contemporaneous product list."
+        "ko": "두 AI의 구매 답변을 반복 수집하고 언급과 첫 추천을 분리해 브랜드 합계에 가려진 모델 변화를 살폈습니다.",
+        "en": "I built a tool that repeatedly samples two AI services, separates mentions from first choices, and exposes model changes hidden by brand totals."
       },
       "finding": {
         "ko": "비로그인 시운전에서 같은 질문에 대한 답변을 비교했습니다. 한 사례에서는 모든 답변에 같은 브랜드가 추천됐지만 회차마다 모델 조합이 달랐습니다.",
@@ -447,8 +447,8 @@
         "en": "Eight reviewed clips cover onion and strawberry tasks. When no approved clip matches, workers still receive text and speech."
       },
       "teaser": {
-        "ko": "농장주가 한 문장으로 지시하면 근로자는 작업 순서대로 영상을 보고 따라 합니다.",
-        "en": "A farmer speaks one sentence. Workers see how to do each task in a sequence of videos."
+        "ko": "농장주의 사투리 한마디를 외국인 근로자가 보고 따라 할 작업 영상으로 바꿉니다.",
+        "en": "A farmer speaks in a local dialect. Migrant workers see each task in order on video."
       },
       "headline": {
         "ko": "“양파를 캐서 다듬고 크기별로 골라 옮겨라”를 수확·손질·선별·운반으로 나누고, 각 단계에 맞는 검수 영상을 연결하는 AI 로직을 맡았습니다.",
@@ -562,8 +562,8 @@
       "id": "ai-office",
       "tier": "core",
       "method": {
-        "ko": "React · FastAPI · 업무 배정과 산출물 검증",
-        "en": "React · FastAPI · Delegation and verification"
+        "ko": "역할별 AI 배정 · Task·Job 추적 · 증거 기반 완료 승인",
+        "en": "Role-based AI assignment · Task and Job tracking · Evidence-based approval"
       },
       "group": "automation",
       "period": "2026.07–08",
@@ -580,8 +580,8 @@
         "en": "Local app and approval tests"
       },
       "summary": {
-        "ko": "여러 AI에 맥락을 반복 전달하고 결과를 확인하는 부담을 줄이기 위해 업무 배정, 상태 확인과 완료 근거를 연결했습니다. 서비스 기획부터 실행 구조와 화면까지 개인 개발했습니다.",
-        "en": "I designed and built a local platform that connects AI task assignment, execution status, artifacts, and review so users can inspect the evidence behind completed work."
+        "ko": "여러 AI의 업무 배정부터 진행 상황과 산출물 검증까지 한곳에서 관리하는 로컬 플랫폼을 혼자 기획·개발했습니다.",
+        "en": "I designed and built a local workspace that connects AI role assignment, progress, artifacts, and independent review before completion."
       },
       "finding": {
         "ko": "접수한 요청이 담당자와 실행 단계로 나뉘고, 결과 파일과 검증 기록이 한 화면에 모입니다. 결과 파일이 빠지면 승인을 거부하도록 시험 조건을 작성했습니다.",
@@ -612,8 +612,8 @@
       "id": "dto",
       "tier": "archive",
       "method": {
-        "ko": "서비스 기획 · LangGraph 4노드 구현",
-        "en": "Product planning · Four-node LangGraph implementation"
+        "ko": "카페 유형별 기획 · LangGraph 4단계 상담 보고서",
+        "en": "Café segmentation · Four-stage LangGraph advisory report"
       },
       "group": "automation",
       "period": "2025",
@@ -630,8 +630,8 @@
         "en": "Online hackathon · Excellence Award"
       },
       "summary": {
-        "ko": "PM으로 요구사항을 정리하고 카페 유형에 맞춰 트렌드를 해석해 신메뉴와 홍보 방안을 보고서로 만드는 LangGraph 상담 흐름을 구현했습니다.",
-        "en": "As PM, I defined requirements and implemented a LangGraph workflow that turns dessert trends into café-specific menu and marketing recommendations."
+        "ko": "PM으로 트렌드 대시보드를 카페 유형별 메뉴·홍보 보고서로 바꾸고 LangGraph 상담 흐름을 직접 구현했습니다.",
+        "en": "As PM, I changed a trend dashboard into café-specific menu and promotion reports and implemented the LangGraph advisory workflow."
       },
       "finding": {
         "ko": "메뉴 후보와 선정 이유, 참고 자료를 함께 보여 주는 보고서 구조를 정하고 경영 상담의 네 노드를 직접 구현했습니다. 팀은 온라인 해커톤에서 최우수상을 받았습니다.",
