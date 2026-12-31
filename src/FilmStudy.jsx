@@ -1,29 +1,93 @@
 import React from 'react'
+import { useTrialState } from './trial-state.js'
 import { PollingReplay, StrokeReplay, StrokeLimits, TargetRing } from './Replay.jsx'
 import { trace } from './data/replays.json'
+import { initialGesture, gestureReducer } from './gesture.mjs'
 import './film-study.css'
 
-export function Presenter({ ko, ready }) {
-  const [held, setHeld] = React.useState(false)
+function validGesture(saved) {
+  return Number.isSafeInteger(saved?.page) && saved.page > 0 && Number.isSafeInteger(saved.attempt) &&
+    ['idle', 'brief', 'advanced', 'blocked', 'first', 'previous', 'cancelled'].includes(saved.phase)
+}
+
+export function Presenter({ ko, ready, home = false, cue, stopCue }) {
+  const [manual, change] = useTrialState('gesture', initialGesture, validGesture,
+    state => state.phase === 'recognizing' ? { ...state, phase: 'idle' } : state)
+  function dispatch(action) {
+    const now = Date.now()
+    change(state => gestureReducer(cue ? { ...cue, attempt: state.attempt } : state, { ...action, now }))
+  }
+  const { phase, page, attempt } = cue || manual
+  const tracking = !cue && phase === 'recognizing'
+  const id = home ? 'airnote-gesture-home' : 'airnote-gesture-demo'
   const label = (k, e) => ko ? k : e
+  const back = !cue && manual.back
+  const recognitionDuration = back ? 520 : 760
+  const [title, message] = {
+    idle: label(['다음 손짓을 기다립니다', '오른쪽으로 쓸어 다음 장을 열어 보세요.'],
+      ['Ready for a gesture', 'Swipe right to advance.']),
+    brief: label(['현재 장 유지', '이동 거리가 짧아 넘기지 않았습니다.'],
+      ['Slide stays put', 'The gesture was too short to count as a swipe.']),
+    recognizing: back
+      ? label(['엄지 유지 중', '인식 중에 손을 내리면 체험을 취소합니다.'], ['Holding thumb up', 'Lower your hand to cancel this demo.'])
+      : label(['오른쪽으로 쓸기', '손 모양과 이동 방향, 속도를 확인합니다.'], ['Swiping right', 'Checking pose, direction and speed.']),
+    advanced: label(['한 장 넘김', '1초 안에 다시 쓸면 다음 장으로 넘어가지 않습니다.'],
+      ['Advanced one slide', 'Repeat swipes within a second are ignored.']),
+    previous: label(['이전 장으로 이동', '엄지 동작을 520ms 이상 유지했습니다.'], ['Back one slide', 'Thumb held for at least 520 ms.']),
+    first: label(['첫 장입니다', '다음 장을 먼저 열어 보세요.'], ['First slide', 'Advance before going back.']),
+    cancelled: label(['동작 취소', '인식 도중 손을 내려 현재 장을 유지합니다.'], ['Cancelled', 'Hand lowered. Slide unchanged.']),
+    blocked: label(['중복 명령 차단', '마지막 장 전환에서 1초가 지나면 다시 쓸 수 있습니다.'],
+      ['Repeat blocked', 'Try again one second after the last advance.']),
+  }[phase]
+  // Keep the last illustrated slide when playback leaves the gesture scene.
+  React.useEffect(() => {
+    if (!cue) return
+    change(state => ({
+      ...cue,
+      phase: cue.phase === 'recognizing' ? 'idle' : cue.phase,
+      attempt: state.attempt + 1,
+    }))
+  }, [cue, change])
+
+  const shape = (page - 1) % 3
+  const theme = ['#fff6dc', '#ced9ab', '#e4b095'][shape]
+  const pageNumber = String(page).padStart(2, '0')
+
+  React.useEffect(() => {
+    if (!tracking) return
+    if (!ready) {
+      dispatch({ type: 'lower' })
+      return
+    }
+    const delay = back && manual.lastBack
+      ? Math.max(recognitionDuration, manual.lastBack + 1200 - Date.now()) : recognitionDuration
+    const timeout = window.setTimeout(() => dispatch({ type: 'recognize', attempt }), delay)
+    return () => window.clearTimeout(timeout)
+  }, [ready, tracking, attempt, recognitionDuration, manual.lastBack])
+
   return (
-    <figure className="presenter" id="airnote-gesture-demo" data-held={held}>
+    <figure className="presenter" id={id} tabIndex={-1} data-synced={cue ? true : undefined} data-phase={phase} data-slide={page}
+      style={{ '--recognition-duration': recognitionDuration + 'ms' }}>
       <figcaption>
         <strong>{label('슬라이드를 넘기는 손짓', 'What turns the slide?')}</strong>
-        <small>{label('동작 예시', 'Illustration')}</small>
+        <small>{cue ? label('영상에 맞춘 동작 예시', 'Illustration synced to video') : label('동작 예시', 'Illustration')}</small>
       </figcaption>
       <svg viewBox="0 0 360 162" aria-hidden="true" fill="currentColor">
+        <defs><clipPath id={id + '-screen'}><rect x="104" y="18" width="149" height="85" /></clipPath></defs>
         <path fill="#e2e1d6" d="M0 0h360v162H0z" />
         <path d="M14 117H346M183 9v6" fill="none" stroke="currentColor" />
         <rect x="100" y="14" width="157" height="93" rx="2" />
-        {[false, true].map(advance => (
-          <g className="presenter-frame" data-advance={advance} key={String(advance)}>
-            <path fill={advance ? '#ced9ab' : '#fff6dc'} d="M104 18h149v85H104z" />
-            <text x="114" y="68" fontSize="50" fontWeight="850" letterSpacing="-3">{advance ? '02' : '01'}</text>
+        <g clipPath={'url(#' + id + '-screen)'}>
+          <path fill={theme} d="M104 18h149v85H104z" />
+          <g className="presenter-frame" key={page}>
+            <text x="114" y="68" fontSize="50" fontWeight="850" letterSpacing="-3"
+              textLength={pageNumber.length > 2 ? 61 : undefined} lengthAdjust="spacingAndGlyphs">{pageNumber}</text>
             <path d="M116 80h55m-55 7h35" stroke="currentColor" strokeWidth="3" />
-            {advance ? <path fill="#bf491a" d="m184 86 30-50 30 50Z" /> : <circle fill="#bf491a" cx="214" cy="61" r="25" />}
+            {shape === 0 && <circle fill="#bf491a" cx="214" cy="61" r="25" />}
+            {shape === 1 && <path fill="#bf491a" d="m184 86 30-50 30 50Z" />}
+            {shape === 2 && <path fill="#bf491a" d="m214 33 27 28-27 28-27-28Z" />}
           </g>
-        ))}
+        </g>
         <path d="M19 92h62v5H19zM24 96h4v21h-4zM72 96h4v21h-4zM30 64h38l-4 23H34zM27 88h45v3H27z" />
         <circle cx="49" cy="75" r="2" fill="#e2e1d6" />
         <ellipse cx="293" cy="117" rx="31" ry="3" fill="#c6c4b7" />
@@ -36,22 +100,36 @@ export function Presenter({ ko, ready }) {
           <path d="m272 57-15 8-12-15" stroke="#d65620" fill="none" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
           <path d="m244 48-6-6m3 4-1-9" stroke="#913813" fill="none" strokeWidth="5" strokeLinecap="round" />
         </g>
+        <g className="presenter-target" fill="none" strokeWidth="1.5">
+          <path d="M246 18h-5v5m17-5h5v5m-22 12v5h5m17-5v5h-5" />
+          <circle cx="252" cy="29" r="2" />
+        </g>
         {[29,89,149,209,269,329].map((x,i) => <g key={x} transform={'translate(' + x + ' ' + (i % 2 ? 128 : 137) + ')'}>
           <circle r="10"/><path d="M-22 25Q-21 10 0 10T22 25v9h-44Z"/>
         </g>)}
       </svg>
-      <div className="presenter-options" role="group" aria-label={label('손동작 선택', 'Choose a gesture')}>
-        {[label('짧은 손짓', 'Brief gesture'), label('넘기기 동작 유지', 'Hold to advance')].map((title, i) =>
-          <button type="button" key={title} disabled={!ready} aria-pressed={held === Boolean(i)} onClick={() => setHeld(Boolean(i))}>{title}</button>
-        )}
+      <div className="presenter-meter" aria-hidden="true"><span key={attempt} /></div>
+      <div className="presenter-options" role="group" onClickCapture={stopCue} aria-label={label('손동작 선택', 'Choose a gesture')}
+        onKeyDown={event => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault() }}>
+        <button type="button" disabled={!ready} data-gesture="brief" data-active={phase === 'brief'}
+          onClick={() => dispatch({ type: 'brief' })}>{label('짧은 손짓', 'Brief gesture')}</button>
+        <button type="button" disabled={!ready} data-gesture="swipe" data-active={(tracking && !back) || phase === 'advanced'}
+          onClick={() => dispatch({ type: 'swipe' })}>{label('오른쪽으로 쓸기', 'Swipe right')}</button>
+        <button type="button" disabled={!ready} data-gesture="hold" data-active={tracking && back}
+          onClick={() => dispatch({ type: 'hold' })}>{label('엄지 들고 뒤로', 'Thumb up · Back')}</button>
+        <button type="button" disabled={!ready} data-gesture={tracking ? 'lower' : 'reset'}
+          onClick={() => dispatch({ type: tracking ? 'lower' : 'reset' })}>
+          {tracking ? label('손 내리기', 'Lower hand') : label('처음부터', 'Reset')}
+        </button>
       </div>
       <output aria-atomic="true">
-        <b>{held ? label('한 장 넘김', 'Advance one slide') : label('현재 장 유지', 'Keep the current slide')}</b>
-        <span>{held
-          ? label('같은 동작을 계속해도 바로 다시 넘어가지 않습니다.', 'Holding the same gesture won’t advance the slides again right away.')
-          : label('설명하다 잠깐 든 손은 넘기기 명령으로 처리하지 않습니다.', 'A quick hand movement during your talk leaves the slide in place.')}</span>
+        <span className="presenter-result"><b>{title}</b><small>{label('슬라이드', 'Slide')} {pageNumber}</small></span>
+        <span>{message}</span>
       </output>
-      <a className="ink-link" href="#airnote-gesture">{label('제스처 엔진 설계', 'Gesture engine design')} ↓</a>
+      {!home && <div className="gesture-proof">
+        <a className="ink-link" href="#airnote-gesture">{label('장 전환 기준과 시험 결과', 'Slide rules and tests')} ↓</a>
+        <a className="ink-link" href="#proof">{label('구현 코드', 'Source code')} ↓</a>
+      </div>}
     </figure>
   )
 }

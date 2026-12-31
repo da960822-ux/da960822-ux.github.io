@@ -3,12 +3,25 @@ import data from './data/portfolio.json' with { type: 'json' }
 
 export const number = (n) => String(n).padStart(2, '0')
 export const projectMap = Object.fromEntries(data.projects.map((p) => [p.id, p]))
-export function ReviewResults({ lang }) {
+export function ReviewResults({ lang, featured }) {
   const { status, development } = projectMap.review
+  const ko = lang === 'ko'
+  if (featured) return (
+    <div className="career-impact">
+      <div className="impact-flow">
+        <span className="sr-only">{ko ? '30일간 ' : 'Over 30 days · '}{status[lang]}. {development[lang]}</span>
+        <div aria-hidden="true"><strong>{ko ? '77% 이상' : '77%+'}</strong>{ko ? '30일간 자동 검수 진행' : 'Automated review coverage over 30 days'}</div>
+        <i className="impact-link" aria-hidden="true" />
+        <div aria-hidden="true"><strong>{ko ? '최대 3배' : 'Up to 3×'}</strong>{ko ? '팀의 신규 개발 건수' : 'New programs completed by the team'}</div>
+      </div>
+      <p>{ko ? '반복 검수에 쓰던 시간을 개발에 다시 투입했습니다.' : 'The team put the time saved on reviews back into development.'}</p>
+      <small>{ko ? '자동 검수에는 담당자에게 넘긴 건도 포함합니다. 개발 건수는 도입 전후 같은 기간에 팀이 완성한 신규 프로그램 수로 비교했습니다.' : 'Coverage includes handoffs. We counted new programs completed over equal periods before and after automation.'}</small>
+    </div>
+  )
   return <strong className="work-result">
     <span>{lang === 'ko' ? '30일간 ' : 'Over 30 days · '}{status[lang]}</span>
     <span>{development[lang]}</span>
-    <small>{lang === 'ko' ? '자동화 전후 동일 기간의 팀 개발 업무량 비교' : 'Development work completed over equal periods before and after automation'}</small>
+    <small>{lang === 'ko' ? '도입 전후 완성한 신규 프로그램 수 기준' : 'New programs completed before and after automation'}</small>
   </strong>
 }
 

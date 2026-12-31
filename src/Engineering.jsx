@@ -3,6 +3,8 @@ import { Arrow, External, projectMap } from './shared.jsx'
 import { gsap, useGSAP, ScrollTrigger, motionQuery } from './motion.js'
 import { TiltLight } from './Motion.jsx'
 import { polling } from './data/replays.json'
+import { answerTrial, farmTrial, trials } from './Trials.jsx'
+import { useTrialState } from './trial-state.js'
 import './engineering.css'
 
 const studies = [
@@ -20,7 +22,7 @@ const studies = [
   {
     id: 'airnote',
     title: ['청중을 보며 자유롭게 손짓해도 슬라이드가 넘어가지 않도록', 'Let presenters gesture freely while facing the audience'],
-    input: ['넘기기 동작을 일정 시간 유지해야 한 장을 넘깁니다. 직후에는 같은 명령을 잠시 무시해 연속으로 넘어가는 일을 막습니다.', 'The presenter holds a gesture to advance one slide. A short cooldown blocks repeats so a single gesture won’t skip slides.'],
+    input: ['오른쪽으로 쓸면 한 장을 넘깁니다. 1초 안에 같은 명령이 반복되면 다음 장으로 넘어가지 않습니다.', 'Swipe right to advance. Repeat swipes within one second are ignored.'],
     rule: ['판서 중 손이 잠깐 사라지면 시간과 거리를 함께 확인합니다. 손바닥 크기는 0.12, 복귀 시간은 280ms로 두고 거리만 바꿨습니다.', 'If hand tracking drops while drawing, both time and distance matter. I varied the return distance with palm size fixed at 0.12 and elapsed time at 280 ms.'],
     labels: [['장 넘기기', 'Slides'], ['판서 시험', 'Ink test'], ['실행 결과', 'Observed']],
     outcome: ['공개 엔진에 입력을 바꿔 넣어 보니 거리 0.13에서는 획을 잇고 0.15에서는 새로 시작했습니다. 이때의 거리 기준은 0.14입니다.', 'In a separate replay of the published engine, a distance of 0.13 continued the stroke and 0.15 started a new one. The limit for this input was 0.14.'],
@@ -146,7 +148,7 @@ function StrokeMonitor({ alternate: far, t }) {
         <g className="eng-ticks">
           <path d="M14 24V14h10m472 0h10v10M14 161v10h10m472 0h10v-10" />
           {Array.from({ length: 19 }, (_, i) => (
-            <path key={i} transform={`translate(${44 + i * 24} 171)`} d={i % 3 ? 'v-4' : 'v-9'} />
+            <path key={i} transform={`translate(${44 + i * 24} 171)`} d={i % 3 ? 'M0 0v-4' : 'M0 0v-9'} />
           ))}
           {[50, 98, 146].map(y => <path key={y} d={`M14 ${y}h7M499 ${y}h7`} />)}
           <path d="M109 98H243M176 37V159M255 45h10m-5-5v10m70-5h10m-5-5v10m70 86h10m-5-5v10" />
@@ -235,7 +237,7 @@ function Inspector({ id, lang, t, interactive, states, setStates }) {
           <strong>{projectMap[id].title[lang]}</strong>
           {id === 'airnote' && <div className="eng-gesture">
             <span>{t('잠깐 손짓', 'Brief gesture')}<b>{t('현재 장 유지', 'Stay on slide')}</b></span>
-            <span>{t('넘기기 동작 유지', 'Hold gesture')}<b>{t('한 장 넘김', 'Advance once')}</b></span>
+            <span>{t('오른쪽으로 쓸기', 'Swipe right')}<b>{t('한 장 넘김', 'Advance once')}</b></span>
             <span>{t('재발동 대기', 'Cooldown')}<b>{t('반복 입력 무시', 'Ignore repeats')}</b></span>
           </div>}
           {id === 'airnote' && <span>{t('판서 시연 · 손 추적 복귀', 'Drawing demo · tracking resumes')}</span>}
@@ -259,21 +261,21 @@ function Inspector({ id, lang, t, interactive, states, setStates }) {
   )
 }
 
-export default function Engineering({ lang, href, ready, query = {}, update }) {
-  const ko = lang === 'ko'
-  const t = (korean, english) => ko ? korean : english
+function Circuit({ active, lang, href, interactive, t, expanded }) {
   const section = useRef(null)
-  const previous = useRef(null)
+  const [open, setOpen] = useState(false)
   const [states, setStates] = useState({})
-  const active = studies.find(({ id }) => id === query.engine)?.id ?? studies[0].id
-  const interactive = ready && update
   const alternate = states[active] ?? false
+  const { id, title, input, rule, outcome, scope, sources, labels = [['입력', 'Input'], ['판정', 'Decision'], ['기대 결과', 'Expected']] } = studies.find(study => study.id === active)
+  const caption = {
+    airnote: t('판서 중 손이 가려졌을 때의 복귀 조건', 'Stroke recovery when the hand disappears'),
+    facefit: t('다른 답변이 섞이지 않게 하는 세션 검사와 분석 재시도', 'Session checks and analysis retries'),
+    'ai-office': t('추가 사례 · AI Office에서 최종 파일이 없을 때', 'More · Missing final file in AI Office'),
+  }
   useGSAP(() => {
-    if (!interactive) return
-    const panel = section.current.querySelector('#engine-panel-' + active)
+    if (!interactive || !open) return
+    const panel = section.current
     const figure = panel.querySelector('.engineering-figure')
-    const switched = previous.current && previous.current !== active
-    previous.current = active
     const media = gsap.matchMedia()
     media.add(motionQuery, () => {
       const trace = figure.querySelector('.eng-trace')
@@ -309,11 +311,9 @@ export default function Engineering({ lang, href, ready, query = {}, update }) {
           opacity: .25, y: 5, stagger: .055, clearProps: 'opacity,transform',
         }, 0)
       }
-      if (switched) {
-        reveal.from(panel.querySelectorAll('.engineering-proof dl div'), {
-          opacity: 0, y: 7, duration: .25, stagger: .065, clearProps: 'opacity,transform',
-        }, 0)
-      }
+      reveal.from(panel.querySelectorAll('.engineering-proof dl div'), {
+        opacity: 0, y: 7, duration: .25, stagger: .065, clearProps: 'opacity,transform',
+      }, 0)
       const observer = new IntersectionObserver(([{ isIntersecting }]) => {
         reveal.paused(!isIntersecting)
         travel?.paused(!isIntersecting)
@@ -328,71 +328,113 @@ export default function Engineering({ lang, href, ready, query = {}, update }) {
     }, section)
     ScrollTrigger.refresh(true)
     return () => media.revert()
-  }, { dependencies: [active, alternate, ready], revertOnUpdate: true, scope: section })
+  }, { dependencies: [active, alternate, interactive, open], revertOnUpdate: true, scope: section })
   return (
-    <section className="engineering" id="engineering" aria-labelledby="engineering-title" ref={section}>
+    <details className="engineering-more" ref={section} open={expanded || undefined}
+      onToggle={event => { setOpen(event.currentTarget.open); ScrollTrigger.refresh(true) }}>
+      <summary>{caption[id]}</summary>
+      <div className="engineering-case">
+        <Inspector id={id} lang={lang} t={t} interactive={interactive} states={states} setStates={setStates} />
+        <div className="engineering-proof">
+          <h3>{t(...title)}</h3>
+          <dl>
+            {[input, rule, outcome].map((copy, index) => (
+              <div key={labels[index][1]}><dt>{t(...labels[index])}</dt><dd>{t(...copy)}</dd></div>
+            ))}
+          </dl>
+          <p className="engineering-scope">{t(...scope)}</p>
+          <div className="engineering-links">
+            {sources.map(([index, korean, english]) => (
+              <External key={index} lang={lang} url={projectMap[id].evidenceLinks[index]}>{t(korean, english)}</External>
+            ))}
+            {id !== 'ai-office' && (
+              <a className="ink-link" href={href(`projects/${id}/`, { from: 'engineering' }, 'replay')}>
+                {id === 'airnote' ? t('획 연결 비교', 'Compare stroke inputs') : t('재시도 기록', 'Retry sequences')}
+              </a>
+            )}
+            <a className="ink-link engineering-detail" id={id === 'ai-office' ? 'engine-ai-office' : undefined} href={href(`projects/${id}/`, { from: 'engineering' })}>
+              {t('프로젝트 상세', 'Project details')} <Arrow />
+            </a>
+          </div>
+        </div>
+      </div>
+    </details>
+  )
+}
+
+export default function Engineering({ lang, href, ready, query = {}, update }) {
+  const t = (korean, english) => lang === 'ko' ? korean : english
+  const active = trials.find(trial => trial.id === query.engine)?.id ?? 'review'
+  const [farmMode, setFarmMode] = useTrialState('farm-mode', 'watch', ['watch', 'restore'])
+  const [faceMode, setMode] = useTrialState('face-mode', 'answer', ['answer', 'recovery'])
+  const interactive = Boolean(ready && update)
+  useGSAP(() => { if (ready) ScrollTrigger.refresh(true) }, { dependencies: [active, ready, faceMode, farmMode] })
+  return (
+    <section className="engineering" id="engineering" aria-labelledby="engineering-title">
       <div className="wrap engineering-shell">
         <header className="engineering-intro">
-          <h2 id="engineering-title">{t('제품 안의 기술 결정', 'Engineering decisions')}</h2>
-          <p>{t('면접 연습, 발표, 작업 승인에서 입력을 바꿔 결과를 비교해 보세요.', 'Change the inputs and compare what happens during interview practice, presentations and task approval.')}</p>
+          <h2 id="engineering-title">{t('기술 체험', 'Try the engineering demos')}</h2>
+          <p>{t('근거가 틀리거나 연결이 끊기면 어떻게 될까요? 직접 조건을 바꿔 보세요.', 'What if the evidence is wrong or the connection drops? Change the inputs to see the result.')}</p>
         </header>
         {interactive && (
           <fieldset className="engineering-choices">
             <legend className="sr-only">{t('구현 사례 선택', 'Choose an implementation case')}</legend>
-            {studies.map(({ id }) => (
+            {trials.map(({ id, name }) => (
               <label key={id}>
-                <input
-                  className="sr-only"
-                  type="radio"
-                  name="engineering-case"
-                  checked={active === id}
-                  aria-controls={`engine-panel-${id}`}
-                  onChange={() => update({ engine: id })}
-                />
-                <span>{projectMap[id].title[lang]}</span>
+                <input className="sr-only" type="radio" name="engineering-case" value={id}
+                  checked={active === id} aria-controls={'engine-panel-' + id}
+                  onChange={() => update({ engine: id })} />
+                <span>{t(...name)}</span>
               </label>
             ))}
           </fieldset>
         )}
-        {studies.map(({ id, title, input, rule, outcome, scope, sources, labels = [['입력', 'Input'], ['판정', 'Decision'], ['기대 결과', 'Expected']] }) => (
-          <article
-            className="engineering-case"
-            id={`engine-panel-${id}`}
-            aria-labelledby={`engine-title-${id}`}
-            data-inactive={interactive && active !== id ? '' : undefined}
-            key={id}
-          >
-            <Inspector id={id} lang={lang} t={t} interactive={interactive} states={states} setStates={setStates} />
+        {trials.map(trial => {
+          const { id } = trial
+          const farm = id === 'batmeori'
+          const watch = farm && farmMode === 'watch'
+          const face = id === 'facefit'
+          const answer = face && faceMode === 'answer'
+          const { title, rule, proof, link, anchor, Demo } = watch ? farmTrial : answer ? answerTrial : trial
+          return (
+          <article key={id} id={'engine-panel-' + id} aria-labelledby={'engine-title-' + id}
+            className="engineering-case trial" data-inactive={interactive && active !== id ? '' : undefined}>
+            <div className="trial-interactive">
+              {interactive && farm && <div className="mode-switch" role="group" aria-label={t('밭머리 체험 선택', 'Choose a Batmeori demo')}>
+                <button aria-pressed={watch} onClick={() => setFarmMode('watch')}>{t('01　사투리 → 작업 영상', '01　Speech to video')}</button>
+                <button aria-pressed={!watch} onClick={() => setFarmMode('restore')}>{t('02　빠진 수확 복원', '02　Restore harvest')}</button>
+              </div>}
+              {interactive && face && <div className="mode-switch" role="group" aria-label={t('FaceFit 체험 선택', 'Choose a FaceFit demo')}>
+                <button aria-pressed={answer} onClick={() => setMode('answer')}>{t('01　답변 복기', '01　Review answer')}</button>
+                <button aria-pressed={!answer} onClick={() => setMode('recovery')}>{t('02　전송 복구', '02　Recover upload')}</button>
+              </div>}
+              {(!interactive || active === id) && <Demo {...{ lang, t, href, ready }} />}
+            </div>
             <div className="engineering-proof">
-              <h3 id={`engine-title-${id}`}>{t(...title)}</h3>
-              <dl>
-                {[input, rule, outcome].map((copy, index) => (
-                  <div key={labels[index][1]}><dt>{t(...labels[index])}</dt><dd>{t(...copy)}</dd></div>
-                ))}
-              </dl>
-              <p className="engineering-scope">{t(...scope)}</p>
+              <h3 id={'engine-title-' + id}>{t(...title)}</h3>
+              <p>{t(...rule)}</p>
+              <p className="engineering-scope">{t(...proof)}</p>
               <div className="engineering-links">
-                {sources.map(([index, korean, english]) => (
-                  <External key={index} lang={lang} url={projectMap[id].evidenceLinks[index]}>{t(korean, english)}</External>
-                ))}
-                {id !== 'ai-office' && (
-                  <a className="ink-link" href={href(`projects/${id}/`, { from: 'engineering' }, 'replay')}>
-                    {id === 'airnote' ? t('획 연결 비교', 'Compare stroke inputs') : t('재시도 기록', 'Retry sequences')}
-                  </a>
-                )}
-                <a className="ink-link engineering-detail" id={`engine-${id}`} href={href(`projects/${id}/`, { from: 'engineering' })}>
-                  {t('프로젝트 상세', 'Project details')} <Arrow />
+                <a className="ink-link engineering-detail" id={'engine-' + id} href={href('projects/' + id + '/', { from: 'engineering' }, anchor)}>
+                  {t(...link)} <Arrow />
                 </a>
+                {id === 'review' && <a className="ink-link" href={href('projects/review/', { from: 'engineering' }, 'lab')}>{t('저장 결과 검증', 'Write safeguards')} <Arrow /></a>}
+                {anchor && <a className="ink-link" href={href('projects/' + id + '/', { from: 'engineering' })}>
+                  {t('프로젝트 상세', 'Project details')} <Arrow />
+                </a>}
               </div>
+              {id !== 'review' && active === id && <div className="trial-source">
+                <External lang={lang} url={projectMap[id].evidenceLinks[face ? (answer ? 3 : 4) : id === 'airnote' ? 5 : 0]}>{t('구현 코드 보기', 'View source')}</External>
+                {id === 'batmeori' && <External lang={lang} url={projectMap[id].evidenceLinks[5]}>{t('합성 음성 시험 기록', 'Speech trials')}</External>}
+                {id === 'airnote' && <External lang={lang} url={projectMap[id].evidenceLinks[4]}>{t('스와이프 판정 시험', 'Swipe tests')}</External>}
+              </div>}
             </div>
           </article>
-        ))}
-        <div className="engineering-review">
-          <p>{t('저장 응답이 끊겨도 같은 값을 다시 쓰기 전에 기록을 확인합니다.', 'When a write response is lost, check the record before writing the same value again.')}</p>
-          <a className="ink-link" id="engine-review" href={href('projects/review/', { from: 'engineering' }, 'lab')}>
-            {t('가상 요청 재생하기', 'Replay a fictional request')} <Arrow />
-          </a>
-        </div>
+          )
+        })}
+        {(active === 'airnote' || active === 'facefit') &&
+          <Circuit key={active} {...{ active, lang, href, interactive, t }} />}
+        <Circuit active="ai-office" {...{ lang, href, interactive, t }} expanded={query.engine === 'ai-office'} />
       </div>
     </section>
   )

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import './site.css'
 import Archive, { ArchiveTransition } from './Archive.jsx'
 import Engineering from './Engineering.jsx'
+import { trials } from './Trials.jsx'
 import Screenings, { Preview, Showcase } from './Screenings.jsx'
 import { gsap, useGSAP, Flip, ScrollTrigger, motionQuery, countTo } from './motion.js'
 import { Pointer, useMastMotion } from './Motion.jsx'
@@ -19,6 +20,7 @@ function Header({ lang, href, page, id, anchor, query }) {
   const ko = lang === 'ko'
   const name = ko ? profile.name : 'Yeonseok Jeong'
   const next = ko ? 'en' : 'ko'
+  const trial = page === 'project' && trials.find(item => item.id === id)
   const nextPage = id ? 'projects/' + id + '/' : ''
   const jump = (target) => (page === 'home' ? '#' + target : href('', {}, target))
   const [current, setCurrent] = useState('')
@@ -88,22 +90,22 @@ function Header({ lang, href, page, id, anchor, query }) {
         <a
           className="ink-link"
           data-magnetic=""
+          aria-current={current === 'projects' ? 'location' : undefined}
+          href={page === 'home' && query.group && query.group !== 'highlights' ? href('', {}, 'projects') : jump('projects')}
+        >
+          <span>{ko ? '대표 프로젝트 4개' : 'Top 4 projects'}</span>
+        </a>
+        <a
+          className="ink-link"
+          data-magnetic=""
           aria-current={current === 'featured' ? 'location' : undefined}
           href={jump('featured')}
         >
           <span>{ko ? '시연 영상' : 'Demos'}</span>
         </a>
-        <a
-          className="ink-link"
-          data-magnetic=""
-          aria-current={current === 'projects' ? 'location' : undefined}
-          href={jump('projects')}
-        >
-          <span>{ko ? '프로젝트' : 'Projects'}</span>
-        </a>
-        <a className="ink-link" data-magnetic="" href={jump('engineering')}
-          aria-current={current === 'engineering' ? 'location' : undefined}>
-          <span>{ko ? '구현' : 'Code'}</span>
+        <a className="ink-link" data-magnetic="" href={trial ? '#' + trial.target : jump('engineering')}
+          aria-current={current === (trial?.target || 'engineering') ? 'location' : undefined}>
+          <span>{trial ? (ko ? '개별 체험' : 'Try this') : (ko ? '기술 체험' : 'Try it')}</span>
         </a>
         <a className="ink-link" data-magnetic="" href="#contact"
           aria-current={current === 'contact' ? 'location' : undefined}>
@@ -174,6 +176,11 @@ function Career({ lang, href }) {
   useGSAP(() => {
     const media = gsap.matchMedia()
     media.add(motionQuery, () => {
+      const link = chapter.current.querySelector('.impact-link')
+      gsap.from(link, {
+        scaleX: 0, duration: .65, ease: 'power3.out',
+        scrollTrigger: { trigger: link, start: 'top 94%', once: true },
+      })
       chapter.current.querySelectorAll('.year-row').forEach((row) => {
         gsap.fromTo(row.querySelector('.career-rule'), { scaleX: .16 }, {
           scaleX: 1,
@@ -187,7 +194,7 @@ function Career({ lang, href }) {
   return (
     <section id="career" className="chapter" ref={chapter}>
       <h2>{ko ? '경력과 활동' : 'Experience'}</h2>
-      {career.map(({ period, kind, title, copy, projectIds }) => (
+      {career.map(({ period, kind, title, copy, projectIds, roles }) => (
         <article key={period} className="year-row">
           <i className="career-rule" aria-hidden="true" />
           <div className="date">
@@ -197,10 +204,18 @@ function Career({ lang, href }) {
           </div>
           <div>
             <h3>{title[lang]}</h3>
-            <p>{copy[lang]}</p>
-            {kind === 'work' && <ReviewResults lang={lang} />}
+            {roles ? roles.map(({ id, role, ...description }) => (
+              <div className="career-role" key={id}>
+                <a className="ink-link" id={'career-' + id} href={href('projects/' + id + '/', { from: 'career' })}>
+                  {projectName(id, lang)} <Arrow />
+                </a>
+                <b>{role}</b>
+                <p>{description[lang]}</p>
+              </div>
+            )) : <p>{copy[lang]}</p>}
+            {kind === 'work' && <ReviewResults lang={lang} featured />}
           </div>
-          <div className="quick">
+          {!roles && <div className="quick">
             {projectIds.map((id) => (
               <a
                 className="ink-link"
@@ -212,14 +227,14 @@ function Career({ lang, href }) {
                 <Arrow />
               </a>
             ))}
-          </div>
+          </div>}
         </article>
       ))}
     </section>
   )
 }
 
-function Index({ lang, root, href, query, update, ready }) {
+function Index({ lang, root, href, query, update, ready, watch }) {
   const ko = lang === 'ko'
   const group = query.group || (ready ? 'highlights' : 'all')
   const count = projects.filter((p) => inGroup(p, group)).length
@@ -308,7 +323,7 @@ function Index({ lang, root, href, query, update, ready }) {
             data-flip-id={p.id} inert={!inGroup(p, group)}>
             <article className="entry" data-group={p.group}>
               <span className="serial">{number(i + 1)}</span>
-              <Preview id={p.id} root={root} href={href} />
+              <Preview id={p.id} {...{ root, href, lang, group, watch }} />
               <div className="entry-name">
                 <div className="entry-badges">
                   <span className={`project-tier ${p.tier}`}>
@@ -328,7 +343,14 @@ function Index({ lang, root, href, query, update, ready }) {
                 <p>{p.teaser[lang]}</p>
               </div>
               <p className="role">{p.role[lang]}<span className="method">{p.method[lang]}</span></p>
-              <span className="date">{p.period}</span>
+              <div className="entry-end">
+                <span className="date">{p.period}</span>
+                {trials.find(item => item.id === p.id) && <a className="entry-try" id={'try-' + p.id}
+                  href={href('projects/' + p.id + '/', { from: 'projects', group, via: 'trial' }, trials.find(item => item.id === p.id).target)}
+                  aria-label={projectName(p.id, lang) + (ko ? ' 기술 체험' : ' interactive demo')}>
+                  {ko ? '기술 체험' : 'Try it'} <Arrow />
+                </a>}
+              </div>
             </article>
           </div>
         ))}
@@ -493,6 +515,7 @@ function Footer({ lang, href, page }) {
 
 export default function App({ Project, page, id, lang, root }) {
   const [examplesOpen, setExamplesOpen] = useState(false)
+  const placed = useRef(false)
   const [flight, setFlight] = useState(null)
   const project = projectMap[id]
   const [state, setState] = useState({ ready: false, query: {}, anchor: '', online: false })
@@ -524,6 +547,10 @@ export default function App({ Project, page, id, lang, root }) {
     const anchor = workshopModule ? 'work-' + query.module
       : document.getElementById(hash) ? hash
       : id === 'review' && query.module ? 'work-' + query.module : ''
+    if (page === 'home' && anchor.startsWith('engine-')) {
+      Object.assign(query, selections(context, { engine: anchor.slice(7) }))
+      if (anchor === 'engine-review') delete query.engine
+    }
     if (page === 'home' && anchor.startsWith('work-')) {
       const target = projectMap[anchor.slice(5)]
       if (target && !inGroup(target, query.group || 'highlights'))
@@ -595,10 +622,18 @@ export default function App({ Project, page, id, lang, root }) {
   useEffect(() => {
     if (!ready) return
     if (page === 'project') window.dispatchEvent(new Event('portfolio:route'))
-    const restored = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+    const restored = !placed.current && performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+    placed.current = true
     const target = document.getElementById(anchor)
-    const chapter = target?.closest('details.review-chapter, details.more-examples')
+    const chapter = target?.closest('details.review-chapter, details.more-examples, details.engineering-more')
     if (chapter && !chapter.open) chapter.open = true
+    const prior = restored ? document.getElementById(history.state?.focus) : null
+    if (prior?.closest('.entry') && Number.isFinite(history.state.scrollY)) {
+      window.scrollTo({ top: history.state.scrollY, behavior: 'instant' })
+      prior.focus({ preventScroll: true })
+      prior.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+      return
+    }
     if (restored && !target) {
       if (document.activeElement === document.body) {
         const saved = history.state?.focus && document.getElementById(history.state.focus)
@@ -618,6 +653,15 @@ export default function App({ Project, page, id, lang, root }) {
       if (!chapter && !fromIntro && document.activeElement !== document.body && document.activeElement !== target) return
       if (anchor.startsWith('cover-') || anchor.startsWith('intro-')) {
         document.getElementById('archive').scrollIntoView({ block: 'start' })
+      } else if (target.closest('.career-role')) {
+        target.closest('.year-row').scrollIntoView({ block: 'start' })
+      } else if (target.closest('.entry') && query.group === 'highlights') {
+        const list = document.getElementById('projects')
+        const fits = list.offsetHeight + document.querySelector('.mast').offsetHeight <= innerHeight
+        if (fits) list.scrollIntoView({ block: 'start' })
+        else target.closest('.entry').scrollIntoView({ block: 'center' })
+      } else if (anchor.startsWith('engine-') && !chapter) {
+        document.getElementById('engineering').scrollIntoView({ block: 'start' })
       } else {
         target.scrollIntoView({ block: 'start' })
       }
@@ -638,8 +682,8 @@ export default function App({ Project, page, id, lang, root }) {
     const next = selections({ page, project }, { ...query, ...changes })
     if (changes.condition === 'unknown') delete next.condition
     let hash = destination ?? anchor
-    if ('group' in changes && anchor.startsWith('work-')) hash = 'projects'
-    if ('engine' in changes && anchor.startsWith('engine-') && anchor !== 'engine-review') hash = 'engineering'
+    if ('group' in changes && /^(work|try|preview)-/.test(anchor)) hash = 'projects'
+    if ('engine' in changes && anchor.startsWith('engine-')) hash = 'engineering'
     if (id === 'review' && next.module && ('module' in changes || 'skill' in changes || 'scenario' in changes) && !destination)
       hash = 'work-' + next.module
     replaceLocation(next, hash)
@@ -654,6 +698,13 @@ export default function App({ Project, page, id, lang, root }) {
       }))
     } catch { /* The link still works if storage is disabled. */ }
   }
+  const [screening, setScreening] = useState(null)
+  function watch(event, id, group, archive = false) {
+    if (event.button || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey ||
+        !window.HTMLDialogElement?.prototype.showModal) return
+    event.preventDefault()
+    setScreening({ id, group, archive })
+  }
   const props = { lang, root, href, query, update, ready }
   return (
     <>
@@ -665,13 +716,13 @@ export default function App({ Project, page, id, lang, root }) {
       <main tabIndex={-1} id="main">
         {page === 'home' && (
           <>
-            <Archive {...props} openWorkshop={openWorkshop} />
+            <Archive {...props} openWorkshop={openWorkshop} watch={watch} />
             <div className="career-overview wrap">
               <Career {...props} />
               <Awards {...props} />
             </div>
-            <Screenings {...props} />
-            <Index {...props} />
+            <Index {...props} watch={watch} />
+            <Screenings {...props} watch={watch} screening={screening} close={() => setScreening(null)} />
             <Engineering {...props} />
             <details className="more-examples" onToggle={event => {
               setExamplesOpen(event.currentTarget.open)

@@ -1,5 +1,5 @@
 .screenings {
-  margin-block: clamp(48px, 7vw, 116px) clamp(40px, 4.8vw, 80px);
+  margin-block: clamp(36px, 3.1vw, 58px);
   padding-top: 24px;
   border-top: 2px solid;
   scroll-margin-top: 24px;
@@ -255,7 +255,7 @@
   aspect-ratio: 16/9;
   background: #111;
 }
-.is-portrait .film-theatre video {
+.film-theatre.is-portrait video {
   width: min(95vw, max(280px, calc((100dvh - 145px) * 500 / 1080)));
   max-height: 79dvh;
   aspect-ratio: 500/1080;
@@ -301,6 +301,8 @@ body:has(.film-theatre[open]) {
   background: #d9deca;
   border-radius: 2px;
 }
+a.entry-sample { z-index: 2; scroll-margin-top: 96px; }
+a.entry-sample:focus-visible { outline: 3px solid #ab3c12; outline-offset: 4px; }
 .entry-sample img {
   position: absolute;
   width: 100%;
@@ -388,7 +390,7 @@ body:has(.film-theatre[open]) {
   .film-play {
     width: 48px;
   }
-  .projection:not(.is-portrait) .film-theatre video {
+  .film-theatre:not(.is-portrait) video {
     min-width: 68vw;
   }
   .filters {
@@ -597,7 +599,88 @@ body:has(.film-theatre[open]) {
   text-decoration: underline;
   text-underline-offset: .2em;
 }
+.posture-poster {
+  position: absolute;
+  inset: clamp(18px, 4vw, 62px) clamp(14px, 3vw, 46px) auto auto;
+  display: grid;
+  gap: 6px;
+  max-width: min(22em, 44%);
+  padding: 12px clamp(12px, 1.6vw, 22px);
+  border-left: 4px solid #ff9863;
+  background: #24291ff2;
+  color: #fff8ec;
+  pointer-events: none;
+}
+.posture-poster small { color: #ffbd95; font: .82rem var(--mono); }
+.posture-poster b { font-size: clamp(1.08rem, 2.35vw, 2.2rem); line-height: 1.18; text-wrap: balance; }
+@media (max-width: 540px) {
+  .posture-poster { inset: 10px 10px auto auto; max-width: 52%; padding: 7px 9px; }
+  .posture-poster small { font-size: .72rem; }
+}
+.posture-screening { display: grid; align-items: center; }
+.posture-screening .film-context p { margin-top: 16px; line-height: 1.65; text-wrap: pretty; }
+.posture-screening .posture-feedback { align-self: stretch; }
+@media (min-width: 801px) {
+  .posture-screening {
+    width: min(1300px, 94vw);
+    grid-template-columns: minmax(0,2.45fr) minmax(245px,1fr);
+  }
+  .posture-screening video { width: 100%; max-height: 72dvh; }
+  .posture-screening .posture-feedback ol { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+  .posture-screening { width: min(95vw, 680px); }
+  .posture-screening video { width: 100%; max-height: 43dvh; }
+  .posture-screening .posture-feedback ol { gap: 2px; }
+  .posture-screening .posture-feedback li { padding-block: 5px; }
+}
 @media (max-width: 620px) {
   .film-theatre .ink-link { margin-block: 0; min-height: 40px; }
-  .is-portrait .film-theatre video { max-height: calc(100dvh - 172px); }
+  .film-theatre.is-portrait video { max-height: calc(100dvh - 172px); }
 }
+
+.entry-end { display: grid; justify-items: end; align-content: center; gap: 3px; }
+.entry-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+  color: #933615;
+  min-height: 36px;
+  font-size: .94rem;
+  font-weight: 710;
+  white-space: nowrap;
+}
+.entry-try:hover { text-decoration: underline; text-underline-offset: .25em; }
+@media screen and (max-width: 1040px) {
+  .entry-end { grid-area: 1 / 4; }
+  .entry-end .date { grid-area: auto; }
+}
+@media screen and (max-width: 767px) {
+  .entries { overflow-clip-margin: 10px; }
+  .entry::before { left: -10px; }
+  .entry h3 a:focus-visible { outline-offset: 0; }
+  .entry h3 a:focus-visible .entry-title { translate: 0; }
+  .entry-end { display: contents; }
+  .entry-end .date { grid-area: 1 / 2; }
+  .entry-end .entry-try { grid-area: 3 / 1; justify-self: start; }
+}
+@media print { .entry-try { display: none; } }
+
+.film-try { gap: 8px; color: #943600; font-weight: 690; margin-top: 14px; }
+.film-try .arrow { width: .76em; }
+@media screen and (min-width: 960px) {
+  .screenings .film-row .projection {
+    display: grid;
+    grid-template-columns: minmax(0,2.1fr) minmax(0,1fr);
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: clamp(26px,3.6vw,70px);
+  }
+  .film-row .film-poster { grid-area: 1 / 1 / 4 / 2; align-self: center; width: 100%; aspect-ratio: 16/9; }
+  .projection > h3 { align-self: end; }
+  .projection > h3 a { border-top: 1px solid var(--rule); padding-top: 14px; margin: 0 0 10px; }
+  .projection > p { margin: 0; font-size: clamp(1rem,1.28vw,1.26rem); text-wrap: pretty; }
+  .projection > .film-try { align-self: start; justify-self: start; }
+}
+@media print { .film-try { display: none; } }

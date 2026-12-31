@@ -179,14 +179,15 @@ test('Static links work offline and hosted links remain relative to the package'
   )
 })
 
-test('Review links from engineering to the Lab and back to its own home anchor', () => {
+test('Review links from engineering to the citation, write lab and back to its own home anchor', () => {
   const context = detail('review')
   for (const lang of ['ko', 'en']) {
     const query = selections(context, { from: 'engineering', engine: 'review', labCase: 'not-sent' })
     assert.deepEqual(query, { from: 'engineering', labCase: 'not-sent' })
     assert.deepEqual(selections(home, { engine: 'review' }), {})
     const homeHtml = readFileSync(`dist/${lang}/index.html`, 'utf8')
-    assert(homeHtml.includes(`id="engine-review" href="../${lang}/projects/review/index.html?from=engineering#lab"`))
+    assert(homeHtml.includes(`href="../${lang}/projects/review/index.html?from=engineering#lab"`))
+    assert(homeHtml.includes(`id="engine-review" href="../${lang}/projects/review/index.html?from=engineering#trial-review"`))
     const back = links({ root: '../../../', lang, page: 'project' })(
       '', selections(home, { engine: context.project.id }), 'engine-review',
     )
@@ -242,7 +243,7 @@ test('Homepage proof links return to their trigger and preserve review stage on 
     assert(home.includes('data-story="workshop" data-active="true"'))
     const intro = home.slice(home.indexOf('id="archive"'), home.indexOf('id="career"'))
     assert.doesNotMatch(intro.replace(/<[^>]*>/g, ''), /77%|3배|3×/)
-    assert(home.includes('projects/review/index.html?from=intro#review-console'))
+    assert(home.includes('projects/review/index.html?from=intro#trial-review'))
     for (const id of ['batmeori', 'airnote', 'facefit']) {
       assert(home.includes('id="featured-' + id + '" class="film-poster"'))
     }
@@ -312,5 +313,55 @@ test('The unified review page accepts each demo choice without losing its home o
         assert.deepEqual(selections(detail('review'), q), q)
       }
     }
+  }
+})
+
+test('The four featured engineering cases open a matching detail and preserve their return target', () => {
+  const cases = { review: 'trial-review', batmeori: 'task-video', airnote: 'airnote-gesture', facefit: 'answer-review' }
+  for (const lang of ['ko', 'en']) {
+    const html = readFileSync('dist/' + lang + '/index.html', 'utf8')
+    assert.deepEqual(Array.from(html.matchAll(/id="engine-panel-([a-z]+)"/g), m => m[1]), Object.keys(cases))
+    for (const [id, anchor] of Object.entries(cases)) {
+      const context = detail(id)
+      assert.deepEqual(selections(context, { from: 'engineering' }), { from: 'engineering' })
+      assert.deepEqual(selections(home, { engine: id }), id === 'review' ? {} : { engine: id })
+      const path = lang + '/projects/' + id + '/index.html'
+      assert(html.includes('id="engine-' + id + '" href="../' + path + '?from=engineering#' + anchor + '"'))
+      assert.equal(readFileSync('dist/' + path, 'utf8').split('id="' + anchor + '"').length - 1, 1)
+    }
+    assert.equal(html.split('class="career-role"').length - 1, 2)
+    assert.equal(html.split('class="impact-flow"').length - 1, 1)
+  }
+})
+
+test('Featured shortcuts land on their own interactive component and preserve the project filter', () => {
+  const targets = { review: 'trial-review', batmeori: 'task-video', airnote: 'airnote-gesture-demo', facefit: 'answer-review' }
+  for (const lang of ['ko', 'en']) {
+    const homeHtml = readFileSync('dist/' + lang + '/index.html', 'utf8')
+    assert(homeHtml.indexOf('id="projects"') < homeHtml.indexOf('id="featured"'))
+    for (const [id, target] of Object.entries(targets)) {
+      const project = detail(id)
+      const query = { from: 'projects', group: 'highlights', via: 'trial' }
+      assert.deepEqual(selections(project, query), query)
+      const shortcut = homeHtml.split('id="try-' + id + '"')[1]?.split('>')[0]
+      assert(shortcut?.includes('#' + target + '"'), id)
+      if (id !== 'review') assert(homeHtml.includes('from=featured#' + target + '"'), id)
+      const html = readFileSync('dist/' + lang + '/projects/' + id + '/index.html', 'utf8')
+      assert.equal(html.split('id="' + target + '"').length - 1, 1)
+      assert(html.includes('href="#' + target + '"'))
+      if (id !== 'review') {
+        const preview = { ...query, via: 'preview' }
+        assert.deepEqual(selections(project, preview), preview)
+        assert(homeHtml.includes('id="preview-' + id + '"'))
+      }
+      if (id === 'batmeori') assert(readFileSync('dist/art/media/batmeori/instruction.m4a').length > 1000)
+      if (id === 'facefit') {
+        for (let n = 0; n < 30; n++)
+          assert(readFileSync('dist/art/media/facefit/locked-' + String(n).padStart(2, '0') + '.webp').length > 100)
+        assert(html.indexOf('id="answer-review"') < html.indexOf('id="trial-facefit"'))
+        assert(!project.project.headline[lang].includes(project.project.teaser[lang]))
+      }
+    }
+    assert.equal(selections(detail('goat'), { from: 'projects', via: 'trial' }).via, undefined)
   }
 })

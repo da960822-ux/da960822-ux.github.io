@@ -688,3 +688,21 @@
   .review-chapter::details-content { display: block; content-visibility: visible; }
   .chapter-mark { display: none; }
 }
+
+.trial-jump, .recovery-jump {
+  color: var(--keyword);
+  font-weight: 720;
+  font-size: 1rem;
+}
+.recovery-jump { margin-top: 10px; }
+.gesture-proof { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: .93rem; }
+#answer-review, #airnote-gesture-demo { scroll-margin-top: 16px; }
+@media (max-width: 740px) {
+  .project:has(.trial-jump) .folio-top { flex-wrap: wrap; gap: 2px 12px; }
+  .project:has(.trial-jump) .folio-top .date { display: none; }
+  .trial-jump { font-size: .93rem; }
+}
+@media print { .trial-jump, .recovery-jump { display: none; } }
+
+.folio-role .demo-note { display: block; margin-top: 4px; font-size: .86rem; line-height: 1.5; font-weight: 400; }
+.recovery-tests { display: flex; flex-wrap: wrap; gap: 8px 20px; }

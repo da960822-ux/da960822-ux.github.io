@@ -172,7 +172,7 @@ const covers = [
   },
   {
     id: 'facefit',
-    promise: { ko: '장면별 면접 피드백', en: 'Replay with feedback' },
+    promise: { ko: '면접 답변과 자세 복기', en: 'Interview replay' },
     ko: 'FaceFit',
     en: 'FaceFit',
     color: '#103939',
@@ -297,7 +297,7 @@ function Folder({ cover, url, lang, onClick, preview, selected }) {
 
 let introduced = false
 
-export default function Archive({ lang, href, openWorkshop }) {
+export default function Archive({ lang, href, openWorkshop, watch }) {
   const archive = useRef(null)
   const [selected, select] = useState(null)
   const active = selected || 'workshop'
@@ -451,14 +451,15 @@ export default function Archive({ lang, href, openWorkshop }) {
       <div className="ar-bio">
         <Name lang={lang} />
         <a className="ar-employer" href="#career">
-          {lang === 'ko' ? '신트릭스 · AI 자동화 개발자' : 'AI Automation Developer at Syntrix'} <Arrow />
+          {lang === 'ko' ? '신트릭스 · AI 서비스 & 자동화 개발자' : 'AI Services & Automation Developer at Syntrix'} <Arrow />
         </a>
         <p className="ar-craft">
-          {ko ? 'AI의 오판을 걸러내고, 끊긴 작업을 복구합니다.' : 'I catch AI errors and build recovery into everyday workflows.'}
+          {ko ? 'AI가 틀릴 수 있는 순간까지 설계합니다.' : 'I design for the moments when AI gets it wrong.'}
         </p>
         <div className="ar-stories ar-intro-reveal">
           <div className="ar-story" data-story="workshop" data-active={active === 'workshop'}>
             <h2>{ko ? <>검수에 쓰던 시간을<br />개발에 돌려줬습니다.</> : <>Less time reviewing.<br />More time building.</>}</h2>
+            <p>{ko ? '기준이 명확한 검수는 자동화했습니다. AI의 판단이 원문과 다르면 정정을 멈추고, 담당자에게 근거와 이유를 넘깁니다.' : 'I turned review criteria into code and routed uncertain cases to a person with the evidence and reason.'}</p>
           </div>
           <div className="ar-story" data-story="batmeori" data-active={active === 'batmeori'}>
             {lang === 'ko' ? <>
@@ -480,11 +481,11 @@ export default function Archive({ lang, href, openWorkshop }) {
           </div>
           <div className="ar-story" data-story="facefit" data-active={active === 'facefit'}>
             {lang === 'ko' ? <>
-              <h2>면접 피드백을<br />내 영상과 함께 봅니다.</h2>
-              <p>어떤 말을 할 때 자세가 흔들렸을까요? PL로서 질문별 답변에 피드백을 연결하고, 전송이 끊겨도 다시 녹화할 필요가 없도록 만들었습니다.</p>
+              <h2>면접 답변과 자세를<br />함께 돌아봅니다.</h2>
+              <p>어떤 말을 할 때 몸이 흔들렸을까요? 녹화한 답변에 팀의 자세 분석을 연결했습니다. 전송이 끊겨도 다시 녹화할 필요가 없습니다.</p>
             </> : <>
-              <h2>Watch the moment<br />your coach spotted.</h2>
-              <p>Replay each interview answer alongside its feedback. As project lead, I built recording recovery so a dropped connection doesn’t mean starting over.</p>
+              <h2>Replay your interview.<br />Check your posture.</h2>
+              <p>I paired interview answers with the team’s posture feedback and kept recordings safe through upload failures.</p>
             </>}
           </div>
         </div>
@@ -503,7 +504,9 @@ export default function Archive({ lang, href, openWorkshop }) {
               <path d="M3 3L21 21M21 7V21H7" />
             </svg>
           </span></a>
-          <a className="ar-show" data-magnetic="" href={review ? href('projects/review/', { from: 'intro' }, 'review-console') : '#featured-' + active}><span>
+          <a className="ar-show" data-magnetic="" aria-haspopup={review ? undefined : 'dialog'}
+            onClick={review ? undefined : event => watch(event, active, undefined, true)}
+            href={review ? href('projects/review/', { from: 'intro' }, 'trial-review') : '#featured-' + active}><span>
             <svg aria-hidden="true" viewBox="0 0 30 30" fill="none">
               <circle cx="15" cy="15" r="14" stroke="currentColor" strokeWidth="1.7" />
               <path d="M12 9.5 21 15l-9 5.5z" fill="currentColor" />

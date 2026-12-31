@@ -3,6 +3,8 @@ import { number } from './shared.jsx'
 import screens from './data/screens.json'
 import films from './data/films.json'
 import Captions from './Captions.jsx'
+import { Presenter } from './FilmStudy.jsx'
+import AnswerReplay from './AnswerReplay.jsx'
 import './media.css'
 
 const airScenes = films.airnote.chapters.flatMap((scene) => scene.at === 43 ? [
@@ -21,6 +23,39 @@ const goatSteps = [
 
 function time(seconds) {
   return Math.floor(seconds / 60) + ':' + number(Math.floor(seconds % 60))
+}
+
+const posture = films.facefit.chapters.find(scene => scene.at === films.facefit.focusAt)
+// The edited film cuts away from the report. Its last chapter must not run to the credits.
+export function faceScene(at) {
+  const { chapters, reportEnd } = films.facefit
+  if (at >= reportEnd) return reportEnd
+  return chapters.findLast(scene => scene.at <= at)?.at
+}
+
+export function PostureFeedback({ lang, chapter, theatre = false }) {
+  const ko = lang === 'ko'
+  if (chapter !== posture.at) {
+    if (!theatre) return null
+    const scene = films.facefit.chapters.find(item => item.at === chapter)
+    const outro = chapter === films.facefit.reportEnd
+    return <aside className="posture-feedback film-context">
+      <header><b>{scene?.[lang] ?? (outro ? (ko ? '면접 이후' : 'After the interview') : (ko ? 'FaceFit 소개' : 'Introducing FaceFit'))}</b>
+        <small>{time(chapter ?? 0)}</small></header>
+      <p>{scene?.note[lang] ?? (outro
+        ? (ko ? '발언과 자세가 함께 표시되는 장면은 1분 15초에서 다시 볼 수 있습니다.' : 'Jump to 1:15 to review the answer and posture together.')
+        : (ko ? '면접을 준비하고 답변을 녹화한 뒤, 어떤 말을 할 때 자세가 달라졌는지 살펴보세요.' : 'Follow the interview from setup to recording, then see what you said as your posture changed.'))}</p>
+    </aside>
+  }
+  const labels = ko ? ['답변 발췌', '자세 변화', '다음 연습'] : ['Translated excerpt', 'Posture', 'Next practice']
+  const lines = ['“' + posture.quote[lang] + '”', posture.habit[lang], posture.practice[lang]]
+  return <section className="posture-feedback">
+    <header><b>{ko ? '시연 리포트 · 자세' : 'Sample report · posture'}</b><small>01:15</small></header>
+    <ol>{lines.map((line, index) => <li key={index}>
+      <strong>{labels[index]}</strong>
+      {index === 0 ? <blockquote>{line}</blockquote> : <span>{line}</span>}
+    </li>)}</ol>
+  </section>
 }
 
 function intercept(event) {
@@ -114,7 +149,7 @@ function Viewer({ images, index, lang, src, select, close }) {
   )
 }
 
-export default function Media({ id, lang, href, ready, children }) {
+export default function Media({ id, lang, href, ready }) {
   const ko = lang === 'ko'
   const images = screens[id]
   const film = films[id]
@@ -122,7 +157,29 @@ export default function Media({ id, lang, href, ready, children }) {
   const [open, setOpen] = useState(false)
   const [chapter, setChapter] = useState(film?.focusAt)
   const [failed, setFailed] = useState(false)
+  const facefit = id === 'facefit'
+  const [exploring, explore] = useState(facefit)
+  const report = exploring && index === -1 && ready
   const air = id === 'airnote'
+  const [cue, setCue] = useState(null)
+  const syncGesture = useRef(false)
+  function stopCue() {
+    syncGesture.current = false
+    video.current?.pause()
+    setCue(null)
+  }
+  function syncSlide(at) {
+    if (!air || !syncGesture.current) return
+    // The edited recording returns to slide 1 between two advances.
+    // These cues illustrate the recording, not the engine's recognition thresholds.
+    if (at < 52 || at >= 68) {
+      setCue(null)
+      return
+    }
+    const phase = at < 54.8 ? 'idle' : at < 55.67 ? 'recognizing' : at < 57.04 ? 'advanced'
+      : at < 59.5 ? 'idle' : at < 60.29 ? 'recognizing' : 'advanced'
+    setCue(previous => previous?.phase === phase ? previous : { phase, page: phase === 'advanced' ? 2 : 1, attempt: 0 })
+  }
   const goat = id === 'goat'
   const scenes = air ? airScenes : film?.chapters
   const detail = scenes?.find((scene) => scene.at === chapter)
@@ -161,7 +218,7 @@ export default function Media({ id, lang, href, ready, children }) {
   function choose(event, i) {
     if (i === index) return enlarge(event, i)
     if (!intercept(event)) return
-    video.current?.pause()
+    stopCue()
     select(i)
     reveal(event.detail === 0)
   }
@@ -170,6 +227,11 @@ export default function Media({ id, lang, href, ready, children }) {
     select(-1)
     const player = video.current
     holdAt.current = hold
+    if (air) {
+      syncGesture.current = true
+      syncSlide(at)
+    }
+    if (facefit) explore(false)
     setChapter(at || undefined)
     if (player.error || player.readyState === 0) {
       const source = at === 0 ? movie : movie + '#t=' + at
@@ -235,7 +297,16 @@ export default function Media({ id, lang, href, ready, children }) {
   const portrait = image ? image.width < image.height : film.portrait
   return (
     <div className={'media-gallery' + (single ? ' media-single' : film ? ' media-film' : '') + (air ? ' air-film' : '')}>
-      <figure ref={stage} className={'media-stage' + (portrait ? ' is-portrait' : '')}>
+      <figure ref={stage} id={facefit ? 'answer-review' : undefined} tabIndex={facefit ? -1 : undefined} className={'media-stage' + (portrait ? ' is-portrait' : '')}>
+        {facefit && !image && ready && <button type="button" className="report-toggle" aria-pressed={report}
+          onClick={() => {
+            video.current.pause()
+            holdAt.current = null
+            explore(true)
+            requestAnimationFrame(() => stage.current?.querySelector('.answer-demo input')?.focus({ preventScroll: true }))
+          }}>
+          {ko ? '시선·자세·말하기 탐색' : 'Explore gaze, posture and pace'}
+        </button>}
         {!image && !failed && (
           <div className="media-actions">
             <a href={film.holdAt ? highlight + ',' + film.holdAt : highlight}
@@ -251,7 +322,8 @@ export default function Media({ id, lang, href, ready, children }) {
             </a>
           </div>
         )}
-        <div
+        {report && <AnswerReplay {...{ lang, href, ready }} />}
+        <div hidden={report}
           className={'media-frame' + (portrait && image ? ' tall-still' : '')}
           style={portrait && image ? { '--photo-height': image.height / image.width } : undefined}
         >
@@ -273,9 +345,21 @@ export default function Media({ id, lang, href, ready, children }) {
               poster={poster}
               src={highlight}
               onError={() => setFailed(true)}
-              onPlaying={() => setFailed(false)}
+              onPlaying={() => {
+                setFailed(false)
+                if (air) {
+                  syncGesture.current = true
+                  syncSlide(video.current.currentTime)
+                }
+              }}
+              onSeeking={({ currentTarget: player }) => {
+                // Ignore the initial metadata seek to the poster when restoring a manual attempt.
+                if (air && !image && player.currentTime !== film.focusAt) syncGesture.current = true
+              }}
               onSeeked={(event) => {
                 const at = event.currentTarget.currentTime
+                syncSlide(at)
+                if (facefit) setChapter(faceScene(at))
                 if (holdAt.current != null && (at < film.focusAt || at > holdAt.current)) holdAt.current = null
               }}
               onTimeUpdate={(event) => {
@@ -287,7 +371,8 @@ export default function Media({ id, lang, href, ready, children }) {
                   player.pause()
                   player.currentTime = at
                 }
-                setChapter(scenes.filter((scene) => scene.at <= player.currentTime).at(-1)?.at)
+                setChapter(facefit ? faceScene(player.currentTime) : scenes.findLast(scene => scene.at <= player.currentTime)?.at)
+                syncSlide(player.currentTime)
               }}
             >
               <Captions id={id} lang={lang} />
@@ -308,12 +393,15 @@ export default function Media({ id, lang, href, ready, children }) {
             </a>
           )}
         </div>
+        {facefit && !image && !report && !failed && <PostureFeedback {...{ lang, chapter }} />}
         <figcaption>
           <p aria-live="polite" aria-atomic="true">
             <span>
-              {image ? number(index + 1) + ' / ' + number(images.length) : time(film.duration)}
+              {image ? number(index + 1) + ' / ' + number(images.length) : report ? '↔' : time(film.duration)}
             </span>
-            {image ? image[lang] : failed
+            {image ? image[lang] : report
+              ? (ko ? '막대를 움직이거나 항목을 고르면 시연 속 발언과 코칭이 함께 바뀝니다.' : 'Drag the slider or select a topic to see the sample phrase and coaching change together.')
+              : failed
               ? (ko ? '영상을 열 수 없습니다. 아래 정지 화면과 장면 설명을 확인하세요.' : 'Video unavailable. See the stills and scene notes below.')
               : film[lang]}
           </p>
@@ -341,9 +429,12 @@ export default function Media({ id, lang, href, ready, children }) {
           )}
         </figcaption>
       </figure>
-      {children}
+      {air && <Presenter {...{ ko, ready, cue, stopCue }} />}
       {film && (
         <section className="scene-guide" aria-labelledby="scene-heading">
+          {facefit && <a className="ink-link recovery-jump" href="#trial-facefit">
+            {ko ? '답변을 보내다 연결이 끊기면? 전송 복구 체험' : 'What if this upload fails? Try recovery'} ↓
+          </a>}
           <div className="scene-head">
             <h2 id="scene-heading" tabIndex={-1}>
               {failed ? (ko ? '장면 설명' : 'Scene notes') : (ko ? '장면별 재생' : 'Play from a scene')}
@@ -353,13 +444,13 @@ export default function Media({ id, lang, href, ready, children }) {
             </a>
           </div>
           {ready && !failed && (
-            <div className="scene-note" id="scene-note">
+            <div className="scene-note" id="scene-note" hidden={report}>
               <h3 key={chapter}>
                 <span>{time(chapter ?? 0)}</span>
-                {detail ? detail[lang] : ko ? '시연 영상 시작' : 'Demo introduction'}
+                {detail ? detail[lang] : facefit && chapter === film.reportEnd ? (ko ? '면접 이후' : 'After the interview')
+                  : ko ? '시연 영상 시작' : 'Demo introduction'}
               </h3>
-              {detail?.quote && <blockquote className="facefit-quote">“{detail.quote[lang]}”</blockquote>}
-              {detail && <p>{detail.note[lang]}</p>}
+              {detail && !detail.habit && <p>{detail.note[lang]}</p>}
             </div>
           )}
           <div className="media-chapters scene-links">
@@ -373,15 +464,15 @@ export default function Media({ id, lang, href, ready, children }) {
                 ) : (
                   <a
                     href={movie + '#t=' + scene.at}
-                    aria-current={!image && chapter === scene.at ? 'time' : undefined}
-                    aria-describedby={!image && chapter === scene.at && ready ? 'scene-note' : undefined}
-                    onClick={(e) => play(e, scene.at)}
+                    aria-current={!image && !report && chapter === scene.at ? 'time' : undefined}
+                    aria-describedby={!image && !report && chapter === scene.at && ready ? 'scene-note' : undefined}
+                    onClick={(e) => play(e, scene.at, scene.at === film.focusAt ? film.holdAt : null)}
                   >
                     <span>{time(scene.at)}</span>
                     {scene[lang]}
                   </a>
                 )}
-                <p>{scene.quote && <>“{scene.quote[lang]}” </>}{scene.note[lang]}</p>
+                <p>{scene.note[lang]}</p>
               </div>
             ))}
           </div>
@@ -392,7 +483,7 @@ export default function Media({ id, lang, href, ready, children }) {
           <h2 id="project-screens" tabIndex={-1}>{ko ? '프로젝트 화면' : 'Project screens'}</h2>
           <div className="media-thumbs">
             {film && (
-              <a href={highlight} aria-current={!image && !failed || undefined} onClick={(e) => play(e, film.focusAt)}>
+              <a href={highlight} aria-current={!image && !report && !failed || undefined} onClick={(e) => play(e, film.focusAt)}>
                 <img loading="lazy" src={poster} alt="" />
                 <span>
                   {failed ? (ko ? '영상 다시 재생' : 'Retry playback') : demo}

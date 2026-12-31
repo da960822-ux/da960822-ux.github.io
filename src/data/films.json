@@ -94,8 +94,8 @@
         "ko": "손짓으로 페이지 넘기기",
         "en": "Turn the page with a gesture",
         "note": {
-          "ko": "발표자가 손짓을 유지하면 슬라이드가 한 장 넘어갑니다. 다음 장을 열기 위해 말을 멈추거나 키보드로 돌아갈 필요가 없습니다.",
-          "en": "Hold the gesture to advance one slide. The presenter can keep talking to the audience without going back to the keyboard."
+          "ko": "발표자가 오른쪽으로 손을 쓸면 슬라이드가 한 장 넘어갑니다. 다음 장을 열기 위해 말을 멈추거나 키보드로 돌아갈 필요가 없습니다.",
+          "en": "Swipe right to advance one slide. The presenter can keep talking to the audience without going back to the keyboard."
         }
       },
       {
@@ -110,11 +110,12 @@
     ]
   },
   "facefit": {
-    "ko": "어떤 말을 할 때 자세가 흔들렸을까요? 내 답변 영상 옆에서 코치의 피드백과 다음에 연습할 동작을 확인합니다.",
-    "en": "What were you saying when you leaned to one side? Watch your answer alongside the coach’s feedback and a suggestion to practise.",
+    "ko": "시연 영상 1분 15초에 나오는 리포트에서 발언과 자세 변화, 다음 연습을 함께 확인합니다.",
+    "en": "At 1:15 the demo shows the interview report with an answer excerpt, posture feedback and a practice tip.",
     "duration": 93,
     "focusAt": 75,
     "holdAt": 76.4,
+    "reportEnd": 77,
     "chapters": [
       {
         "at": 28,
@@ -163,15 +164,23 @@
       },
       {
         "at": 75,
-        "ko": "몸이 흔들린 답변 구간",
-        "en": "Interview preview · When the speaker swayed",
+        "ko": "시연 리포트에서 자세 변화 보기",
+        "en": "Report preview · posture feedback",
         "quote": {
           "ko": "그래서 다시 자료를 준비하면서 접근했습니다.",
           "en": "So I approached it by preparing the materials again."
         },
         "note": {
-          "ko": "코치는 자료를 다시 찾는 동안 어깨가 한쪽으로 기울고 몸이 흔들렸다고 짚습니다. 다음 답변에서는 손을 무릎 위에 두라고 제안합니다.",
-          "en": "The coach notes that one shoulder dipped and the speaker swayed while looking for the materials. For the next answer, the coach suggests resting both hands on the knees."
+          "ko": "시연 리포트가 발언과 자세 변화, 다음 연습을 한 화면에 보여 줍니다.",
+          "en": "The sample report shows a phrase, a posture note and a practice tip together."
+        },
+        "habit": {
+          "ko": "자료를 다시 찾을 때 어깨가 한쪽으로 기울고 몸이 흔들렸습니다.",
+          "en": "One shoulder dipped and the speaker swayed while looking for the materials."
+        },
+        "practice": {
+          "ko": "다음 답변에서는 손을 무릎 위에 두고 말해 보세요.",
+          "en": "For the next answer, try speaking with your hands resting on your knees."
         }
       }
     ]

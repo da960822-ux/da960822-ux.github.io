@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Arrow, number, projectName } from './shared.jsx'
+import { trials } from './Trials.jsx'
 import { featured } from './data/portfolio.json' with { type: 'json' }
 import films from './data/films.json'
 import screens from './data/screens.json'
 import FarmVideo from './FarmVideo.jsx'
 import Captions from './Captions.jsx'
+import { faceScene, PostureFeedback } from './Media.jsx'
 import { gsap, useGSAP, ScrollTrigger, motionQuery } from './motion.js'
 import { TiltLight } from './Motion.jsx'
 import './screenings.css'
@@ -12,7 +14,7 @@ import './screenings.css'
 const timecode = (seconds) => number(Math.floor(seconds / 60)) + ':' + number(seconds % 60)
 
 // Show a cropped preview here only. Project pages keep the original aspect ratio.
-export function Preview({ id, root, href }) {
+export function Preview({ id, root, href, lang, group, watch }) {
   const film = films[id]
   const still = screens[id]?.[0]
   if (!still) {
@@ -22,27 +24,32 @@ export function Preview({ id, root, href }) {
       </div>
     )
   }
+  const className = 'entry-sample' + (still.width < still.height ? ' vertical' : '')
+  const path = 'art/media/' + id + '/'
+  const image = <img loading="lazy" decoding="async" src={href(path + (film ? 'scene.webp' : still.file))} alt="" />
+  if (!film) return <div className={className} aria-hidden="true">{image}</div>
   return (
-    <div className={'entry-sample' + (still.width < still.height ? ' vertical' : '')} aria-hidden="true">
-      <img loading="lazy" decoding="async" src={href('art/media/' + id + '/' + (film ? 'scene.webp' : still.file))} alt="" />
-      {film && <span className="preview-length">▶ {timecode(film.duration)}</span>}
-    </div>
+    <a className={className} id={'preview-' + id} href={href(path + 'demo.mp4')}
+      aria-label={projectName(id, lang) + (lang === 'ko' ? ' 시연 영상 재생' : ' · Play demo')}
+      aria-haspopup="dialog" onClick={event => watch(event, id, group)}>
+      {image}
+      <span className="preview-length">▶ {timecode(film.duration)}</span>
+    </a>
   )
 }
 
-function Film({ id, href, lang, active, ready }) {
+function Film({ id, href, lang, active, ready, watch }) {
   const ko = lang === 'ko'
   const clip = films[id]
+  const trial = trials.find(item => item.id === id)
   const name = projectName(id, lang)
   const file = (name) => href('art/media/' + id + '/' + name)
   const movie = file('demo.mp4')
   const highlight = movie + '#t=' + clip.focusAt
   const poster = file('scene.webp')
   const title = name + (ko ? ' 시연 영상' : ' demo')
-  const dialog = useRef(null)
-  const player = useRef(null)
   const frames = useRef(null)
-  const [failed, setFailed] = useState(false)
+  const posture = id === 'facefit'
   function scrub(event) {
     if (event.pointerType !== 'mouse' || !matchMedia(motionQuery + ' and (hover: hover) and (pointer: fine)').matches) return
     const poster = event.currentTarget
@@ -56,33 +63,6 @@ function Film({ id, href, lang, active, ready }) {
     }
     poster.style.setProperty('--film-seek', fraction * 100 + '%')
   }
-  function play(at) {
-    const video = player.current
-    if (video.error || video.readyState === 0) {
-      const source = at === 0 ? movie : highlight
-      if (video.getAttribute('src') !== source) video.src = source
-      else if (video.error) video.load()
-    } else {
-      video.currentTime = at
-    }
-    video.play().catch(() => {
-      /* Native controls remain available. */
-    })
-  }
-  function watch(event) {
-    if (
-      event.button ||
-      event.metaKey ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      !dialog.current?.showModal
-    )
-      return
-    event.preventDefault()
-    dialog.current.showModal()
-    play(clip.focusAt)
-  }
   return (
     <article className={'projection' + (clip.portrait ? ' is-portrait' : '')}
       id={'film-' + id} data-film={id} inert={ready && !active}>
@@ -90,10 +70,10 @@ function Film({ id, href, lang, active, ready }) {
         id={'featured-' + id}
         className="film-poster"
         href={highlight}
-        onClick={watch}
+        onClick={event => watch(event, id)}
         onPointerMove={clip.comparisons?.length ? scrub : undefined}
         onPointerLeave={(event) => event.currentTarget.removeAttribute('data-scrub')}
-        aria-label={ko ? title + ' ' + timecode(clip.focusAt) + '부터 재생' : 'Play ' + title + ' from ' + timecode(clip.focusAt)}
+        aria-label={(ko ? title + ' ' + timecode(clip.focusAt) + '부터 재생' : 'Play ' + title + ' from ' + timecode(clip.focusAt)) + (posture ? (ko ? ' · 몸이 흔들린 답변과 다음 연습' : ' · When the speaker swayed and what to practise') : '')}
         aria-haspopup="dialog"
       >
         <div className="film-frame" ref={frames}>
@@ -106,6 +86,10 @@ function Film({ id, href, lang, active, ready }) {
           {Array.from({ length: clip.comparisons.length + 1 }, (_, index) => <i key={index} />)}
         </span>}
         <span className="film-shutter" aria-hidden="true" />
+        {posture && <span className="posture-poster" aria-hidden="true">
+          <small>{ko ? '01:15  /  자세 피드백' : '01:15  /  Posture feedback'}</small>
+          <b>{ko ? '어떤 말을 할 때 몸이 흔들렸을까?' : 'What was I saying when I swayed?'}</b>
+        </span>}
         <span className="film-play" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="28" height="28">
             <path d="M8 4 24 14 8 24Z" fill="currentColor" />
@@ -119,25 +103,70 @@ function Film({ id, href, lang, active, ready }) {
         </a>
       </h3>
       <p>{clip[lang]}</p>
-      <dialog
-        className="film-theatre"
-        aria-label={title}
-        ref={dialog}
-        onClose={event => {
-          // A queued close may arrive after the same film has reopened.
-          if (!event.currentTarget.open) player.current.pause()
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current.close()
-        }}
-      >
-        <div>
-          <div className="film-strip">
-            <b>{title}</b>
-            <button type="button" onClick={() => dialog.current.close()}>
-              {ko ? '닫기' : 'Close'} <span aria-hidden="true">×</span>
-            </button>
-          </div>
+      <a className="film-try ink-link" href={href('projects/' + id + '/', { from: 'featured' }, trial.target)}>
+        {trial.action[ko ? 0 : 1]} <Arrow />
+      </a>
+    </article>
+  )
+}
+
+function FilmTheatre({ id, group, archive, lang, href, close }) {
+  const ko = lang === 'ko'
+  const clip = films[id]
+  const name = projectName(id, lang)
+  const title = name + (ko ? ' 시연 영상' : ' demo')
+  const path = 'art/media/' + id + '/'
+  const movie = href(path + 'demo.mp4')
+  const highlight = movie + '#t=' + clip.focusAt
+  const poster = href(path + 'scene.webp')
+  const origin = group ? { from: 'projects', group, via: 'preview' } : { from: archive ? 'archive' : 'featured' }
+  const dialog = useRef(null)
+  const player = useRef(null)
+  const [failed, setFailed] = useState(false)
+  const posture = id === 'facefit'
+  const [chapter, setChapter] = useState(group ? undefined : clip.focusAt)
+  const hold = useRef(false)
+  function play(at) {
+    const video = player.current
+    if (posture) setChapter(faceScene(at))
+    hold.current = posture && at === clip.focusAt
+    if (video.error || video.readyState === 0) {
+      const source = at === 0 ? movie : highlight
+      if (video.getAttribute('src') !== source) video.src = source
+      else if (video.error) video.load()
+    } else {
+      video.currentTime = at
+    }
+    video.play().catch(() => {
+      /* Native controls remain available. */
+    })
+  }
+  React.useLayoutEffect(() => {
+    dialog.current.showModal()
+    play(group ? 0 : clip.focusAt)
+  }, [])
+  return (
+    <dialog
+      className={'film-theatre' + (clip.portrait ? ' is-portrait' : '')}
+      aria-label={title}
+      ref={dialog}
+      onClose={event => {
+        if (event.currentTarget.open) return
+        player.current.pause()
+        close()
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dialog.current.close()
+      }}
+    >
+      <div>
+        <div className="film-strip">
+          <b>{title}</b>
+          <button type="button" onClick={() => dialog.current.close()}>
+            {ko ? '닫기' : 'Close'} <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div className={posture ? 'posture-screening' : undefined}>
           <video
             controls
             playsInline
@@ -146,27 +175,45 @@ function Film({ id, href, lang, active, ready }) {
             poster={poster}
             onError={() => setFailed(true)}
             onPlaying={() => setFailed(false)}
+            onSeeked={posture ? ({ currentTarget: video }) => {
+              setChapter(faceScene(video.currentTime))
+              if (video.currentTime < clip.focusAt || video.currentTime > clip.holdAt) hold.current = false
+            } : undefined}
+            onTimeUpdate={posture ? ({ currentTarget: video }) => {
+              if (video.seeking || video.readyState < 2 || !dialog.current.open) return
+              if (hold.current && video.currentTime >= clip.holdAt) {
+                hold.current = false
+                video.pause()
+                video.currentTime = clip.holdAt
+              }
+              setChapter(faceScene(video.currentTime))
+            } : undefined}
             src={highlight}
             aria-label={title}
           >
             <Captions id={id} lang={lang} />
           </video>
-          {failed && <p className="film-error" role="status">
-            {ko ? '영상을 열 수 없습니다. 아래 링크에서 실제 화면과 장면별 설명을 볼 수 있습니다.' : 'Video unavailable. Open the project below for stills and scene notes.'}
-          </p>}
-          {!failed && <button className="ink-link" type="button" onClick={() => play(0)}>
-            {ko ? '처음부터 보기' : 'Play from start'}
-          </button>}
-          <a className="ink-link" href={href('projects/' + id + '/', { from: 'featured' })}>
-            {ko ? name + ' 장면별 재생과 담당 역할' : 'View scenes and my role'} <Arrow />
-          </a>
+          {posture && !failed && <PostureFeedback {...{ lang, chapter }} theatre />}
         </div>
-      </dialog>
-    </article>
+        {failed && <p className="film-error" role="status">
+          {ko ? '영상을 열 수 없습니다. 아래 링크에서 실제 화면과 장면별 설명을 볼 수 있습니다.' : 'Video unavailable. Open the project below for stills and scene notes.'}
+        </p>}
+        {!failed && <button className="ink-link" type="button" onClick={() => play(0)}>
+          {ko ? '처음부터 보기' : 'Play from start'}
+        </button>}
+        {posture && !failed && <button className="ink-link" type="button" onClick={() => play(clip.focusAt)}>
+          {ko ? '1:15 자세 피드백 보기' : 'Posture feedback at 1:15'}
+        </button>}
+        <a className="ink-link" id={'film-detail-' + id} data-return={(group ? 'preview-' : archive ? 'cover-' : 'featured-') + id}
+          onClick={() => dialog.current.close()} href={href('projects/' + id + '/', origin)}>
+          {ko ? name + ' 장면별 재생과 담당 역할' : 'View scenes and my role'} <Arrow />
+        </a>
+      </div>
+    </dialog>
   )
 }
 
-export default function Screenings({ lang, href, ready }) {
+export default function Screenings({ lang, href, ready, watch, screening, close }) {
   const section = useRef(null)
   const [active, setActive] = useState(featured[0])
   const previous = useRef(active)
@@ -232,8 +279,8 @@ export default function Screenings({ lang, href, ready }) {
     <section className="screenings wrap" id="featured" aria-labelledby="film-title" ref={section}>
       <div className="index-header">
         <h2 id="film-title">{lang === 'ko' ? '대표 프로젝트 시연' : 'Featured demos'}</h2>
-        <a className="ink-link" href="#projects">
-          {lang === 'ko' ? '프로젝트 목록' : 'Project index'} <Arrow />
+        <a className="ink-link" href="#engineering">
+          {lang === 'ko' ? '기술 체험' : 'Interactive demos'} <Arrow />
         </a>
       </div>
       <fieldset className="film-select">
@@ -253,9 +300,10 @@ export default function Screenings({ lang, href, ready }) {
       </fieldset>
       <div className="film-row">
         {featured.map((id) => (
-          <Film key={id} id={id} lang={lang} href={href} ready={ready} active={active === id} />
+          <Film key={id} id={id} lang={lang} href={href} ready={ready} watch={watch} active={active === id} />
         ))}
       </div>
+      {screening && <FilmTheatre {...screening} {...{ lang, href, close }} />}
     </section>
   )
 }
@@ -378,7 +426,7 @@ export function Showcase({ lang, href, ready }) {
       </article>
       <article className="showcase-row" aria-labelledby="showcase-batmeori-title">
         <h3 id="showcase-batmeori-title">{ko ? '농장주가 말하면 근로자는 영상으로 보고 따라 합니다' : 'A spoken instruction becomes four videos to follow'}</h3>
-        <FarmVideo {...{ lang, href }} />
+        {ready && <FarmVideo {...{ lang, href }} id="showcase-task-video" />}
         <div className="showcase-copy">
           <p>{ko ? '“잎하고 뿌리 다듬고”에서는 양파를 손질하는 손동작이, “크기별로 골라서”에서는 양파를 나누는 장면이 나옵니다. 밭머리는 한 문장을 작업별로 나눠 그 순서대로 영상을 연결합니다.' : '“Trim the leaves and roots” shows how to handle the onion. “Group them by size” switches to sorting. Batmeori splits one instruction into tasks and pairs each with a reviewed clip.'}</p>
           <a id="showcase-batmeori" href={href('projects/batmeori/', { from: 'showcase' })}>{ko ? '밭머리 영상 연결 방식 보기' : 'How Batmeori matches videos'} <Arrow /></a>

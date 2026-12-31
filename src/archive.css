@@ -65,9 +65,10 @@
 .ar-employer:is(:hover, :focus-visible) { color: #92350e; text-decoration: underline; }
 .ar-craft {
   margin: 0 0 clamp(20px, 1.8vw, 34px);
-  font-size: clamp(1rem, 1.42vw, 1.49rem);
-  letter-spacing: -.032em;
-  font-weight: 680;
+  font-size: clamp(1.19rem, 1.93vw, 2rem);
+  letter-spacing: -.038em;
+  font-weight: 790;
+  color: #883612;
   line-height: 1.4;
   max-width: 94%;
   word-break: keep-all;
@@ -98,7 +99,7 @@
 }
 html:lang(ko) .ar-story p { text-wrap: balance; }
 .ar-story[data-story="workshop"] { align-self: center; }
-.ar-story[data-story="workshop"] h2 { margin: 0; font-size: clamp(1.65rem, 2.85vw, 3.1rem); }
+.ar-story[data-story="workshop"] h2 { margin: 0 0 .36em; font-size: clamp(1.65rem, 2.85vw, 3.1rem); }
 .ar-story[data-active="true"] { visibility: visible; }
 @media screen and (prefers-reduced-motion: no-preference) {
   .ar-story[data-active="true"] { animation: ar-read .22s var(--ease); }

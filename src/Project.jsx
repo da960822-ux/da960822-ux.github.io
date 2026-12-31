@@ -9,7 +9,8 @@ import Media from './Media.jsx'
 import films from './data/films.json'
 import CaseDemo, { Farm } from './Cases.jsx'
 import FarmVideo from './FarmVideo.jsx'
-import FilmStudy, { Presenter } from './FilmStudy.jsx'
+import FilmStudy from './FilmStudy.jsx'
+import { ProjectTrial, trials } from './Trials.jsx'
 import Study from './Study.jsx'
 import DecisionLab from './DecisionLab.jsx'
 import { selections } from './routes.mjs'
@@ -28,12 +29,17 @@ const sources = {
     ['획을 잇는 조건', 'Stroke recovery logic'],
     ['공개 회귀 시험 · 120ms와 680ms', 'Regression tests · 120 and 680 ms'],
     ['팀 역할표', 'Team roles'],
+    ['스와이프 판정 시험 5개', 'Five swipe tests'],
+    ['장 전환과 재입력 제한 코드', 'Slide commands and repeat intervals'],
   ],
   facefit: [
     ['녹화 화면 연동 코드', 'Recording hook'],
     ['응답 대기와 재시도', 'Polling and retries'],
     ['미전송 답변 보관', 'Answer outbox'],
     ['답변 근거 탐색 화면', 'Answer review interface'],
+    ['전송과 성공 확인 코드', 'Upload and confirmation'],
+    ['전송 중 중복 클릭 시험', 'Double-submit test'],
+    ['화면을 다시 연 뒤 요청 키 재사용 시험', 'Request key reuse after remount'],
   ],
   batmeori: [
     ['작업별 영상 매칭 코드', 'Task video matching code'],
@@ -62,7 +68,7 @@ function Back({ lang, href, query, project: { id } }) {
     awards: ['awards-' + id, '수상 내역으로 돌아가기', 'Back to awards'],
     skills: ['skills-' + id, '기술과 활용 사례로 돌아가기', 'Back to skills'],
     workshop: [module ? 'work-' + module : 'system-atlas', '검수 시연으로 돌아가기', 'Back to review demo'],
-    projects: ['work-' + id, '프로젝트 목록으로', 'Back to projects'],
+    projects: [(via === 'trial' ? 'try-' : via === 'preview' ? 'preview-' : 'work-') + id, '프로젝트 목록으로', 'Back to projects'],
   }
   const [target, ko, en] = destinations[from] || destinations.projects
   const url =
@@ -121,9 +127,7 @@ function DeepStudy({ project: p, lang, href, query, update, ready }) {
   const isCase = caseProjects.includes(p.id)
   const ko = lang === 'ko'
   const showExampleFirst = ['dto', 'jariso', 'market'].includes(p.id)
-  const media = !isCase && <Media id={p.id} {...{ lang, href, ready }}>
-    {p.id === 'airnote' && <Presenter {...{ ko, ready }} />}
-  </Media>
+  const media = !isCase && <Media id={p.id} {...{ lang, href, ready }} />
   const study = !film && !isCase && <Study id={p.id} {...{ lang, ready }} />
   const demo = (part) => <div className="demo-space"><CaseDemo id={p.id} {...{ lang, query, update, ready, part }} /></div>
   const lab = isCase && <DecisionLab id={p.id} {...{ lang, query, update, ready }} />
@@ -135,6 +139,7 @@ function DeepStudy({ project: p, lang, href, query, update, ready }) {
     {p.id === 'batmeori' && <FarmVideo {...{ lang, href }} showMatch />}
     {isCase && p.id !== 'review' && demo()}
     {p.id !== 'batmeori' && (showExampleFirst ? study : media)}
+    {['batmeori', 'facefit'].includes(p.id) && <ProjectTrial id={p.id} {...{ lang, href, ready }} />}
     {p.id === 'review' && <h2 className="review-evidence" id="review-evidence" tabIndex={-1}>
       {ko ? '설계와 검증 근거' : 'Design and verification'}
     </h2>}
@@ -151,6 +156,14 @@ function DeepStudy({ project: p, lang, href, query, update, ready }) {
           {section.diagram && p.id !== 'review' && <ProcessDiagram steps={section.diagram[lang]} lang={lang} />}
           {section.flow && <ol className="deep-flow" aria-label={ko ? '처리 단계' : 'Process steps'}>{(section.flowEn && !ko ? section.flowEn : section.flow).map(item => <li key={item} data-boundary={['담당자 승인', 'Approval'].includes(item) ? 'approval' : undefined}>{item}</li>)}</ol>}
           {section.table && <DeepTable table={section.table} lang={lang} />}
+          {section.id === 'airnote-gesture' && <>
+            <External lang={lang} url={p.evidenceLinks[4]}>{sources.airnote[4][ko ? 0 : 1]}</External>
+            <DeepTable table={section.commands} lang={lang} />
+            <External lang={lang} url={p.evidenceLinks[5]}>{sources.airnote[5][ko ? 0 : 1]}</External>
+          </>}
+          {section.id === 'facefit-recovery' && <div className="recovery-tests">
+            {[4, 5, 6].map(i => <External key={i} lang={lang} url={p.evidenceLinks[i]}>{sources.facefit[i][ko ? 0 : 1]}</External>)}
+          </div>}
           {section.schema && <p className="deep-schema"><b>JSON</b> <code>{section.schema}</code></p>}
           {section.id === 'selector-repair' && <a className="ink-link"
             href={href('projects/review/', { ...query, module: 'skills', scenario: null, skill: 'approval' }, 'work-skills')}
@@ -186,13 +199,20 @@ function DeepStudy({ project: p, lang, href, query, update, ready }) {
 export default function Project(props) {
   const { project: p, lang, href, query, update, ready } = props
   const ko = lang === 'ko'
+  const trial = trials.find(item => item.id === p.id)
   const pos = data.projects.findIndex((x) => p.id === x.id)
   const next = data.projects[(pos + 1) % data.projects.length]
   const isCase = caseProjects.includes(p.id)
   const hasProof = p.evidenceLinks.length > 0
   const scope = deepStudies[p.id].at(-1)
+  const verification = {
+    review: ['trial-review', '가상 사례 · 다른 옵션 인용 시 인계', 'Demo · handoff for a mismatched variant'],
+    batmeori: ['trial-batmeori', '합성 음성 12/14 · 수확 누락 2회', '12/14 synthetic trials · 2 missed harvests'],
+    airnote: ['airnote-gesture', '스와이프 판정 단위 시험 5개 통과', '5 swipe detection unit tests passed'],
+    facefit: ['replay', '분석 상태 조회 · 모의 오류 4회째 중단', 'Mock polling · stopped on the fourth error'],
+  }[p.id]
   const film = films[p.id]
-  const primary = p.id === 'goat' ? 1 : 0
+  const primary = p.id === 'goat' ? 1 : p.id === 'airnote' ? 5 : p.id === 'facefit' ? 4 : 0
   const [jumpTarget, jumpKo, jumpEn] = p.id === 'review'
     ? ['#review-console', '검수 사례 체험', 'Try a review case']
     : isCase
@@ -209,6 +229,8 @@ export default function Project(props) {
         <a className="ink-link proof-jump" href={jumpTarget}>
           {ko ? jumpKo : jumpEn} <Arrow />
         </a>
+        {p.id === 'batmeori' ? <a className="ink-link trial-jump" href="#trial-batmeori">{ko ? '빠진 작업 복원' : 'Restore a task'} ↓</a>
+        : trial && <a className="ink-link trial-jump" href={'#' + trial.target}>{trial.action[ko ? 0 : 1]} ↓</a>}
         <span className="date">
           {number(pos + 1)} / {data.projects.length}
         </span>
@@ -227,11 +249,17 @@ export default function Project(props) {
           <dd>{p.role[lang]}</dd>
           <dt>{ko ? '결과' : 'Outcome'}</dt>
           <dd>{p.id === 'review' ? <ReviewResults lang={lang} /> : p.status[lang]}</dd>
+          {verification && <>
+            <dt>{ko ? '검증 사례' : 'Example'}</dt>
+            <dd><a className="ink-link scope-link" href={'#' + verification[0]}>{verification[ko ? 1 : 2]} <Arrow /></a></dd>
+          </>}
           <dt>{ko ? '검증 범위' : 'Scope'}</dt>
           <dd><a className="ink-link scope-link" href={'#' + scope.id}>{scope.evidence[lang]} <Arrow /></a></dd>
           {p.id === 'facefit' && <>
-            <dt>{ko ? '서비스' : 'Service'}</dt>
-            <dd><External lang={lang} url="https://facefit-yeonseok.verdantfoxglove64.chatgpt.site/">{ko ? '배포 서비스 보기' : 'Open live service'}</External></dd>
+            <dt>{ko ? '체험' : 'Demo'}</dt>
+            <dd><External lang={lang} url="https://facefit-yeonseok.verdantfoxglove64.chatgpt.site/">{ko ? '포트폴리오 데모 보기' : 'Open portfolio demo'}</External>
+              <small className="demo-note">{ko ? '시연용 데이터로 체험합니다. 로그인과 실시간 분석은 제공하지 않습니다.' : 'Sample answers only. No sign-in or live AI analysis.'}</small>
+            </dd>
           </>}
           {p.id === 'goat' && <>
             <dt>{ko ? '서비스' : 'Store'}</dt>
@@ -243,7 +271,9 @@ export default function Project(props) {
           </>}
         </dl>
       </header>
-      {p.id === 'review' && <Workshop {...props} />}
+      {p.id === 'review' && <Workshop {...props}>
+        <ProjectTrial id={p.id} {...{ lang, href, ready }} />
+      </Workshop>}
       <DeepStudy project={p} {...{ lang, href, query, update, ready }} />
       {hasProof && (
         <section className="folio-split proof">

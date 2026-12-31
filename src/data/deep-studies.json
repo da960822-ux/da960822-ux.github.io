@@ -115,8 +115,8 @@
         "en": "Recurring holds point to rules worth fixing"
       },
       "text": {
-        "ko": "어제까지 읽히던 항목이 여러 상품에서 동시에 사라지면 상품 자체의 변화인지, 정보가 표시되는 구조가 달라진 것인지 구분해야 합니다. 저는 이전과 현재의 근거를 비교해 바뀐 부분과 영향을 받는 항목을 담당자가 확인할 수 있게 했습니다. 근거가 부족하면 구조가 바뀌었다고 단정하지 않습니다.\n반복되는 문제를 개선하기 위해 별도의 LangGraph 도구를 만들었습니다. 수정안을 만들고 기존 사례에 다시 적용해 이전 판단과 비교합니다. 잘못된 정정이 줄어도 정상 사례가 달라지면 다시 검토합니다. 담당자가 차이를 확인하고 승인해야 수정안이 만들어지며, 실제 반영은 별도입니다.",
-        "en": "When a field disappears across products, I compare earlier and current evidence. A shared change in how information is presented can look like individual missing values. Unconfirmed changes remain open for a reviewer.\nI built a separate LangGraph workflow to propose fixes and compare them against previous cases. A regression triggers review. Human approval releases a proposed change for separate application."
+        "ko": "어제까지 읽히던 항목이 여러 상품에서 동시에 사라지면 상품 자체의 변화인지, 정보가 표시되는 구조가 달라진 것인지 구분해야 합니다. 저는 이전과 현재의 근거를 비교해 바뀐 부분과 영향을 받는 항목을 담당자가 확인할 수 있게 했습니다. 근거가 부족하면 구조가 바뀌었다고 단정하지 않습니다.\n반복되는 문제를 개선하기 위해 별도의 LangGraph 도구를 만들었습니다. 수정안을 만들고 기존 사례에 다시 적용해 이전 판단과 비교합니다. 잘못된 정정이 줄어도 정상 사례가 달라지면 다시 검토합니다. 담당자가 전후 차이를 확인하고 승인하면 수정안을 전달합니다. 운영에 적용할지는 별도로 결정합니다.",
+        "en": "When a field disappears across products, I compare earlier and current evidence. A shared change in how information is presented can look like individual missing values. Unconfirmed changes remain open for a reviewer.\nI built a separate LangGraph workflow to propose fixes and compare them against previous cases. A regression triggers review. A reviewer checks the comparison and approves the proposal before handoff. Applying it to production is a separate decision."
       },
       "flow": [
         "사례 선정",
@@ -205,16 +205,16 @@
     {
       "id": "execution-scope",
       "title": {
-        "ko": "자동 검수 77% 이상과 팀 개발 업무량 3배의 기준",
+        "ko": "자동 검수 77% 이상, 팀의 신규 개발 건수 최대 3배",
         "en": "How we measured review coverage and team output"
       },
       "text": {
-        "ko": "저는 검수 기준을 정하고 자동 판정부터 정정 결과 확인, 예외 인계와 일일 보고까지 구현했습니다. 하루에 여러 번 확인한 같은 상품은 중복을 걸러 보고하고, 마감되지 않은 결과는 합계에 섞지 않았습니다. 담당자는 보고서에서 직접 판단할 항목과 처리 상태를 다시 확인할 항목을 구분할 수 있습니다.\n30일간 전체 검수 대상 중 자동 검수를 거친 항목의 비율이 77% 이상이었습니다. 근거가 맞지 않아 담당자에게 넘긴 항목도 포함합니다. 자동으로 정정을 마친 비율이나 AI의 정확도를 뜻하지 않습니다.\n팀은 검수에 쓰던 시간을 개발에 투입했습니다. 자동화 전후 같은 길이의 기간 동안 팀 전체가 처리한 개발 업무량을 비교했습니다. 도입 전 업무량을 1로 두면 도입 후에는 3이었습니다.",
-        "en": "I defined the rules and built the review, verification, handoff and daily reporting flow. The report removes duplicates and keeps unfinished runs out of the final total.\nAt least 77% of all items under review over 30 days went through automated checks. This includes items passed to a person for conflicting evidence. The figure measures coverage, not accuracy or completion.\nThe team put the time saved back into development. Comparing equal periods before and after automation, the team completed three times as much development work."
+        "ko": "저는 검수 기준을 정하고 자동 판정부터 정정 결과 확인, 예외 인계와 일일 보고까지 구현했습니다. 하루에 여러 번 확인한 같은 상품은 중복을 걸러 보고하고, 마감되지 않은 결과는 합계에 섞지 않았습니다. 담당자는 보고서에서 직접 판단할 항목과 처리 상태를 다시 확인할 항목을 구분할 수 있습니다.\n30일간 전체 검수 대상 중 자동 검수를 거친 항목의 비율이 77% 이상이었습니다. 근거가 맞지 않아 담당자에게 넘긴 항목도 포함합니다. 자동으로 정정을 마친 비율이나 AI의 정확도를 뜻하지 않습니다.\n팀은 반복 검수에서 확보한 시간을 새 프로그램 개발에 썼습니다. 자동화 도입 전후로 같은 길이의 기간을 비교했을 때, 팀이 개발을 마친 신규 프로그램 수는 최대 3배로 늘었습니다.",
+        "en": "I defined the rules and built the review, verification, handoff and daily reporting flow. The report removes duplicates and keeps unfinished runs out of the final total.\nAt least 77% of all items under review over 30 days went through automated checks. This includes items passed to a person for conflicting evidence. The figure measures coverage, not accuracy or completion.\nThe team used the time saved to build new programs. Over equal periods before and after automation, the team completed up to three times as many new programs."
       },
       "evidence": {
-        "ko": "77%와 3배의 산정 기준",
-        "en": "How we measured 77% and 3×"
+        "ko": "자동 검수율과 개발 건수 산정 기준",
+        "en": "How we measured coverage and new development"
       }
     }
   ],
@@ -784,8 +784,8 @@
         "en": "A dropped connection should not cost an answer"
       },
       "text": {
-        "ko": "전송이 실패하면 질문과 세션에 묶인 파일과 최초 요청의 중복 방지 키(idempotency key)를 IndexedDB 보관함에 남깁니다. 같은 답변을 다시 녹화하지 않고 재전송할 수 있도록 한 선택이며, 성공 뒤에는 해당 항목을 정리합니다. 브라우저 저장 실패나 용량 제한까지 없어지는 것은 아닙니다.\n분석 조회에서는 정상 대기와 일시 오류를 구분합니다. 429·502·503 오류가 연속되면 지수 백오프로 간격을 늘려 최대 세 번 재시도하고 서버가 대기 시간을 지정하면 그 값을 우선합니다. 정상 대기 응답을 받으면 연속 오류 횟수는 초기화합니다. 401 응답을 받은 재시도 허용 요청은 인증을 갱신한 후 한 번 다시 실행하도록 분기했습니다. 재전송과 조회는 서로 다른 실패이므로 같은 재시도 정책으로 묶지 않았습니다.",
-        "en": "If upload fails, an IndexedDB outbox retains the recording and its original idempotency key by question and session. This supports resending the same answer without recording it again. The entry is removed after success, although browser storage can still fail or run out of space.\nPolling treats a normal pending response differently from a temporary error. Consecutive 429, 502, or 503 errors receive up to three retries with exponential backoff, while a server-provided wait takes priority. A pending response resets the error count. Eligible requests can retry once after a 401 and an authentication refresh."
+        "ko": "전송이 실패하면 질문과 세션에 묶인 파일과 최초 요청의 중복 방지 키(idempotency key)를 IndexedDB 보관함에 남깁니다. 같은 답변을 다시 녹화하지 않고 재전송할 수 있도록 한 선택이며, 성공 뒤에는 해당 항목을 정리합니다. 브라우저 저장 실패나 용량 제한까지 없어지는 것은 아닙니다.\n공개 프론트엔드 시험은 전송 중 다시 눌러도 업로드가 한 번만 호출되는지, 화면을 다시 연 뒤 보관한 요청 키를 재사용하는지 확인합니다. 서버에 저장된 건수는 이 시험으로 알 수 없습니다.\n분석 조회에서는 정상 대기와 일시 오류를 구분합니다. 429·502·503 오류가 연속되면 지수 백오프로 간격을 늘려 최대 세 번 재시도하고 서버가 대기 시간을 지정하면 그 값을 우선합니다. 정상 대기 응답을 받으면 연속 오류 횟수는 초기화합니다. 401 응답을 받은 재시도 허용 요청은 인증을 갱신한 후 한 번 다시 실행하도록 분기했습니다. 재전송과 조회는 서로 다른 실패이므로 같은 재시도 정책으로 묶지 않았습니다.",
+        "en": "If upload fails, an IndexedDB outbox retains the recording and its original idempotency key by question and session. This supports resending the same answer without recording it again. The entry is removed after success, although browser storage can still fail or run out of space.\nFrontend tests check that another click during upload sends only one request and reopening the screen reuses the saved key. They do not measure server-side writes.\nPolling treats a normal pending response differently from a temporary error. Consecutive 429, 502, or 503 errors receive up to three retries with exponential backoff, while a server-provided wait takes priority. A pending response resets the error count. Eligible requests can retry once after a 401 and an authentication refresh."
       },
       "table": {
         "title": {
@@ -844,8 +844,8 @@
         "en": "Contribution and evidence"
       },
       "text": {
-        "ko": "저는 PL과 프론트엔드로 제품 흐름, 브라우저 녹화와 복구 상태, 팀 분석 API 연동을 맡았습니다. 분석 모델과 서버는 팀의 역할입니다. 팀은 핵심프로젝트 최우수상을 받았습니다.\n폴링 Replay는 공개 함수에 모의 응답과 타이머를 넣은 시험입니다. 별도 프론트엔드 재검증 기록은 2026년 8월 31일 기준 89개 테스트 통과와 타입·빌드·lint 확인을 담습니다. 실제 장치와 분석 공급자를 잇는 전체 경로, 재연습률과 합격률은 이 근거만으로 확인할 수 없습니다.",
-        "en": "I led the product flow and frontend work for browser recording, recovery states, and integration with the team’s analysis API. The team owned the analysis model and backend, and received the core-project top award.\nThe polling replay runs the published function with mock responses and timers. A separate frontend verification record from August 31, 2026 reports 89 passing tests plus type, build, and lint checks. It does not establish full end-to-end behavior with real devices and providers, or measure practice and hiring outcomes."
+        "ko": "저는 PL과 프론트엔드로 제품 흐름, 브라우저 녹화와 복구 상태, 팀 분석 API 연동을 맡았습니다. 분석 모델과 서버는 팀의 역할입니다. 팀은 핵심프로젝트 최우수상을 받았습니다.\n폴링 Replay는 공개 함수에 모의 응답과 타이머를 넣은 시험입니다. 별도 프론트엔드 재검증 기록은 89개 테스트 통과와 타입·빌드·lint 확인을 담습니다. 실제 장치와 분석 공급자를 잇는 전체 경로, 재연습률과 합격률은 이 근거만으로 확인할 수 없습니다.",
+        "en": "I led the product flow and frontend work for browser recording, recovery states, and integration with the team’s analysis API. The team owned the analysis model and backend, and received the core-project top award.\nThe polling replay runs the published function with mock responses and timers. A separate frontend verification record reports 89 passing tests plus type, build, and lint checks. It does not establish full end-to-end behavior with real devices and providers, or measure practice and hiring outcomes."
       },
       "evidence": {
         "ko": "팀 시연 · 모의 응답 재생",
@@ -861,8 +861,8 @@
         "en": "No more trips back to the laptop"
       },
       "text": {
-        "ko": "청중에게 다가가 설명하다가도 다음 장을 넘기려면 다시 노트북 앞으로 돌아가야 했습니다. AirNote에서는 발표를 시작한 뒤 빔프로젝터나 키보드, 마우스를 직접 조작할 필요가 없습니다. 웹캠이 손짓을 읽어 발표 자료를 제어합니다.\n시연에서 발표자는 슬라이드의 한 지점을 가리키고(43초), 문장에 밑줄을 긋고(49초), 손짓으로 다음 장을 엽니다(52초). 발표가 끝나면 저장한 PDF와 도구 사용 기록을 확인할 수 있습니다(84초).\n저는 4인 팀의 PM으로 준비부터 발표와 기록 확인까지 흐름을 정하고, MediaPipe 기반 제스처 상태 머신과 인식 피드백을 설계·구현했습니다. 음성 주석은 팀원이 STT와 매칭을 구현했고, 저는 선택 기준과 로그 설계 및 통합에 참여했습니다.",
-        "en": "Every slide change used to pull the presenter back to the laptop. Once the presentation begins, the presenter can face the audience and use gestures within the webcam’s view without touching the projector, keyboard or mouse.\nIn the demo, the presenter points to the slide at 0:43, underlines a phrase at 0:49 and turns the page at 0:52. At 1:24, the saved PDF and tool history are available for review.\nAs PM in a four-person team, I defined the flow and built the MediaPipe gesture state machine and tracking feedback. A teammate implemented speech recognition and matching. I contributed voice annotation criteria, logging, and integration."
+        "ko": "청중에게 다가가 설명하다가도 다음 장을 넘기려면 다시 노트북 앞으로 돌아가야 했습니다. AirNote에서는 발표를 시작한 뒤 빔프로젝터나 키보드, 마우스를 직접 조작할 필요가 없습니다. 웹캠이 손짓을 읽어 발표 자료를 제어합니다.\n시연에서 발표자는 슬라이드의 한 지점을 가리키고(43초), 문장에 밑줄을 긋습니다(49초). 52초부터는 키보드에 손을 뻗지 않고 장을 넘기는 과정을 볼 수 있습니다. 발표가 끝나면 저장한 PDF와 도구 사용 기록을 확인할 수 있습니다(84초).\n저는 4인 팀의 PM으로 준비부터 발표와 기록 확인까지 흐름을 정하고, MediaPipe 기반 제스처 상태 머신과 인식 피드백을 설계·구현했습니다. 음성 주석은 팀원이 STT와 매칭을 구현했고, 저는 선택 기준과 로그 설계 및 통합에 참여했습니다.",
+        "en": "Every slide change used to pull the presenter back to the laptop. Once the presentation begins, the presenter can face the audience and use gestures within the webcam’s view without touching the projector, keyboard or mouse.\nIn the demo, the presenter points to the slide at 0:43, underlines a phrase at 0:49 and demonstrates slide control in the segment starting at 0:52. At 1:24, the saved PDF and tool history are available for review.\nAs PM in a four-person team, I defined the flow and built the MediaPipe gesture state machine and tracking feedback. A teammate implemented speech recognition and matching. I contributed voice annotation criteria, logging, and integration."
       },
       "diagram": {
         "ko": [
@@ -910,43 +910,85 @@
         "en": "Turn gestures into pointing, drawing and navigation"
       },
       "text": {
-        "ko": "포인터가 손끝을 따라 움직이고, 밑줄을 그은 뒤 페이지를 넘기는 동작은 각각 의도한 순간에만 실행돼야 합니다. 손 모양이 잠깐 바뀔 때마다 페이지가 넘어가면 발표를 이어가기 어렵습니다. 저는 손 랜드마크를 받아 좌우 반전·크기·위치를 보정하고 PDF와 Canvas의 좌표를 맞춰 포인터, 판서 도구, 슬라이드 이동에 연결했습니다. 카메라와의 거리가 달라지면 화면에 잡힌 손 크기에 맞춰 동작을 인식하는 기준도 조정합니다.\n동작을 곧바로 실행하는 대신 일정 시간 유지해야 명령으로 인정하고, 반복 발동 사이에는 대기 시간을 둡니다. 추적이 잠깐 끊겼을 때의 유예도 두어 사용자가 예상할 수 있는 반응을 설계했습니다.",
-        "en": "Pointing, underlining, and turning a page should happen only when intended. A brief change in hand shape should not accidentally turn a slide. I mapped hand landmarks to the PDF and canvas after adjusting for mirroring, scale, and position, then connected them to pointing, drawing, and navigation. I adjusted detection thresholds to the apparent size of the hand as its distance from the camera changed.\nThe gesture state machine requires a sustained action, limits repeated triggers, and allows a brief tracking interruption. These choices make responses easier to anticipate."
+        "ko": "발표자가 설명하다 손을 들 때마다 장이 넘어가면 발표 흐름이 끊깁니다. 저는 손끝 좌표를 발표 화면에 맞추고 다음 장은 오른쪽 이동으로, 이전 장은 엄지를 든 시간으로 구분했습니다.",
+        "en": "I mapped hand landmarks to the slide. A rightward swipe moves forward. Holding the thumb up moves back. Each command has its own repeat interval."
       },
       "table": {
         "title": {
-          "ko": "발표자가 경험하는 세 가지 기준",
-          "en": "Three rules from the presenter’s perspective"
+          "ko": "공개 스와이프 시험 5개 통과 · 모의 좌표",
+          "en": "Five public swipe tests passed with simulated coordinates"
         },
         "rows": [
           [
             {
-              "ko": "동작 유지",
-              "en": "Hold"
+              "ko": "같은 거리",
+              "en": "Same distance"
             },
             {
-              "ko": "손 모양을 일정 시간 유지하면 명령으로 받아들입니다.",
-              "en": "A gesture becomes a command after it is held."
+              "ko": "오른쪽 160px 이동에 180ms가 걸리면 인식하고, 350ms가 걸리면 다시 추적했습니다.",
+              "en": "A 160 px swipe fired at 180 ms. At 350 ms the tracker restarted."
             }
           ],
           [
             {
-              "ko": "재발동 대기",
-              "en": "Cooldown"
+              "ko": "오인식 방지",
+              "en": "False triggers"
             },
             {
-              "ko": "같은 동작이 연이어 실행되지 않도록 잠시 기다립니다.",
-              "en": "A short wait limits repeated activation."
+              "ko": "위아래로 크게 빗나가거나 손 모양 점수가 낮으면 실행하지 않았습니다. 반대 방향도 차단했습니다.",
+              "en": "Vertical drift, a weak hand pose and movement in the opposite direction did not trigger a swipe."
             }
           ],
           [
             {
-              "ko": "추적 유예",
-              "en": "Tracking grace"
+              "ko": "거리와 준비 동작",
+              "en": "Distance and arming"
             },
             {
-              "ko": "손이 잠깐 보이지 않을 때 바로 입력을 끝내지 않습니다.",
-              "en": "A brief loss of tracking does not immediately end the input."
+              "ko": "원거리 설정에서는 90px 이동도 인식했습니다. 준비 동작을 설정하면 첫 두 프레임에서 실행을 보류했습니다.",
+              "en": "A 90 px swipe passed with distance compensation. With arming enabled, the first two frames did not trigger a swipe."
+            }
+          ]
+        ]
+      },
+      "evidence": {
+        "ko": "공개 시험과 명령 코드 재현 · 실제 카메라 인식률 미측정",
+        "en": "Public tests and command replay · camera accuracy unmeasured"
+      },
+      "commands": {
+        "title": {
+          "ko": "공개 명령 코드를 따로 실행한 결과 · 모의 시각과 손 모양 입력",
+          "en": "Separate replay of command logic with simulated times and hand states"
+        },
+        "rows": [
+          [
+            {
+              "ko": "다음 장",
+              "en": "Advance"
+            },
+            {
+              "ko": "오른쪽 쓸기 판정이 다시 들어오면 999ms에는 막고 1,000ms에는 한 장 더 넘깁니다.",
+              "en": "A second valid swipe was blocked at 999 ms and accepted at 1,000 ms."
+            }
+          ],
+          [
+            {
+              "ko": "이전 장",
+              "en": "Go back"
+            },
+            {
+              "ko": "엄지를 든 지 519ms에는 대기하고 520ms에 돌아갑니다. 계속 들면 1,200ms가 지난 뒤 다시 실행할 수 있습니다.",
+              "en": "Thumb up waited at 519 ms and went back at 520 ms. Holding it allowed another command after 1,200 ms."
+            }
+          ],
+          [
+            {
+              "ko": "인식이 끊기면",
+              "en": "Tracking loss"
+            },
+            {
+              "ko": "이전 장 명령은 마지막 인식 후 180ms까지 유지 시간을 이어 셉니다. 181ms 동안 인식하지 못하면 진행 중인 명령을 취소합니다.",
+              "en": "The previous-slide timer survived a 180 ms gap. A 181 ms gap cancelled the pending command."
             }
           ]
         ]
@@ -981,8 +1023,8 @@
         "en": "Team outcome and evidence"
       },
       "text": {
-        "ko": "팀은 6주 동안 발표 화면과 음성 처리, 서버·저장, 제스처 입력을 연결했고 실전프로젝트 최우수상을 받았습니다. 저는 PM으로 발표 흐름과 통합 기준을 정하고 제스처 상태 머신을 구현했으며, 음성 주석 판정 기준과 로그 설계·통합에 참여했습니다. 발표 화면과 STT, 매칭 구현, 서버와 데이터베이스는 팀원의 역할입니다.\n영상에서는 발표 과정을 볼 수 있습니다. 엔진 시험에서는 미리 정한 입력에 따라 획이 이어지거나 끊어지는지 확인했습니다. 실제 발표장의 오작동 감소율이나 기기별 지연은 별도 측정이 필요합니다.",
-        "en": "Over six weeks, the team connected the presentation interface, speech processing, server and storage, and gesture input. The team won the top project award. I owned the gesture state machine and PM flow, and contributed the voice annotation criteria and integration. Teammates implemented the presentation UI, speech recognition, matching, server, and database.\nThe video is a demonstration and the engine tests cover specified inputs. Live error rates and device latency require separate measurement."
+        "ko": "팀은 6주 동안 발표 화면과 음성 처리, 서버·저장, 제스처 입력을 연결했고 실전프로젝트 최우수상을 받았습니다. 저는 PM으로 발표 흐름과 통합 기준을 정하고 제스처 상태 머신을 구현했으며, 음성 주석 판정 기준과 로그 설계·통합에 참여했습니다. 발표 화면과 STT, 매칭 구현, 서버와 데이터베이스는 팀원의 역할입니다.\n영상에서는 발표 과정을 볼 수 있습니다. 공개 단위 시험으로 스와이프의 속도와 방향에 따른 판정, 추적이 끊긴 뒤 획을 잇는 조건을 확인했습니다. 실제 발표장의 오작동 감소율이나 기기별 지연은 별도 측정이 필요합니다.",
+        "en": "Over six weeks, the team connected the presentation interface, speech processing, server and storage, and gesture input. The team won the top project award. I owned the gesture state machine and PM flow, and contributed the voice annotation criteria and integration. Teammates implemented the presentation UI, speech recognition, matching, server, and database.\nThe video is a demonstration and the unit tests check swipe direction, speed and stroke recovery with controlled inputs. Live error rates and device latency require separate measurement."
       },
       "evidence": {
         "ko": "팀 시연 · 엔진 시험",
@@ -998,7 +1040,7 @@
         "en": "What the word “trim” leaves out"
       },
       "text": {
-        "ko": "“저짝 밭 양파 스무 망 캐갖고 잎하고 뿌리 다듬고 크기별로 골라서 창고로 날러 불어.” 농장주의 한마디에는 작업 순서와 수량, 장소가 함께 들어 있습니다. 처음 일하는 근로자는 말뜻을 알아도 양파를 어떻게 다듬어야 할지 모를 수 있습니다.\n밭머리는 지시를 수확·손질·선별·운반으로 나누고, 농장주가 순서와 수량을 확인한 뒤 근로자에게 단계별 작업 영상을 보여 줍니다. 다음 단계에서는 양파를 캐는 장면이 잎과 뿌리를 손질하는 장면으로 바뀝니다. 농장별 수량과 장소는 근로자의 언어로 읽고 들을 수 있습니다.",
+        "ko": "“저짝 양파 스무 망 캐갖고 잎하고 뿌리 다듬고 크기별로 골라서 창고로 날래부러.” 농장주의 한마디에는 작업 순서와 수량, 장소가 함께 들어 있습니다. 처음 일하는 근로자는 말뜻을 알아도 양파를 어떻게 다듬어야 할지 모를 수 있습니다.\n밭머리는 지시를 수확·손질·선별·운반으로 나누고, 농장주가 순서와 수량을 확인한 뒤 근로자에게 단계별 작업 영상을 보여 줍니다. 다음 단계에서는 양파를 캐는 장면이 잎과 뿌리를 손질하는 장면으로 바뀝니다. 농장별 수량과 장소는 근로자의 언어로 읽고 들을 수 있습니다.",
         "en": "“Dig up twenty bags of onions, trim the leaves and roots, sort them by size and take them to storage.” One spoken instruction combines the task order, quantity, and location. A new worker may understand the words but still not know how to trim an onion.\nBatmeori splits the request into harvesting, trimming, sorting, and transport. The farmer confirms the order and quantity, then the worker follows task videos. The harvesting clip gives way to trimming, while quantities and locations are shown and spoken in the worker’s language."
       },
       "diagram": {
@@ -1118,12 +1160,12 @@
         "en": "Test integration and speech separately"
       },
       "text": {
-        "ko": "저는 음성 지시 분석, 작업 분류와 영상 연결 기준, 안전 판단 및 평가를 맡았습니다. 화면과 다국어 UI는 프론트 팀원, 권한·DB·버전 저장과 전달 API는 백엔드 팀원이 담당했습니다. 수상과 통합 시험은 팀의 성과입니다.\n팀 통합 시험은 합성 음성을 입력하고 실제 AI 서비스와 DB를 연결해 9단계 중 9단계를 통과했습니다. 별도 사투리 시험은 합성 음성 7건을 두 번씩 실행해 14회 중 12회 통과했고, 실패한 두 번 모두 수확이 빠졌습니다. “캐서”가 “해서”로 바뀐 사례처럼 수량이 맞아도 작업이 누락될 수 있어, 농장주가 원음과 작업 목록을 대조하고 빠진 단계를 보완하도록 했습니다. 실제 화자와 현장 소음, 원어민의 이해·발음은 별도 검증이 필요합니다. 이 두 시험의 분모와 목적을 합치지 않았습니다.",
-        "en": "I owned task classification, AI execution and delivery rules, safety criteria, and evaluation. Teammates owned the multilingual interface and the backend permissions, database, version storage, and delivery API. The award and integration run belong to the team.\nThe nine-step integration test passed all nine steps using synthetic audio with live AI and database services. A separate dialect test passed 12 of 14 trials, using seven synthetic samples twice. Both failures omitted harvesting. One misheard “harvest” as “do.” Farmers can replay the audio and restore missing steps before sending. Real speakers, field noise, and native-speaker comprehension and pronunciation require separate validation. These tests have different purposes and denominators."
+        "ko": "저는 음성 지시 분석, 작업 분류와 영상 연결 기준, 안전 판단 및 평가를 맡았습니다. 화면과 다국어 UI는 프론트 팀원, 권한·DB·버전 저장과 전달 API는 백엔드 팀원이 담당했습니다. 수상과 통합 시험은 팀의 성과입니다.\n팀 통합 시험은 합성 음성과 실제 AI·DB를 연결해 9단계를 모두 통과했습니다. 수확 영상은 재생됐고, 운반 영상이 연결되지 않은 경우에는 글과 음성으로 안내했습니다. 위의 작업 네 편은 별도 시연에서 발췌했습니다.\n별도 사투리 시험에서는 합성 음성 7개를 두 번씩 실행해 14회 중 12회 통과했습니다. 두 번 모두 수량은 맞았지만 수확이 빠져 당시 음성 인식 출시 기준을 충족하지 못했습니다. 실제 화자와 현장 소음에서의 정확도는 별도 검증이 필요합니다.",
+        "en": "I owned task classification, AI execution and delivery rules, safety criteria, and evaluation. Teammates owned the multilingual interface and the backend permissions, database, version storage, and delivery API. The award and integration run belong to the team.\nThe team passed all nine integration stages with synthetic speech and live AI and database services. Harvest video played. When transport video was missing, text and speech still worked. The four clips above come from a separate demo.\nSeven synthetic dialect clips were tested twice each. Twelve of 14 trials passed. Both failures kept the quantity but omitted harvesting, so speech recognition fell short of the release criteria. Accuracy with real speakers and field noise remains unmeasured."
       },
       "evidence": {
-        "ko": "작업 영상 8개 · 통합 시험 9단계",
-        "en": "Eight clips · Nine-step test"
+        "ko": "시연 4편 · 통합 시험 9단계",
+        "en": "4 demo clips · 9 integration stages"
       }
     }
   ],

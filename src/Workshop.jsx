@@ -19,7 +19,9 @@ function outcome(entry, lang) {
 const walkthrough = [
   ['retry', 'fast', '명확한 값 자동 판정', 'Check an explicit value'],
   ['retry', 'stop', '잘못된 인용 차단', 'Stop a wrong citation'],
-  ['telegram', 'partial-run', '담당자 인계', 'Hand off to a reviewer'],
+  ['telegram', 'partial-run', '담당자 인계', 'Human handoff'],
+  ['structure', 'changed', '구조 변경 감지', 'Detect a layout change'],
+  ['skills', 'replay', 'LangGraph 개선안 검증', 'Test the LangGraph proposal'],
 ]
 const reelRates = { retry: 1.8, structure: 1, telegram: 1.45, skills: .7 }
 const broadcasts = {
@@ -387,7 +389,7 @@ function StaticResults({ lang, ui, enhanced }) {
   )
 }
 
-export default function Workshop({ lang, href, query, update, ready: enhanced, legacyWorkshop }) {
+export default function Workshop({ lang, href, query, update, ready: enhanced, legacyWorkshop, children }) {
   const { ui } = content
   const ko = lang === 'ko'
   const [feedback, setFeedback] = useState({ text: '', count: 0, effect: 'startup' })
@@ -453,8 +455,9 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
       <div id="system-atlas" tabIndex={-1}>
         <SystemAtlas {...{ lang, query, update }} ready={enhanced} onExplore={explore} />
       </div>
+      {children}
       <div id="review-console" className="ws-console-header" tabIndex={-1}>
-        <h2>{ko ? '자동 검수에서 담당자 인계까지' : 'From automatic checks to a human handoff'}</h2>
+        <h2>{ko ? '자동 검수부터 반복 오류 개선까지' : 'From automatic checks to better rules'}</h2>
         <span>{ko ? '가상 데이터 · 18개 사례' : 'Fictional data · 18 cases'}</span>
       </div>
       {enhanced && <nav className="ws-tour" aria-label={ko ? '핵심 사례 바로 보기' : 'Key examples'}>
@@ -546,15 +549,13 @@ export default function Workshop({ lang, href, query, update, ready: enhanced, l
                   <dd>{(isSkills ? choice.source : choice.next)[lang]}</dd>
                 </div>
               </dl>
-              {choice.id === 'changed' && (
-                <button type="button" className="ws-retest" onClick={() => explore('skills', 'replay')}>
-                  {ko ? '이 사례로 개선안 검증하기' : 'Test the fix on this case'} <span aria-hidden="true">→</span>
-                </button>
+              {choice.id === 'replay' && (
+                <a className="ws-next" href="#selector-repair">{ko ? '담당자가 검토하는 개선안과 적용 기준' : 'How a reviewer checks the proposal'} ↓</a>
               )}
             </>}
             {step >= 0 && nextStep && (
               <button className="ws-next" type="button" onClick={() => explore(nextStep[0], nextStep[1])}>
-                {ko ? '다음 사례' : 'Next case'} · {nextStep[ko ? 2 : 3]} <span aria-hidden="true">→</span>
+                {choice.id === 'changed' ? (ko ? '이 사례로 LangGraph 개선안 검증하기' : 'Test the LangGraph proposal') : nextStep[ko ? 2 : 3]} <span aria-hidden="true">→</span>
               </button>
             )}
             {choice.tasks && <a className="ws-next" href="#execution-scope">

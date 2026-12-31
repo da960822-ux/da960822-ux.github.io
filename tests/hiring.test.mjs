@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { initialGesture, gestureReducer } from '../src/gesture.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 
@@ -42,6 +43,7 @@ test('The default scene and the annotated video moments are reachable', () => {
   }
   assert.equal(films.airnote.focusAt, 52)
   assert.equal(films.facefit.focusAt, 75)
+  assert(films.facefit.holdAt < films.facefit.reportEnd && films.facefit.reportEnd <= 77)
   assert(films.facefit.holdAt > films.facefit.focusAt && films.facefit.holdAt < 78)
   for (const lang of ['ko', 'en']) {
     const air = readFileSync('dist/' + lang + '/projects/airnote/index.html', 'utf8')
@@ -98,5 +100,48 @@ test('The public source and both generated bundles contain no restricted identif
         assert(!contents.includes(String.fromCodePoint(0xfffd)), path + ' has invalid UTF-8')
       }
     }
+  }
+})
+
+test('Each featured case links to an example and the scope of its evidence from the opening screen', () => {
+  const examples = { review: 'trial-review', batmeori: 'trial-batmeori', airnote: 'airnote-gesture', facefit: 'replay' }
+  const studies = json('deep-studies')
+  for (const lang of ['ko', 'en']) for (const [id, example] of Object.entries(examples)) {
+    const html = readFileSync('dist/' + lang + '/projects/' + id + '/index.html', 'utf8')
+    const opening = html.split('class="folio-role"')[1].split('</dl>')[0]
+    for (const anchor of [example, studies[id].at(-1).id]) assert(opening.includes('href="#' + anchor + '"'), id)
+    if (id === 'airnote') assert(html.split('id="replay"')[0].includes('swipe-gesture.test.js#L4-L129'))
+    if (id === 'batmeori') assert(html.indexOf('id="task-video"') < html.indexOf('id="trial-batmeori"'))
+  }
+})
+
+test('AirNote distinguishes swipe, cancellation, repeat interval and a held thumb', () => {
+  let state = initialGesture
+  const act = (type, now, attempt = state.attempt) => {
+    state = gestureReducer(state, { type, now, attempt })
+    return state
+  }
+  assert.equal(act('hold', 0).phase, 'first')
+  assert.equal(act('brief', 100).page, 1)
+  act('swipe', 200)
+  assert.equal(act('recognize', 960).page, 2)
+  assert.equal(act('swipe', 1959).phase, 'blocked')
+  assert.equal(act('swipe', 1960).phase, 'recognizing')
+  act('lower', 2050)
+  act('hold', 2100)
+  assert.equal(act('recognize', 2600, 2).phase, 'recognizing')
+  assert.equal(act('recognize', 2620).page, 1)
+  assert.equal(act('reset', 2700).lastSwipe, undefined)
+})
+
+test('Featured projects label public demos and separate engine replays from field results', () => {
+  for (const lang of ['ko', 'en']) {
+    const read = id => readFileSync('dist/' + lang + '/projects/' + id + '/index.html', 'utf8')
+    assert.match(read('facefit'), /실시간 분석은 제공하지 않습니다|No sign-in or live AI analysis/)
+    assert.match(read('facefit'), /useAnswerUpload.doubleSubmit.test.tsx/)
+    assert.match(read('batmeori'), /출시 기준|release criteria/)
+    assert.match(read('batmeori'), /운반 영상이 연결되지|transport video was missing/)
+    const air = read('airnote')
+    for (const s of ['handPointer.js#L1136-L1201', '520', '181', '999', '1,200']) assert(air.includes(s))
   }
 })

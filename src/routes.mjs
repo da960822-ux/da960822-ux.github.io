@@ -33,7 +33,7 @@ export function selections({ page, project }, raw) {
   }
   if (page === 'home') {
     pick('group', [...Object.keys(data.groups), 'highlights', 'core', 'all'])
-    pick('engine', ['ai-office', 'airnote', 'facefit'])
+    pick('engine', ['ai-office', 'batmeori', 'airnote', 'facefit'])
   }
   if (page === 'project') {
     pick('from', ['projects'])
@@ -44,9 +44,10 @@ export function selections({ page, project }, raw) {
     if (['review', 'recommendations'].includes(project.id)) pick('from', ['intro'])
     if (['review', 'airnote'].includes(project.id)) pick('from', ['questions'])
     if (['airnote', 'facefit', 'batmeori'].includes(project.id)) pick('from', ['featured'])
-    if (['ai-office', 'airnote', 'facefit', 'review'].includes(project.id)) pick('from', ['engineering'])
+    if (['ai-office', 'batmeori', 'airnote', 'facefit', 'review'].includes(project.id)) pick('from', ['engineering'])
     if (['review', 'recommendations', 'batmeori'].includes(project.id)) pick('from', ['showcase'])
     if (['review', 'recommendations', 'ai-office', 'dto'].includes(project.id)) pick('from', ['workshop'])
+    if (out.from === 'projects' && isHighlight(project)) pick('via', data.featured.includes(project.id) ? ['trial', 'preview'] : ['trial'])
     if (!out.from || out.from === 'projects') {
       pick('group', [project.group, 'all', ...(isHighlight(project) ? ['highlights'] : []), ...(project.tier === 'core' ? ['core'] : [])])
     }
