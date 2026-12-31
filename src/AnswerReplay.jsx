@@ -9,15 +9,15 @@ const posture = films.facefit.chapters.find(scene => scene.at === films.facefit.
 const moments = [
   {
     label: ['시선', 'Gaze'],
-    quote: ['네, 그 과정에서 제가 팀을 설득해야 했습니다.', 'Yes, I had to persuade my team in the process.'],
+    quote: ['네, 그 과정에서 제가 팀을 설득해야 했습니다.', 'Yes, I had to persuade my team along the way.'],
     mark: ['그 과정에서 제가', 'persuade my team'],
     habit: ['시선이 왼쪽으로 벗어났습니다.', 'Your gaze shifted to the left.'],
-    practice: ['카메라 한 곳을 바라보며 같은 문장을 다시 말해 보세요.', 'Repeat the sentence while looking at one point on the camera.'],
+    practice: ['카메라 한 곳을 바라보며 같은 문장을 다시 말해 보세요.', 'Try saying that sentence again while looking at the camera lens.'],
   },
   {
     label: ['자세', 'Posture'],
     quote: [posture.quote.ko, posture.quote.en],
-    mark: ['다시 자료를 준비하면서', 'preparing the materials again'],
+    mark: ['다시 자료를 준비하면서', 'prepared the materials again'],
     habit: [posture.habit.ko, posture.habit.en],
     practice: [posture.practice.ko, posture.practice.en],
   },
@@ -79,7 +79,7 @@ export default function AnswerReplay({ lang, href, ready }) {
           <small>{ko ? '답변 발췌' : 'Translated excerpt'}</small>
           <strong>“{before}<mark>{item.mark[i]}</mark>{after}”</strong>
           {item.habit[i]}
-          <small>{ko ? '다음 연습' : 'Next practice'}</small>
+          <small>{ko ? '다음 연습' : 'What to practice'}</small>
           {item.practice[i]}
         </span>
       </output>

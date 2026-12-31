@@ -845,7 +845,7 @@
       },
       "text": {
         "ko": "저는 PL과 프론트엔드로 제품 흐름, 브라우저 녹화와 복구 상태, 팀 분석 API 연동을 맡았습니다. 분석 모델과 서버는 팀의 역할입니다. 팀은 핵심프로젝트 최우수상을 받았습니다.\n폴링 Replay는 공개 함수에 모의 응답과 타이머를 넣은 시험입니다. 별도 프론트엔드 재검증 기록은 89개 테스트 통과와 타입·빌드·lint 확인을 담습니다. 실제 장치와 분석 공급자를 잇는 전체 경로, 재연습률과 합격률은 이 근거만으로 확인할 수 없습니다.",
-        "en": "I led the product flow and frontend work for browser recording, recovery states, and integration with the team’s analysis API. The team owned the analysis model and backend, and received the core-project top award.\nThe polling replay runs the published function with mock responses and timers. A separate frontend verification record reports 89 passing tests plus type, build, and lint checks. It does not establish full end-to-end behavior with real devices and providers, or measure practice and hiring outcomes."
+        "en": "I led the design of the interview flow and built the browser recording and recovery features. I connected them to the team’s analysis API. My teammates built the model and backend. Our team received the Capstone Excellence Award.\nThe polling replay runs the published function with mock responses and timers. A separate frontend verification record reports 89 passing tests plus type, build, and lint checks. It does not establish full end-to-end behavior with real devices and providers, or measure practice and hiring outcomes."
       },
       "evidence": {
         "ko": "팀 시연 · 모의 응답 재생",
@@ -862,7 +862,7 @@
       },
       "text": {
         "ko": "청중에게 다가가 설명하다가도 다음 장을 넘기려면 다시 노트북 앞으로 돌아가야 했습니다. AirNote에서는 발표를 시작한 뒤 빔프로젝터나 키보드, 마우스를 직접 조작할 필요가 없습니다. 웹캠이 손짓을 읽어 발표 자료를 제어합니다.\n시연에서 발표자는 슬라이드의 한 지점을 가리키고(43초), 문장에 밑줄을 긋습니다(49초). 52초부터는 키보드에 손을 뻗지 않고 장을 넘기는 과정을 볼 수 있습니다. 발표가 끝나면 저장한 PDF와 도구 사용 기록을 확인할 수 있습니다(84초).\n저는 4인 팀의 PM으로 준비부터 발표와 기록 확인까지 흐름을 정하고, MediaPipe 기반 제스처 상태 머신과 인식 피드백을 설계·구현했습니다. 음성 주석은 팀원이 STT와 매칭을 구현했고, 저는 선택 기준과 로그 설계 및 통합에 참여했습니다.",
-        "en": "Every slide change used to pull the presenter back to the laptop. Once the presentation begins, the presenter can face the audience and use gestures within the webcam’s view without touching the projector, keyboard or mouse.\nIn the demo, the presenter points to the slide at 0:43, underlines a phrase at 0:49 and demonstrates slide control in the segment starting at 0:52. At 1:24, the saved PDF and tool history are available for review.\nAs PM in a four-person team, I defined the flow and built the MediaPipe gesture state machine and tracking feedback. A teammate implemented speech recognition and matching. I contributed voice annotation criteria, logging, and integration."
+        "en": "Every slide change used to pull the presenter back to the laptop. Once the presentation begins, the presenter can face the audience and use gestures within the webcam’s view without touching the projector, keyboard or mouse.\nIn the demo, the presenter points to the slide at 0:43, underlines a phrase at 0:49 and demonstrates slide control in the segment starting at 0:52. At 1:24, the saved PDF and tool history are available for review.\nOn a team of four, I designed the presentation controls and built the MediaPipe gesture state machine and tracking feedback. A teammate implemented speech recognition and matching. I contributed voice annotation criteria, logging, and integration."
       },
       "diagram": {
         "ko": [
@@ -911,7 +911,7 @@
       },
       "text": {
         "ko": "발표자가 설명하다 손을 들 때마다 장이 넘어가면 발표 흐름이 끊깁니다. 저는 손끝 좌표를 발표 화면에 맞추고 다음 장은 오른쪽 이동으로, 이전 장은 엄지를 든 시간으로 구분했습니다.",
-        "en": "I mapped hand landmarks to the slide. A rightward swipe moves forward. Holding the thumb up moves back. Each command has its own repeat interval."
+        "en": "I mapped hand movements to slide controls. Swiping right advances one slide. Holding a thumb up goes back one slide. Each command has its own repeat interval."
       },
       "table": {
         "title": {
@@ -926,7 +926,7 @@
             },
             {
               "ko": "오른쪽 160px 이동에 180ms가 걸리면 인식하고, 350ms가 걸리면 다시 추적했습니다.",
-              "en": "A 160 px swipe fired at 180 ms. At 350 ms the tracker restarted."
+              "en": "A 160 px swipe triggered a command in 180 ms. Covering the same distance in 350 ms reset the tracker."
             }
           ],
           [
@@ -978,7 +978,7 @@
             },
             {
               "ko": "엄지를 든 지 519ms에는 대기하고 520ms에 돌아갑니다. 계속 들면 1,200ms가 지난 뒤 다시 실행할 수 있습니다.",
-              "en": "Thumb up waited at 519 ms and went back at 520 ms. Holding it allowed another command after 1,200 ms."
+              "en": "At 519 ms the slide stayed put. At 520 ms the thumbs-up gesture moved back one slide. Holding it for another 1,200 ms triggered a second command."
             }
           ],
           [
@@ -1013,7 +1013,7 @@
       },
       "text": {
         "ko": "발표가 끝나기 전에 이미지나 주석 저장이 마무리되지 않으면 이후 리포트에 기록이 빠질 수 있습니다. PM으로서 저는 세션 종료, 이미지·주석 저장, 리포트 생성의 순서와 각 모듈의 책임을 팀과 함께 정리했습니다.\n팀 구조에는 저장에 실패한 주석을 로컬에 보관했다가 다음 발표 세션에서 다시 보내는 경로도 포함됩니다. 이 경로는 실패를 완화하기 위한 것이며, 모든 상황에서 기록이 남는다는 보장은 아닙니다.",
-        "en": "If a session ends before images and annotations are saved, its report may omit part of the record. As PM, I worked with the team to clarify module responsibilities and the order of session closure, saving, and report creation.\nA local queue retries failed annotations at the next session. This is a recovery path, not a guarantee against all data loss."
+        "en": "If a session ends before images and annotations are saved, its report may omit part of the record. I worked with the team to clarify module responsibilities and the order of session closure, saving, and report creation.\nA local queue retries failed annotations at the next session. This is a recovery path, not a guarantee against all data loss."
       }
     },
     {
@@ -1024,7 +1024,7 @@
       },
       "text": {
         "ko": "팀은 6주 동안 발표 화면과 음성 처리, 서버·저장, 제스처 입력을 연결했고 실전프로젝트 최우수상을 받았습니다. 저는 PM으로 발표 흐름과 통합 기준을 정하고 제스처 상태 머신을 구현했으며, 음성 주석 판정 기준과 로그 설계·통합에 참여했습니다. 발표 화면과 STT, 매칭 구현, 서버와 데이터베이스는 팀원의 역할입니다.\n영상에서는 발표 과정을 볼 수 있습니다. 공개 단위 시험으로 스와이프의 속도와 방향에 따른 판정, 추적이 끊긴 뒤 획을 잇는 조건을 확인했습니다. 실제 발표장의 오작동 감소율이나 기기별 지연은 별도 측정이 필요합니다.",
-        "en": "Over six weeks, the team connected the presentation interface, speech processing, server and storage, and gesture input. The team won the top project award. I owned the gesture state machine and PM flow, and contributed the voice annotation criteria and integration. Teammates implemented the presentation UI, speech recognition, matching, server, and database.\nThe video is a demonstration and the unit tests check swipe direction, speed and stroke recovery with controlled inputs. Live error rates and device latency require separate measurement."
+        "en": "Over six weeks, the team connected the presentation interface, speech processing, server and storage, and gesture input. Our team received the Applied Project Excellence Award. I built the gesture state machine, designed the presentation controls and helped define and integrate voice annotations. Teammates implemented the presentation UI, speech recognition, matching, server, and database.\nThe video is a demonstration and the unit tests check swipe direction, speed and stroke recovery with controlled inputs. Live error rates and device latency require separate measurement."
       },
       "evidence": {
         "ko": "팀 시연 · 엔진 시험",
@@ -1139,7 +1139,7 @@
       },
       "text": {
         "ko": "합성 사투리 시험에서 “양파를 캐서”를 “양파를 해서”로 인식하자 수확 단계가 빠졌습니다. 수량은 맞아도 첫 작업을 보여 줄 수 없게 됩니다. 농장주는 원음을 다시 들으며 AI가 나눈 작업 순서와 수량을 검토하고 수정한 뒤 전달합니다. 안전상 모호한 지시나 위치가 충돌하는 지시는 해결 전까지 게시를 막습니다.\n수량을 바꿀 때는 근로자가 어느 지시를 확인했는지도 구분합니다. 아래 예시에서 농장주가 15망을 10망으로 바꿔 게시하면, 15망을 확인한 기록은 그대로 남기고 새 수량을 다시 보여 줍니다.",
-        "en": "In a synthetic dialect test, “harvest” was misheard as “do.” The quantity survived but the first task disappeared. The farmer can replay the recording and correct the steps before sending. Unresolved safety concerns or conflicting locations block publication.\nA revision also needs fresh confirmation. In the example, changing 15 bags to 10 keeps the earlier acknowledgment on the 15-bag version."
+        "en": "In a synthetic speech test, the system heard “dig up” as “do.” It kept the quantity but omitted harvesting. Farmers can replay the audio and correct the steps before sending. Unresolved safety concerns or conflicting locations block publication.\nA revision also needs fresh confirmation. In the example, changing 15 bags to 10 keeps the earlier acknowledgment on the 15-bag version."
       }
     },
     {

@@ -47,7 +47,7 @@ export function PostureFeedback({ lang, chapter, theatre = false }) {
         : (ko ? '면접을 준비하고 답변을 녹화한 뒤, 어떤 말을 할 때 자세가 달라졌는지 살펴보세요.' : 'Follow the interview from setup to recording, then see what you said as your posture changed.'))}</p>
     </aside>
   }
-  const labels = ko ? ['답변 발췌', '자세 변화', '다음 연습'] : ['Translated excerpt', 'Posture', 'Next practice']
+  const labels = ko ? ['답변 발췌', '자세 변화', '다음 연습'] : ['Translated excerpt', 'Posture', 'What to practice']
   const lines = ['“' + posture.quote[lang] + '”', posture.habit[lang], posture.practice[lang]]
   return <section className="posture-feedback">
     <header><b>{ko ? '시연 리포트 · 자세' : 'Sample report · posture'}</b><small>01:15</small></header>

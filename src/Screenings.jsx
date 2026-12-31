@@ -73,7 +73,7 @@ function Film({ id, href, lang, active, ready, watch }) {
         onClick={event => watch(event, id)}
         onPointerMove={clip.comparisons?.length ? scrub : undefined}
         onPointerLeave={(event) => event.currentTarget.removeAttribute('data-scrub')}
-        aria-label={(ko ? title + ' ' + timecode(clip.focusAt) + '부터 재생' : 'Play ' + title + ' from ' + timecode(clip.focusAt)) + (posture ? (ko ? ' · 몸이 흔들린 답변과 다음 연습' : ' · When the speaker swayed and what to practise') : '')}
+        aria-label={(ko ? title + ' ' + timecode(clip.focusAt) + '부터 재생' : 'Play ' + title + ' from ' + timecode(clip.focusAt)) + (posture ? (ko ? ' · 몸이 흔들린 답변과 다음 연습' : ' · Posture feedback and a practice tip') : '')}
         aria-haspopup="dialog"
       >
         <div className="film-frame" ref={frames}>
@@ -88,7 +88,7 @@ function Film({ id, href, lang, active, ready, watch }) {
         <span className="film-shutter" aria-hidden="true" />
         {posture && <span className="posture-poster" aria-hidden="true">
           <small>{ko ? '01:15  /  자세 피드백' : '01:15  /  Posture feedback'}</small>
-          <b>{ko ? '어떤 말을 할 때 몸이 흔들렸을까?' : 'What was I saying when I swayed?'}</b>
+          <b>{ko ? '어떤 말을 할 때 몸이 흔들렸을까?' : 'When did my posture change?'}</b>
         </span>}
         <span className="film-play" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="28" height="28">

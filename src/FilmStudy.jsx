@@ -29,11 +29,11 @@ export function Presenter({ ko, ready, home = false, cue, stopCue }) {
     brief: label(['현재 장 유지', '이동 거리가 짧아 넘기지 않았습니다.'],
       ['Slide stays put', 'The gesture was too short to count as a swipe.']),
     recognizing: back
-      ? label(['엄지 유지 중', '인식 중에 손을 내리면 체험을 취소합니다.'], ['Holding thumb up', 'Lower your hand to cancel this demo.'])
+      ? label(['엄지 유지 중', '인식 중에 손을 내리면 체험을 취소합니다.'], ['Holding thumb up', 'Lower your hand to cancel.'])
       : label(['오른쪽으로 쓸기', '손 모양과 이동 방향, 속도를 확인합니다.'], ['Swiping right', 'Checking pose, direction and speed.']),
     advanced: label(['한 장 넘김', '1초 안에 다시 쓸면 다음 장으로 넘어가지 않습니다.'],
       ['Advanced one slide', 'Repeat swipes within a second are ignored.']),
-    previous: label(['이전 장으로 이동', '엄지 동작을 520ms 이상 유지했습니다.'], ['Back one slide', 'Thumb held for at least 520 ms.']),
+    previous: label(['이전 장으로 이동', '엄지 동작을 520ms 이상 유지했습니다.'], ['Back one slide', 'You held your thumb up for at least 520 ms.']),
     first: label(['첫 장입니다', '다음 장을 먼저 열어 보세요.'], ['First slide', 'Advance before going back.']),
     cancelled: label(['동작 취소', '인식 도중 손을 내려 현재 장을 유지합니다.'], ['Cancelled', 'Hand lowered. Slide unchanged.']),
     blocked: label(['중복 명령 차단', '마지막 장 전환에서 1초가 지나면 다시 쓸 수 있습니다.'],
@@ -69,7 +69,7 @@ export function Presenter({ ko, ready, home = false, cue, stopCue }) {
     <figure className="presenter" id={id} tabIndex={-1} data-synced={cue ? true : undefined} data-phase={phase} data-slide={page}
       style={{ '--recognition-duration': recognitionDuration + 'ms' }}>
       <figcaption>
-        <strong>{label('슬라이드를 넘기는 손짓', 'What turns the slide?')}</strong>
+        <strong>{label('슬라이드를 넘기는 손짓', 'Which gestures change slides?')}</strong>
         <small>{cue ? label('영상에 맞춘 동작 예시', 'Illustration synced to video') : label('동작 예시', 'Illustration')}</small>
       </figcaption>
       <svg viewBox="0 0 360 162" aria-hidden="true" fill="currentColor">
@@ -116,7 +116,7 @@ export function Presenter({ ko, ready, home = false, cue, stopCue }) {
         <button type="button" disabled={!ready} data-gesture="swipe" data-active={(tracking && !back) || phase === 'advanced'}
           onClick={() => dispatch({ type: 'swipe' })}>{label('오른쪽으로 쓸기', 'Swipe right')}</button>
         <button type="button" disabled={!ready} data-gesture="hold" data-active={tracking && back}
-          onClick={() => dispatch({ type: 'hold' })}>{label('엄지 들고 뒤로', 'Thumb up · Back')}</button>
+          onClick={() => dispatch({ type: 'hold' })}>{label('엄지 들고 뒤로', 'Hold thumb up')}</button>
         <button type="button" disabled={!ready} data-gesture={tracking ? 'lower' : 'reset'}
           onClick={() => dispatch({ type: tracking ? 'lower' : 'reset' })}>
           {tracking ? label('손 내리기', 'Lower hand') : label('처음부터', 'Reset')}

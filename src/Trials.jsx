@@ -7,9 +7,9 @@ import { Presenter } from './FilmStudy.jsx'
 
 export const farmTrial = {
   Demo: FarmVideo,
-  title: ['농장주의 한마디가 네 편의 작업 영상으로.', 'One spoken instruction. Four videos to follow.'],
+  title: ['농장주의 한마디가 네 편의 작업 영상으로.', 'One spoken instruction. Four how-to videos.'],
   rule: ['시연 음성을 들으면 수확부터 운반까지 말한 순서로 재생됩니다. “잎하고 뿌리 다듬고”를 누르면 손질하는 장면부터 볼 수 있습니다.', 'Play the recording to follow all four steps, or choose “Trim the leaves and roots” to see where to cut.'],
-  proof: ['사투리에서 작업을 하나씩 구분해 미리 검수한 영상 8개 중 알맞은 장면을 연결했습니다. 별도 합성 음성 시험에서는 14회 중 2회 수확이 빠져 출시 기준에 미달했습니다.', 'I mapped each spoken task to one of eight reviewed clips. Two of 14 synthetic trials missed the harvest, falling short of the speech release criteria.'],
+  proof: ['사투리에서 작업을 하나씩 구분해 미리 검수한 영상 8개 중 알맞은 장면을 연결했습니다. 별도 합성 음성 시험에서는 14회 중 2회 수확이 빠져 출시 기준에 미달했습니다.', 'I matched each task to one of eight videos our team had reviewed. In two of 14 synthetic speech tests, the system left out the harvest step. That fell short of our release criteria.'],
   link: ['작업별 매칭 기준 보기', 'Explore task matching'], anchor: 'task-video',
 }
 
@@ -17,31 +17,31 @@ export const trials = [
   {
     id: 'review', target: 'trial-review', action: ['잘못된 인용 차단', 'Check the evidence'], name: ['업무 자동화', 'Automation'], Demo: Citation,
     title: ['AI가 확신해도, 근거가 다르면 멈춥니다.', 'Even a confident answer needs the right evidence.'],
-    rule: ['후기 수가 빈 옵션 A에 AI가 24건을 제안했습니다. 인용한 문구가 어느 옵션에 있는지 바꿔 보세요.', 'The AI proposes 24 reviews for variant A. Change which variant the quote comes from.'],
-    proof: ['명확한 값은 규칙으로 처리하고, AI가 인용한 수치는 원문과 대조하도록 구현했습니다. 틀린 값을 쓰기 전에 멈추고 담당자에게 원문과 보류 이유를 함께 넘깁니다.', 'I automated clear cases with rules and checked AI citations against the source. Reviewers get the original text and the reason for each hold before anything changes.'],
+    rule: ['후기 수가 빈 옵션 A에 AI가 24건을 제안했습니다. 인용한 문구가 어느 옵션에 있는지 바꿔 보세요.', 'The AI suggests a count of 24 for variant A. Change the source to see when the system accepts that count.'],
+    proof: ['명확한 값은 규칙으로 처리하고, AI가 인용한 수치는 원문과 대조하도록 구현했습니다. 틀린 값을 쓰기 전에 멈추고 담당자에게 원문과 보류 이유를 함께 넘깁니다.', 'I wrote rules to check each AI suggestion against the product page. If the evidence conflicts, the system holds the update and sends the reviewer the source and the reason.'],
     link: ['인용 검증부터 기준 개선까지', 'From citation to rule changes'], anchor: 'trial-review',
-    detail: ['같은 보류가 반복되면 검수 기준을 다시 살핍니다. 후기 위치가 바뀌었는지 확인하고, LangGraph가 제안한 기준을 이전 사례에 적용해 봅니다. 실제 적용은 담당자가 결정합니다.', 'Repeated holds trigger a check for layout changes. I replay earlier cases against the rule proposed by LangGraph. A reviewer decides whether to adopt it.'],
+    detail: ['같은 보류가 반복되면 검수 기준을 다시 살핍니다. 후기 위치가 바뀌었는지 확인하고, LangGraph가 제안한 기준을 이전 사례에 적용해 봅니다. 실제 적용은 담당자가 결정합니다.', 'When the same issue recurs, I check whether the page layout changed. I test the rule suggested by the LangGraph workflow against past cases. A reviewer decides whether to use it.'],
   },
   {
     id: 'batmeori', target: 'task-video', action: ['사투리로 작업 영상 보기', 'From speech to video'], name: ['밭머리', 'Batmeori'], Demo: MissingClip,
-    title: ['‘캐서’를 ‘해서’로 들으면 수확 영상이 빠집니다.', 'One misheard syllable can cost a whole step.'],
-    rule: ['양파 스무 망이라는 수량은 맞았습니다. 인식 오류를 바로잡고, 근로자에게 어떤 영상이 추가되는지 확인해 보세요.', 'Speech recognition missed the verb for harvesting. The quantity is right, but the worker’s first video is missing.'],
-    proof: ['저는 음성에서 작업을 나누고 각 동작을 검수된 영상과 연결했습니다. 합성 사투리 시험 14회 중 실패한 2회 모두 수확이 빠졌습니다. 농장주가 전달 전에 원음과 작업 순서를 대조해 보완할 수 있습니다.', 'I split speech into tasks and mapped them to reviewed clips. Both failures in 14 synthetic dialect trials omitted harvesting. The farmer can check the audio and correct the sequence before sharing.'],
+    title: ['‘캐서’를 ‘해서’로 들으면 수확 영상이 빠집니다.', 'One misheard syllable erased the first step.'],
+    rule: ['양파 스무 망이라는 수량은 맞았습니다. 인식 오류를 바로잡고, 근로자에게 어떤 영상이 추가되는지 확인해 보세요.', 'The transcript got the quantity right but left out the harvest step. Correct the verb to bring back the first video.'],
+    proof: ['저는 음성에서 작업을 나누고 각 동작을 검수된 영상과 연결했습니다. 합성 사투리 시험 14회 중 실패한 2회 모두 수확이 빠졌습니다. 농장주가 전달 전에 원음과 작업 순서를 대조해 보완할 수 있습니다.', 'I matched each task to a video. In two of 14 synthetic speech tests, the system omitted the harvest step. Farmers can replay the recording and correct the steps before sharing them.'],
     link: ['근로자 화면에서 영상 4편 보기', 'Watch the four task clips'], anchor: 'task-video',
-    detail: ['합성 사투리 시험은 14회 중 12회 통과해 당시 음성 인식 출시 기준에 미달했습니다. 실패한 두 번 모두 수량은 맞았지만 수확이 빠졌습니다. 그래서 농장주가 원음과 작업 목록을 대조하고 전달 전에 순서를 바로잡을 수 있게 했습니다.', 'Twelve of 14 synthetic trials passed, below the speech release criteria. Both failures preserved the quantity but dropped the harvest. Farmers can check the audio and correct the sequence before sharing.'],
+    detail: ['합성 사투리 시험은 14회 중 12회 통과해 당시 음성 인식 출시 기준에 미달했습니다. 실패한 두 번 모두 수량은 맞았지만 수확이 빠졌습니다. 그래서 농장주가 원음과 작업 목록을 대조하고 전달 전에 순서를 바로잡을 수 있게 했습니다.', 'The system passed 12 of 14 synthetic speech tests and fell short of our release criteria. Both errors left out the harvest step. Farmers can replay the audio and fix the list before sending it.'],
   },
   {
     id: 'airnote', target: 'airnote-gesture-demo', action: ['손짓으로 장 넘기기', 'Try a gesture'], name: ['AirNote', 'AirNote'], Demo: ({ lang, ready }) => <Presenter ko={lang === 'ko'} ready={ready} home />,
     title: ['청중에게 건넨 손짓에 슬라이드가 넘어가면 안 되니까.', 'A gesture to the audience shouldn’t skip a slide.'],
     rule: ['짧은 손짓과 오른쪽으로 쓸기를 비교해 보세요. 장이 넘어간 직후 다시 쓸면 어떻게 될까요?', 'Compare a brief gesture with a right swipe. Swipe again just after the slide changes.'],
-    proof: ['손 모양과 이동 방향, 속도를 함께 판별했습니다. 공개 코드에 모의 입력을 넣어 보니 다음 장은 1초 안에 다시 넘어가지 않았고, 이전 장은 엄지를 520ms 들었을 때 열렸습니다.', 'I combined pose, direction and speed. Replaying the command code blocked repeat advances within one second. Holding the thumb up for 520 ms moved back.'],
+    proof: ['손 모양과 이동 방향, 속도를 함께 판별했습니다. 공개 코드에 모의 입력을 넣어 보니 다음 장은 1초 안에 다시 넘어가지 않았고, 이전 장은 엄지를 520ms 들었을 때 열렸습니다.', 'I combined hand shape, direction and speed to detect swipes. In tests, the code ignored repeat swipes for one second. A thumbs-up held for 520 ms moved the presentation back one slide.'],
     link: ['손짓을 구별하는 기준', 'Explore gesture rules'], anchor: 'airnote-gesture',
   },
   {
     id: 'facefit', target: 'answer-review', action: ['답변 장면 복기', 'Review an answer'], name: ['FaceFit', 'FaceFit'], Demo: Outbox,
-    title: ['연결이 끊겨도 방금 한 답변을 다시 말할 필요가 없도록.', 'A dropped connection shouldn’t cost an answer.'],
-    rule: ['두 번째 답변을 전송하다 연결이 끊겼습니다. 오프라인에서 다시 보내고, 연결을 복구한 뒤 한 번 더 보내 보세요.', 'The connection dropped during your second answer. Try sending offline, reconnect, then resend.'],
-    proof: ['PL로 녹화와 전송 복구를 구현했습니다. 질문과 면접 회차별로 영상과 최초 요청 키를 IndexedDB에 보관합니다. 같은 키로 재전송하고 성공을 확인한 뒤 해당 영상만 지웁니다.', 'As project lead I built recording and upload recovery. IndexedDB keeps the clip and request key by question and session. A retry reuses that key and a confirmed upload clears its clip.'],
+    title: ['연결이 끊겨도 방금 한 답변을 다시 말할 필요가 없도록.', 'Keep your recording even if the upload fails.'],
+    rule: ['두 번째 답변을 전송하다 연결이 끊겼습니다. 오프라인에서 다시 보내고, 연결을 복구한 뒤 한 번 더 보내 보세요.', 'The connection dropped while your second answer was uploading. Try resending it offline. Then reconnect and try again.'],
+    proof: ['PL로 녹화와 전송 복구를 구현했습니다. 질문과 면접 회차별로 영상과 최초 요청 키를 IndexedDB에 보관합니다. 같은 키로 재전송하고 성공을 확인한 뒤 해당 영상만 지웁니다.', 'As project lead, I built the recording and recovery flow. I stored each clip and its request key in IndexedDB by interview and question. Retries use the same key. The browser deletes the clip only after confirmation.'],
     link: ['답변 보관과 복구 설계', 'See the recovery design'], anchor: 'facefit-recovery',
     detail: ['답변마다 면접 회차와 질문 번호를 붙여 영상과 최초 요청 키를 IndexedDB에 보관합니다. 같은 키로 다시 보내고, 전송 성공을 확인한 답변만 보관함에서 지웁니다.', 'I stored the clip and original request key in IndexedDB by interview and question. Retries reuse that key, and confirmation clears the matching entry.'],
   },
@@ -86,8 +86,8 @@ function Citation({ t, ready }) {
   const match = source === 'A'
   const missing = source === 'none'
   const quote = missing ? t('후기 문구 없음', 'No review text') : t('구매 후기 24건', '24 reviews')
-  const reason = missing ? t('원문이 비어 있어 0건으로 볼 수 없습니다.', 'A blank count is not evidence of zero reviews.')
-    : t('24건은 옵션 B의 후기입니다. 옵션 A의 값은 비워 둡니다.', 'The 24 reviews belong to B. Leave A blank.')
+  const reason = missing ? t('원문이 비어 있어 0건으로 볼 수 없습니다.', 'A missing count doesn’t mean zero reviews. Leave the field blank.')
+    : t('24건은 옵션 B의 후기입니다. 옵션 A의 값은 비워 둡니다.', 'All 24 reviews belong to variant B. Leave the count for A blank.')
   return <figure className="trial-bench" data-source={source} data-pass={match}>
     <figcaption>{t('후기 수 검수', 'Review count')}<small>{t('가상 사례', 'Simulation')}</small></figcaption>
     <div className="trial-pair">
@@ -142,8 +142,12 @@ function MissingClip({ lang, t, ready, href }) {
   return <figure className="trial-bench" data-phase={phase} data-pass={fixed}>
     <figcaption>{t('농장주의 작업 지시', 'Farm instructions')}<small>{t('시연 영상 발췌 · 5초', 'Demo excerpt · 5s')}</small></figcaption>
     <FarmVoice {...{ lang, href, audio }} onStart={() => playing.current?.pause()} />
-    <small className="trial-source-label">{t('별도 합성 음성 시험 · 인식 결과 재현', 'Separate synthetic test · transcript replay')}</small>
+    <small className="trial-source-label">{t('별도 합성 음성 시험 · 인식 결과 재현', 'Separate test with synthetic speech')}</small>
     <p className="trial-quote" lang="ko">“양파 스무 망 <em>{fixed ? '캐서' : '해서'}</em> 다듬고, 크기별로 골라 창고로 옮겨.”</p>
+    {lang === 'en' && <p className="trial-translation">
+      {fixed ? <>The corrected verb <span lang="ko">캐서</span> means “dig up.” The harvest video comes first.</>
+        : <>The system heard <span lang="ko">해서</span> (“do”) instead of <span lang="ko">캐서</span> (“dig up”) and skipped the harvest step.</>}
+    </p>}
     {read && <p className="original-line">{t('시험 원문', 'Test script')}　<span lang="ko">양파 스무 망 <b>캐서</b> 다듬고…</span></p>}
     <ol className="trial-clips">
       {steps.map((row, i) => {
@@ -174,9 +178,9 @@ function MissingClip({ lang, t, ready, href }) {
       <button disabled={!ready} onClick={() => changePhase('missed')}>{t('처음부터', 'Reset')}</button>
     </div>
     <output aria-atomic="true"><b>{t('양파 20망 · 영상 ', '20 bags · ')}{fixed ? '4 / 4' : '3 / 4'}</b>
-      {fixed ? t('수확 영상이 첫 순서로 돌아왔습니다. 이제 농장주가 순서를 확인하고 전달할 수 있습니다.', 'Harvest is first again. The farmer can confirm and share all four steps.')
-        : read ? t('시험 문장의 “캐서”가 “해서”로 바뀌었습니다. 빠진 수확 동작을 복원해 보세요.', '“캐서” (dig up) became “해서” (do). Restore the missing action.')
-        : t('수확이 빠져 손질부터 시작합니다. 작업 이름을 눌러 영상을 확인해 보세요.', 'The worker would start with trimming. Compare the transcript to the test script.')}
+      {fixed ? t('수확 영상이 첫 순서로 돌아왔습니다. 이제 농장주가 순서를 확인하고 전달할 수 있습니다.', 'All four steps are back in order. The farmer can check the list and send it.')
+        : read ? t('시험 문장의 “캐서”가 “해서”로 바뀌었습니다. 빠진 수확 동작을 복원해 보세요.', 'The transcript kept “20 bags” but lost the instruction to dig up the onions. Restore it to see all four steps.')
+        : t('수확이 빠져 손질부터 시작합니다. 작업 이름을 눌러 영상을 확인해 보세요.', 'The first video shows trimming. Compare the transcript with the script.')}
     </output>
   </figure>
 }
@@ -220,9 +224,9 @@ function Outbox({ t, ready }) {
 const wave = Array.from({ length: 64 }, (_, i) => 2 + Math.round(19 * Math.abs(Math.cos(i * .18) * Math.sin(i * 1.65))))
 
 export const answerTrial = {
-  title: ['어떤 말을 할 때 몸이 흔들렸을까요?', 'What were you saying when you swayed?'],
-  rule: ['재생 막대를 움직여 보세요. 어떤 말을 할 때 시선이 벗어나고 자세가 바뀌었는지, 다음에는 어떻게 말하면 좋을지 함께 볼 수 있습니다.', 'Drag the slider to connect each phrase with a change in gaze, posture or pace and a way to practise.'],
-  proof: ['저는 질문별 녹화 영상과 팀의 분석 결과를 연결했습니다. 답변을 전송하다 연결이 끊겨도 다시 녹화하지 않도록 복구 과정까지 구현했습니다.', 'I linked each answer to the team’s feedback. I also built upload recovery so a connection drop wouldn’t force a retake.'],
+  title: ['어떤 말을 할 때 몸이 흔들렸을까요?', 'When did your posture change?'],
+  rule: ['재생 막대를 움직여 보세요. 어떤 말을 할 때 시선이 벗어나고 자세가 바뀌었는지, 다음에는 어떻게 말하면 좋을지 함께 볼 수 있습니다.', 'Drag the slider to see what you said, how your gaze, posture or pace changed, and what to practice next.'],
+  proof: ['저는 질문별 녹화 영상과 팀의 분석 결과를 연결했습니다. 답변을 전송하다 연결이 끊겨도 다시 녹화하지 않도록 복구 과정까지 구현했습니다.', 'I linked each recorded answer to the team’s feedback. I also made it possible to retry a failed upload without recording the answer again.'],
   link: ['발언과 피드백 함께 보기', 'Explore the interview report'], anchor: 'answer-review',
   Demo: AnswerReplay,
 }

@@ -206,15 +206,15 @@ export default function Project(props) {
   const hasProof = p.evidenceLinks.length > 0
   const scope = deepStudies[p.id].at(-1)
   const verification = {
-    review: ['trial-review', '가상 사례 · 다른 옵션 인용 시 인계', 'Demo · handoff for a mismatched variant'],
-    batmeori: ['trial-batmeori', '합성 음성 12/14 · 수확 누락 2회', '12/14 synthetic trials · 2 missed harvests'],
+    review: ['trial-review', '가상 사례 · 다른 옵션 인용 시 인계', 'See why a product variant mismatch stops an update'],
+    batmeori: ['trial-batmeori', '합성 음성 12/14 · 수확 누락 2회', '12 of 14 synthetic speech tests passed. Both failures omitted the harvest step.'],
     airnote: ['airnote-gesture', '스와이프 판정 단위 시험 5개 통과', '5 swipe detection unit tests passed'],
-    facefit: ['replay', '분석 상태 조회 · 모의 오류 4회째 중단', 'Mock polling · stopped on the fourth error'],
+    facefit: ['replay', '분석 상태 조회 · 모의 오류 4회째 중단', 'Simulated status checks stopped after four consecutive errors'],
   }[p.id]
   const film = films[p.id]
   const primary = p.id === 'goat' ? 1 : p.id === 'airnote' ? 5 : p.id === 'facefit' ? 4 : 0
   const [jumpTarget, jumpKo, jumpEn] = p.id === 'review'
-    ? ['#review-console', '검수 사례 체험', 'Try a review case']
+    ? ['#review-console', '검수 사례 체험', 'Try a data check']
     : isCase
     ? ['#lab', '판정 코드 실험', 'Test the logic']
     : p.id === 'batmeori'

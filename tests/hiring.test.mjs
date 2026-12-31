@@ -8,6 +8,29 @@ const { projects } = json('portfolio')
 const { trace, edges, polling } = json('replays')
 const films = json('films')
 
+test('FaceFit keeps the paused posture report clear of the next English subtitle', () => {
+  const html = readFileSync('dist/en/projects/facefit/index.html', 'utf8')
+  const track = html.match(/<track [^>]*srcLang="en"[^>]*src="data:text\/vtt;charset=utf-8,([^"]+)"/i)
+  assert(track)
+  const vtt = decodeURIComponent(track[1])
+  const seconds = time => time.split(':').reduce((sum, value) => sum * 60 + Number(value), 0)
+  const intervals = [...vtt.matchAll(/([\d:.]+) --> ([\d:.]+)/g)]
+    .map(([, start, end]) => [seconds(start), seconds(end)])
+  const { holdAt, reportEnd } = films.facefit
+  assert(intervals.some(([, end]) => end <= holdAt))
+  assert(intervals.every(([start, end]) => end <= holdAt || start >= reportEnd))
+  assert(intervals.some(([start, end]) => start === reportEnd && end > start))
+})
+
+test('English readers can identify the missing verb before comparing or restoring the transcript', () => {
+  const page = readFileSync('dist/en/projects/batmeori/index.html', 'utf8')
+  const initial = page.split('id="trial-batmeori"')[1].split('class="trial-controls"')[0]
+  const text = initial.replace(/<[^>]*>/g, '')
+  assert(text.includes('캐서 (“dig up”)') && text.includes('해서 (“do”)'))
+  assert.match(text, /harvest step/)
+  assert.match(page, /12 of 14 synthetic speech tests passed/)
+})
+
 test('Every case opens with its purpose and individual contribution and points to the matching revision of public evidence', () => {
   for (const lang of ['ko', 'en']) {
     assert.equal(new Set(projects.map((p) => p.headline[lang])).size, 16)

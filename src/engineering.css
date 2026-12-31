@@ -716,6 +716,21 @@
 .trial-pair span, .trial-pair div:last-child strong { color: var(--signal); }
 .trial-pair span { font: 600 2.3rem var(--mono); }
 .trial-controls { margin-block: 16px; }
+.trial-controls:lang(en) {
+  grid-auto-columns: minmax(min-content, 1fr);
+  overflow-wrap: normal;
+}
+.trial-translation { margin-block: 6px; color: var(--eng-paper); line-height: 1.4; word-break: keep-all; }
+.trial-clips:lang(en) { grid-template-columns: minmax(4em, 1fr) repeat(3, 1fr); }
+@media (max-width: 359px) {
+  .trial-controls:lang(en) {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+  .trial-pair + .trial-controls:lang(en) > :last-child,
+  .trial-tape + .trial-controls:lang(en) > :first-child,
+  .trial-clips + .trial-controls:lang(en) > :last-child { grid-column: 1 / -1; }
+}
 .trial-controls button {
   padding: 8px 4px;
   border-radius: 4px;

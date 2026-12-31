@@ -139,7 +139,7 @@ function Press() {
 const covers = [
   {
     id: 'workshop',
-    promise: { ko: '명확한 건 자동으로, 모호한 건 사람에게', en: 'Clear cases automated, exceptions handed to people' },
+    promise: { ko: '명확한 건 자동으로, 모호한 건 사람에게', en: 'Automatic checks with human review' },
     ko: '업무 자동화',
     en: 'Workflow Automation',
     color: '#ff581e',
@@ -150,7 +150,7 @@ const covers = [
   },
   {
     id: 'airnote',
-    promise: { ko: '청중을 보며 손짓으로 발표', en: 'Present with a gesture' },
+    promise: { ko: '청중을 보며 손짓으로 발표', en: 'Swipe to change slides' },
     ko: 'AirNote',
     en: 'AirNote',
     color: '#302922',
@@ -161,7 +161,7 @@ const covers = [
   },
   {
     id: 'batmeori',
-    promise: { ko: '사투리 한마디가 단계별 작업 영상으로', en: 'Dialect to video guides' },
+    promise: { ko: '사투리 한마디가 단계별 작업 영상으로', en: 'Spoken tasks on video' },
     ko: '밭머리',
     en: 'Batmeori',
     color: '#e8c857',
@@ -459,15 +459,15 @@ export default function Archive({ lang, href, openWorkshop, watch }) {
         <div className="ar-stories ar-intro-reveal">
           <div className="ar-story" data-story="workshop" data-active={active === 'workshop'}>
             <h2>{ko ? <>검수에 쓰던 시간을<br />개발에 돌려줬습니다.</> : <>Less time reviewing.<br />More time building.</>}</h2>
-            <p>{ko ? '기준이 명확한 검수는 자동화했습니다. AI의 판단이 원문과 다르면 정정을 멈추고, 담당자에게 근거와 이유를 넘깁니다.' : 'I turned review criteria into code and routed uncertain cases to a person with the evidence and reason.'}</p>
+            <p>{ko ? '기준이 명확한 검수는 자동화했습니다. AI의 판단이 원문과 다르면 정정을 멈추고, 담당자에게 근거와 이유를 넘깁니다.' : 'I automate product data checks. When the evidence conflicts, my tools show reviewers exactly what to verify.'}</p>
           </div>
           <div className="ar-story" data-story="batmeori" data-active={active === 'batmeori'}>
             {lang === 'ko' ? <>
               <h2>농장주는 사투리로,<br />근로자는 영상으로.</h2>
               <p>“양파 스무 망 캐갖고…” 한 문장에서 AI가 수확부터 운반까지 네 작업을 구분하고, 근로자가 따라 할 영상을 순서대로 보여 주도록 설계했습니다.</p>
             </> : <>
-              <h2>One instruction.<br />Four videos to follow.</h2>
-              <p>I split a farmer’s spoken instructions into tasks and matched each to a reviewed video. Workers can follow every step from harvest to delivery.</p>
+              <h2>One instruction.<br />Four how-to videos.</h2>
+              <p>I built a tool that turns a farmer’s spoken instructions into a sequence of videos, from digging up onions to storing them.</p>
             </>}
           </div>
           <div className="ar-story" data-story="airnote" data-active={active === 'airnote'}>
@@ -475,8 +475,8 @@ export default function Archive({ lang, href, openWorkshop, watch }) {
               <h2>노트북 앞에서,<br />청중 앞으로.</h2>
               <p>발표자는 청중과 눈을 맞춘 채 자료를 넘깁니다. PM으로 발표 흐름을 설계하고, 무심코 든 손과 장을 넘기는 손짓을 구별하는 엔진을 만들었습니다.</p>
             </> : <>
-              <h2>Face the audience.<br />Leave the laptop.</h2>
-              <p>Presenters can turn a page without breaking eye contact. As PM, I built the gesture engine to tell a deliberate command from a passing wave.</p>
+              <h2>Face the audience.<br />Swipe to advance.</h2>
+              <p>I built a gesture engine that lets presenters change slides with a swipe. A casual wave leaves the slide in place.</p>
             </>}
           </div>
           <div className="ar-story" data-story="facefit" data-active={active === 'facefit'}>
@@ -485,7 +485,7 @@ export default function Archive({ lang, href, openWorkshop, watch }) {
               <p>어떤 말을 할 때 몸이 흔들렸을까요? 녹화한 답변에 팀의 자세 분석을 연결했습니다. 전송이 끊겨도 다시 녹화할 필요가 없습니다.</p>
             </> : <>
               <h2>Replay your interview.<br />Check your posture.</h2>
-              <p>I paired interview answers with the team’s posture feedback and kept recordings safe through upload failures.</p>
+              <p>I linked each answer to the team’s posture feedback. If an upload fails, you can retry without recording again.</p>
             </>}
           </div>
         </div>
@@ -511,7 +511,7 @@ export default function Archive({ lang, href, openWorkshop, watch }) {
               <circle cx="15" cy="15" r="14" stroke="currentColor" strokeWidth="1.7" />
               <path d="M12 9.5 21 15l-9 5.5z" fill="currentColor" />
             </svg>
-            {review ? (ko ? '검수 체험' : 'Try a review') : (ko ? '시연 영상' : 'Watch demo')}
+            {review ? (ko ? '검수 체험' : 'Check AI output') : (ko ? '시연 영상' : 'Watch demo')}
           </span></a>
         </div>
       </div>

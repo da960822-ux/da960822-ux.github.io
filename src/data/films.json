@@ -67,7 +67,7 @@
   },
   "airnote": {
     "ko": "발표자는 청중 앞에 그대로 있습니다. 손짓 한 번에 다음 슬라이드가 열립니다.",
-    "en": "Face your audience as you point to the slide and turn the page with a gesture.",
+    "en": "Point to the screen and advance the slide without turning away from your audience.",
     "duration": 106,
     "focusAt": 52,
     "chapters": [
@@ -92,7 +92,7 @@
       {
         "at": 52,
         "ko": "손짓으로 페이지 넘기기",
-        "en": "Turn the page with a gesture",
+        "en": "Advance a slide with a gesture",
         "note": {
           "ko": "발표자가 오른쪽으로 손을 쓸면 슬라이드가 한 장 넘어갑니다. 다음 장을 열기 위해 말을 멈추거나 키보드로 돌아갈 필요가 없습니다.",
           "en": "Swipe right to advance one slide. The presenter can keep talking to the audience without going back to the keyboard."
@@ -111,7 +111,7 @@
   },
   "facefit": {
     "ko": "시연 영상 1분 15초에 나오는 리포트에서 발언과 자세 변화, 다음 연습을 함께 확인합니다.",
-    "en": "At 1:15 the demo shows the interview report with an answer excerpt, posture feedback and a practice tip.",
+    "en": "At 1:15, see what the candidate said, how their posture changed and what to practice next.",
     "duration": 93,
     "focusAt": 75,
     "holdAt": 76.4,
@@ -168,7 +168,7 @@
         "en": "Report preview · posture feedback",
         "quote": {
           "ko": "그래서 다시 자료를 준비하면서 접근했습니다.",
-          "en": "So I approached it by preparing the materials again."
+          "en": "So I went back and prepared the materials again."
         },
         "note": {
           "ko": "시연 리포트가 발언과 자세 변화, 다음 연습을 한 화면에 보여 줍니다.",
@@ -176,11 +176,11 @@
         },
         "habit": {
           "ko": "자료를 다시 찾을 때 어깨가 한쪽으로 기울고 몸이 흔들렸습니다.",
-          "en": "One shoulder dipped and the speaker swayed while looking for the materials."
+          "en": "You leaned to one side and shifted in your seat as you looked for the materials."
         },
         "practice": {
           "ko": "다음 답변에서는 손을 무릎 위에 두고 말해 보세요.",
-          "en": "For the next answer, try speaking with your hands resting on your knees."
+          "en": "Try resting your hands on your knees as you answer the next question."
         }
       }
     ]

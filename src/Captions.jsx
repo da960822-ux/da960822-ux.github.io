@@ -1,5 +1,6 @@
 import React from 'react'
 import { number } from './shared.jsx'
+import films from './data/films.json'
 
 // Seconds on the original recordings. Summaries follow the spoken Korean.
 const cues = {
@@ -111,7 +112,7 @@ const cues = {
       '중요한 문장을 밑줄과 형광펜으로 강조합니다.',
       'Underline or highlight important sentences.',
     ],
-    [51, 54.4, '손동작으로 다음 페이지로 이동합니다.', 'Turn the page with a gesture.'],
+    [51, 54.4, '손동작으로 다음 페이지로 이동합니다.', 'Swipe to advance the slide.'],
     [
       54.5,
       60,
@@ -213,7 +214,8 @@ const cues = {
       '답변 내용과 음성, 시선, 자세를 분석해 면접 피드백을 제공합니다.',
       'Feedback covers answer content, speech, gaze and posture.',
     ],
-    [76.1, 81, '커리어 성장 에이전트 파피는 면접 이력을 바탕으로', 'Papi uses your interview history'],
+    // Keep the English narration for the next scene off the paused posture report.
+    [76.1, 81, '커리어 성장 에이전트 파피는 면접 이력을 바탕으로', 'Papi uses your interview history', films.facefit.reportEnd],
     [
       81,
       85.1,
@@ -224,7 +226,7 @@ const cues = {
       87.3,
       92,
       '면접이 끝나면 다음 성장 과제가 시작됩니다. FaceFit.',
-      'After the interview, your next practice goal begins. FaceFit.',
+      'FaceFit helps you decide what to practice after each interview.',
     ],
   ],
 }
@@ -238,7 +240,9 @@ export default function Captions({ id, lang }) {
   return ['ko', 'en'].map((code, i) => {
     const vtt =
       'WEBVTT\n\n' +
-      cues[id].map(([a, b, ...line]) => stamp(a) + ' --> ' + stamp(b) + '\n' + line[i] + '\n\n').join('')
+      cues[id].map(([start, end, ko, en, englishStart = start]) =>
+        stamp(i ? englishStart : start) + ' --> ' + stamp(end) + '\n' + (i ? en : ko) + '\n\n'
+      ).join('')
     return (
       <track
         key={code}

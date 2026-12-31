@@ -26,7 +26,7 @@ const studies = [
     rule: ['판서 중 손이 잠깐 사라지면 시간과 거리를 함께 확인합니다. 손바닥 크기는 0.12, 복귀 시간은 280ms로 두고 거리만 바꿨습니다.', 'If hand tracking drops while drawing, both time and distance matter. I varied the return distance with palm size fixed at 0.12 and elapsed time at 280 ms.'],
     labels: [['장 넘기기', 'Slides'], ['판서 시험', 'Ink test'], ['실행 결과', 'Observed']],
     outcome: ['공개 엔진에 입력을 바꿔 넣어 보니 거리 0.13에서는 획을 잇고 0.15에서는 새로 시작했습니다. 이때의 거리 기준은 0.14입니다.', 'In a separate replay of the published engine, a distance of 0.13 continued the stroke and 0.15 started a new one. The limit for this input was 0.14.'],
-    scope: ["PM으로 발표 흐름을 설계하고 MediaPipe 제스처 엔진을 구현했습니다. 음성 주석의 판정 기준도 설계했고 매칭 구현은 팀원이 맡았습니다.","As PM, I designed the presentation flow and built the MediaPipe gesture engine. I defined voice annotation criteria and a teammate implemented matching."],
+    scope: ["PM으로 발표 흐름을 설계하고 MediaPipe 제스처 엔진을 구현했습니다. 음성 주석의 판정 기준도 설계했고 매칭 구현은 팀원이 맡았습니다.","I designed the presentation controls and built the gesture engine with MediaPipe. I defined the rules for voice annotations, and a teammate implemented the matching logic."],
     sources: [[0, '제스처 엔진', 'Gesture engine'], [1, '획 복귀 분기', 'Stroke recovery logic'], [2, '별도 공개 시험 · 120/680ms', 'Published tests · 120/680 ms']],
   },
   {
